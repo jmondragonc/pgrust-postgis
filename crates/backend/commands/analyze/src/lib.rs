@@ -181,7 +181,117 @@ impl VacAttrStats<'_> {
     pub fn set_stats_valid(&mut self, valid: bool) {
         self.stats_valid = valid;
     }
+
+    // C's stats->attrtypid / attrcollid / attrtype->typlen etc.: what a
+    // compute_stats function needs to know about the column it analyzes.
+    pub fn attrtypid(&self) -> Oid {
+        self.attrtypid
+    }
+
+    pub fn attrcollid(&self) -> Oid {
+        self.attrcollid
+    }
+
+    pub fn typlen(&self) -> i16 {
+        self.typlen
+    }
+
+    pub fn typbyval(&self) -> bool {
+        self.typbyval
+    }
+
+    pub fn tupattnum(&self) -> i32 {
+        self.tupattnum
+    }
+
+    pub fn set_stanullfrac(&mut self, nullfrac: f32) {
+        self.stanullfrac = nullfrac;
+    }
+
+    pub fn set_stawidth(&mut self, width: i32) {
+        self.stawidth = width;
+    }
+
+    pub fn set_stadistinct(&mut self, distinct: f32) {
+        self.stadistinct = distinct;
+    }
+
+    /// First slot with `stakind == 0` (C code walks `stats->stakind[i]` the
+    /// same way), or None when all STATISTIC_NUM_SLOTS are taken.
+    pub fn first_free_stats_slot(&self) -> Option<usize> {
+        self.stakind.iter().position(|&k| k == 0)
+    }
+
+    /// Fills pg_statistic slot `slot` (0..STATISTIC_NUM_SLOTS), i.e. C's
+    /// `stats->stakind[k] = ..; staop[k]; stacoll[k]; stanumbers[k];
+    /// stavalues[k] (+ statypid/len/byval/align)`. `numbers` and `values` are
+    /// copied (byref values are deep-copied into the ANALYZE context), so the
+    /// caller keeps ownership of its buffers. update_attstats persists the
+    /// slot exactly as it does for the built-in kinds, provided
+    /// `set_stats_valid(true)` was called. Kinds 100-199 are reserved for
+    /// extensions (pg_statistic.h).
+    pub fn set_stats_slot(
+        &mut self,
+        slot: usize,
+        kind: i16,
+        staop: Oid,
+        stacoll: Oid,
+        numbers: &[f32],
+        values: Option<StatsSlotValues<'_>>,
+    ) -> PgResult<()> {
+        if slot >= STATISTIC_NUM_SLOTS {
+            return Err(Box::new(PgError::error(format!(
+                "statistics slot {slot} out of range (max {STATISTIC_NUM_SLOTS})"
+            ))));
+        }
+        let mcx = *self.stanumbers[slot].allocator();
+        let mut nums: PgVec<'_, f32> = mcx::vec_with_capacity_in(mcx, numbers.len())?;
+        nums.extend_from_slice(numbers);
+        let mut vals: PgVec<'_, Datum> = PgVec::new_in(mcx);
+        if let Some(v) = &values {
+            vals = mcx::vec_with_capacity_in(mcx, v.datums.len())?;
+            for &d in v.datums {
+                vals.push(datum_copy_in(mcx, d, v.typbyval, v.typlen)?);
+            }
+            self.statypid[slot] = v.typid;
+            self.statyplen[slot] = v.typlen;
+            self.statypbyval[slot] = v.typbyval;
+            self.statypalign[slot] = v.typalign;
+        }
+        self.stakind[slot] = kind;
+        self.staop[slot] = staop;
+        self.stacoll[slot] = stacoll;
+        self.stanumbers[slot] = nums;
+        self.stavalues_set[slot] = values.is_some();
+        self.stavalues[slot] = vals;
+        Ok(())
+    }
+
+    /// Empties a slot (stakind 0, no numbers/values).
+    pub fn clear_stats_slot(&mut self, slot: usize) {
+        if slot < STATISTIC_NUM_SLOTS {
+            let mcx = *self.stanumbers[slot].allocator();
+            self.stakind[slot] = 0;
+            self.staop[slot] = InvalidOid;
+            self.stacoll[slot] = InvalidOid;
+            self.stanumbers[slot] = PgVec::new_in(mcx);
+            self.stavalues[slot] = PgVec::new_in(mcx);
+            self.stavalues_set[slot] = false;
+        }
+    }
 }
+
+// The stavalues array of a slot: element type description (C's
+// statypid/statyplen/statypbyval/statypalign) plus the elements.
+pub struct StatsSlotValues<'a> {
+    pub typid: Oid,
+    pub typlen: i16,
+    pub typbyval: bool,
+    pub typalign: u8,
+    pub datums: &'a [Datum],
+}
+
+pub const STATISTIC_SLOTS: usize = STATISTIC_NUM_SLOTS;
 
 pub fn with_typanalyze_stats<R>(
     fcinfo: &types_fmgr::FunctionCallInfoBaseData,
@@ -3829,6 +3939,43 @@ mod tests {
         });
         assert_eq!(attribute_stattarget(4242, 3).unwrap(), -1);
         assert_eq!(attribute_stattarget(1, 1).unwrap(), 30);
+    }
+
+    // Extension slots (stakind 100-199): set_stats_slot fills the same arrays
+    // update_attstats / expr_stats_row serialize for the built-in kinds.
+    #[test]
+    fn set_stats_slot_fills_a_custom_kind() {
+        let anl = MemoryContext::new("custom slot test");
+        let mut stats = text_stats(anl.mcx());
+        assert_eq!(stats.first_free_stats_slot(), Some(0));
+        let vals = [Datum::from_f32(1.5), Datum::from_f32(2.5)];
+        stats
+            .set_stats_slot(
+                0,
+                102,
+                0,
+                0,
+                &[0.25, 0.5, 0.75],
+                Some(StatsSlotValues { typid: FLOAT4OID, typlen: 4, typbyval: true, typalign: b'i', datums: &vals }),
+            )
+            .unwrap();
+        stats.set_stats_slot(1, 103, 0, 0, &[1.0], None).unwrap();
+        stats.set_stanullfrac(0.1);
+        stats.set_stawidth(8);
+        stats.set_stadistinct(-1.0);
+        stats.set_stats_valid(true);
+        assert_eq!(stats.first_free_stats_slot(), Some(2));
+        assert!(stats.set_stats_slot(STATISTIC_SLOTS, 100, 0, 0, &[], None).is_err());
+
+        let row = expr_stats_row(anl.mcx(), &stats).unwrap().expect("valid stats");
+        assert_eq!(row.stakind[..3], [102, 103, 0]);
+        assert_eq!((row.stanullfrac, row.stawidth, row.stadistinct), (0.1, 8, -1.0));
+        assert!(row.stanumbers[0].is_some() && row.stavalues[0].is_some());
+        assert!(row.stanumbers[1].is_some() && row.stavalues[1].is_none());
+        assert!(row.stanumbers[2].is_none());
+
+        stats.clear_stats_slot(0);
+        assert_eq!(stats.first_free_stats_slot(), Some(0));
     }
 
     fn run_track(values: &[i32], track_max: usize, cx: &MemoryContext) -> Vec<(i32, i32)> {

@@ -17,3 +17,5 @@ dfmgr = { path = "../../backend/utils/fmgr/dfmgr" }
 adt_int = { path = "../../backend/utils/adt/int" }
 guc_tables = { path = "../../backend/utils/misc/guc_tables" }
 commands_analyze = { path = "../../backend/commands/analyze" }
+planner = { path = "../../backend/optimizer/plan/planner" }
+types_core = { path = "../../_support/types/types_core" }

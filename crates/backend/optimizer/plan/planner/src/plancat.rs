@@ -1283,6 +1283,20 @@ fn restriction_estimator<'mcx>(
             Some("ltreeparentsel") => crate::selfuncs::generic_restriction_selectivity(
                 run, operatorid, 0, args, varrelid, 0.001,
             )?,
+            // Estimators registered by extensions (ext_selfuncs), by prosrc symbol.
+            Some(name) if crate::ext_selfuncs::lookup_restriction_estimator(name).is_some() => {
+                let f = crate::ext_selfuncs::lookup_restriction_estimator(name)
+                    .expect("checked by the guard");
+                f(
+                    run,
+                    &crate::ext_selfuncs::RestrictionEstimatorArgs {
+                        operator: operatorid,
+                        args,
+                        inputcollid,
+                        varrelid,
+                    },
+                )?
+            }
             prosrc => match builtin_estimator_alias(other, prosrc) {
                 Some(foid) => {
                     restriction_estimator(run, foid, operatorid, args, inputcollid, varrelid)?
@@ -1361,6 +1375,20 @@ fn join_estimator<'mcx>(
             Some("_int_overlap_joinsel") => crate::array_selfuncs::arraycontjoinsel(2750),
             Some("_int_contains_joinsel") => crate::array_selfuncs::arraycontjoinsel(2751),
             Some("_int_contained_joinsel") => crate::array_selfuncs::arraycontjoinsel(2752),
+            Some(name) if crate::ext_selfuncs::lookup_join_estimator(name).is_some() => {
+                let f = crate::ext_selfuncs::lookup_join_estimator(name)
+                    .expect("checked by the guard");
+                f(
+                    run,
+                    &crate::ext_selfuncs::JoinEstimatorArgs {
+                        operator: operatorid,
+                        args,
+                        inputcollid,
+                        jointype,
+                        sjinfo,
+                    },
+                )?
+            }
             prosrc => match builtin_estimator_alias(other, prosrc) {
                 Some(foid) => join_estimator(
                     run, foid, operatorid, args, inputcollid, jointype, sjinfo,

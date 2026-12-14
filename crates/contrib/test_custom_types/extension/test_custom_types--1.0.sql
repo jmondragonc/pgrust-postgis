@@ -33,6 +33,27 @@ AS 'MODULE_PATHNAME'
 LANGUAGE C STRICT;
 
 --
+-- Typanalyze function that stores extension statistics (stakind 100/101)
+--
+CREATE FUNCTION int_custom_typanalyze_stakind(internal)
+RETURNS boolean
+AS 'MODULE_PATHNAME'
+LANGUAGE C STRICT;
+
+--
+-- Selectivity estimators, registered by the module (prosrc symbol name)
+--
+CREATE FUNCTION int_custom_sel(internal, oid, internal, integer)
+RETURNS float8
+AS 'MODULE_PATHNAME'
+LANGUAGE C STRICT;
+
+CREATE FUNCTION int_custom_joinsel(internal, oid, internal, smallint, internal)
+RETURNS float8
+AS 'MODULE_PATHNAME'
+LANGUAGE C STRICT;
+
+--
 -- The int_custom type definition
 --
 -- This type is identical to int4 in storage, and is used in subsequent
@@ -162,3 +183,12 @@ CREATE OPERATOR CLASS int_custom_ops
     OPERATOR    4     >=,
     OPERATOR    5     >,
     FUNCTION    1     int_custom_cmp(int_custom, int_custom);
+
+-- col <% const: estimated by int_custom_sel from the stakind 100/101 statistics
+CREATE OPERATOR <% (
+  LEFTARG = int_custom,
+  RIGHTARG = int_custom,
+  FUNCTION = int_custom_lt,
+  RESTRICT = int_custom_sel,
+  JOIN = int_custom_joinsel
+);

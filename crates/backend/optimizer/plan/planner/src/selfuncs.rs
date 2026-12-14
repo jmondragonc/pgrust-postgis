@@ -96,7 +96,7 @@ pub(crate) fn get_att_stats<'mcx>(
     Ok(fetched)
 }
 
-pub(crate) fn clamp_probability(p: f64) -> f64 {
+pub fn clamp_probability(p: f64) -> f64 {
     p.clamp(0.0, 1.0)
 }
 
@@ -113,11 +113,11 @@ pub struct VariableStatData<'mcx> {
 }
 
 impl<'mcx> VariableStatData<'mcx> {
-    pub(crate) fn nullfrac(&self) -> f64 {
+    pub fn nullfrac(&self) -> f64 {
         self.stats.as_ref().map_or(0.0, |s| s.stanullfrac as f64)
     }
 
-    pub(crate) fn slot(&self, kind: i16, reqop: Oid) -> Option<&PgStatisticSlotData<'mcx>> {
+    pub fn slot(&self, kind: i16, reqop: Oid) -> Option<&PgStatisticSlotData<'mcx>> {
         self.stats.as_ref().and_then(|s| {
             s.slots
                 .iter()
@@ -1378,7 +1378,7 @@ fn var_eq_non_const(run: &PlannerRun<'_>, vardata: &VariableStatData<'_>, negate
     let selec = if negate { 1.0 - selec - nullfrac } else { selec };
     clamp_probability(selec)
 }
-pub(crate) fn get_restriction_variable<'mcx>(
+pub fn get_restriction_variable<'mcx>(
     run: &mut PlannerRun<'mcx>,
     args: &[NodeId],
     varrelid: i32,
@@ -4117,7 +4117,7 @@ pub fn neqjoinsel<'mcx>(
 }
 
 // get_join_variables (selfuncs.c); returns (vardata1, vardata2, reversed).
-pub(crate) fn get_join_variables<'mcx>(
+pub fn get_join_variables<'mcx>(
     run: &mut PlannerRun<'mcx>,
     args: &[NodeId],
     sjinfo: &SpecialJoinInfo<'mcx>,
