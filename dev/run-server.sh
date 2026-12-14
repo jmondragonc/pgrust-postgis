@@ -6,7 +6,7 @@
 # Requiere haber compilado antes:  dev/build.sh
 set -e
 cd "$(dirname "$0")/.."
-NAME=pgrust-pg
+NAME=${PGRUST_NAME:-pgrust-pg}
 PORT=${PGRUST_PORT:-55441}
 
 case "${1:-start}" in
@@ -27,7 +27,7 @@ docker build -q -t pgrust-dev dev >/dev/null
 # --no-locale + UTF8: igual que el oráculo con locale C. El stack grande es
 # necesario porque los backends son hilos y el parser recursivo lo exige.
 docker run -d --name "$NAME" --user postgres \
-  -v "$PWD":/src -v pgrust-target-t13:/src/target \
+  -v "$PWD":/src -v "${PGRUST_TARGET_VOL:-pgrust-target-t13}":/src/target \
   -p 127.0.0.1:"$PORT":5432 \
   pgrust-dev sh -c '
     set -e

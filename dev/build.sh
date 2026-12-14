@@ -4,5 +4,5 @@
 set -e
 cd "$(dirname "$0")/.."
 docker build -q -t pgrust-dev dev >/dev/null
-docker run --rm -v "$PWD":/src -v pgrust-target-t13:/src/target -v pgrust-cargo:/usr/local/cargo/registry \
+docker run --rm -v "$PWD":/src -v "${PGRUST_TARGET_VOL:-pgrust-target-t13}":/src/target -v pgrust-cargo:/usr/local/cargo/registry \
   -e CARGO_BUILD_JOBS=14 pgrust-dev sh -c "${1:-cargo build --release --locked -p main_main -p initdb}"
