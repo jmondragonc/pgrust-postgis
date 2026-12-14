@@ -107,6 +107,9 @@ enum ComputeStats {
     TsVector,
     // upstream 017e4e395d0d (18.4): test_custom_types: Test module with fancy custom data types
     Custom(CustomComputeStats),
+    // pgrust-only: C extensions' `std_typanalyze` + wrapped `compute_stats`
+    // (postgis gserialized_analyze_nd): the standard compute runs first.
+    CustomStd { std: StdCompute, f: CustomComputeStats },
     // pgrust-only: per-path jsonb statistics (jsonb_typanalyze.rs; the std
     // compute still runs first, unchanged). Table columns only.
     Jsonb { std: StdCompute },
@@ -161,6 +164,14 @@ pub struct VacAttrStats<'mcx> {
 pub type CustomComputeStats =
     fn(&mut VacAttrStats<'_>, &FetchSource<'_, '_>, i32, f64) -> PgResult<()>;
 
+impl<'mcx> VacAttrStats<'mcx> {
+    /// Memory context of the ANALYZE run (where stats arrays live); usable by
+    /// compute callbacks to detoast sampled datums.
+    pub fn anl_mcx(&self) -> Mcx<'mcx> {
+        *self.stanumbers[0].allocator()
+    }
+}
+
 impl VacAttrStats<'_> {
     pub fn attstattarget(&self) -> i32 {
         self.attstattarget
@@ -176,6 +187,27 @@ impl VacAttrStats<'_> {
 
     pub fn set_compute_stats(&mut self, compute: CustomComputeStats) {
         self.compute = ComputeStats::Custom(compute);
+    }
+
+    /// C's `std_typanalyze(stats)` followed by replacing `compute_stats` with a
+    /// wrapper that first runs the standard compute (MCV, histogram,
+    /// correlation...) and then `compute`. Returns false when std_typanalyze
+    /// declines (C: `PG_RETURN_BOOL(false)`).
+    pub fn std_typanalyze_then(&mut self, compute: CustomComputeStats) -> PgResult<bool> {
+        if !std_typanalyze(self)? {
+            return Ok(false);
+        }
+        let std = match self.compute {
+            ComputeStats::Scalar => StdCompute::Scalar,
+            ComputeStats::Distinct => StdCompute::Distinct,
+            _ => StdCompute::Trivial,
+        };
+        self.compute = ComputeStats::CustomStd { std, f: compute };
+        Ok(true)
+    }
+
+    pub fn is_stats_valid(&self) -> bool {
+        self.stats_valid
     }
 
     pub fn set_stats_valid(&mut self, valid: bool) {
@@ -1025,6 +1057,9 @@ fn do_analyze_rel<'mcx>(
                     ts_typanalyze::compute_tsvector_stats(anl_mcx, col_cx.mcx(), s, &src, numrows)?
                 }
                 ComputeStats::Custom(f) => f(s, &src, numrows, totalrows)?,
+                ComputeStats::CustomStd { std, f } => {
+                    compute_custom_std(anl_mcx, col_cx.mcx(), s, std, f, &src, numrows, totalrows)?
+                }
                 ComputeStats::Jsonb { std } => {
                     jsonb_typanalyze::compute_jsonb_stats(
                         anl_mcx, col_cx.mcx(), s, std, &src, numrows, totalrows,
@@ -1488,6 +1523,16 @@ fn compute_index_stats<'mcx>(
                         ComputeStats::Custom(f) => {
                             f(stats, &src, numindexrows as i32, totalindexrows)?
                         }
+                        ComputeStats::CustomStd { std, f } => compute_custom_std(
+                            anl_mcx,
+                            col_cx.mcx(),
+                            stats,
+                            std,
+                            f,
+                            &src,
+                            numindexrows as i32,
+                            totalindexrows,
+                        )?,
                     }
                     col_cx.reset();
                 }
@@ -1824,6 +1869,16 @@ impl<'mcx> statistics::ExprStatsCompute<'mcx> for ExtStatsExprCompute {
                         tcnt,
                     )?,
                     ComputeStats::Custom(f) => f(&mut stats, &src, tcnt, tcnt as f64)?,
+                    ComputeStats::CustomStd { std, f } => compute_custom_std(
+                        mcx,
+                        col_cx.mcx(),
+                        &mut stats,
+                        std,
+                        f,
+                        &src,
+                        tcnt,
+                        tcnt as f64,
+                    )?,
                     ComputeStats::Jsonb { std } => jsonb_typanalyze::compute_jsonb_stats(
                         mcx,
                         col_cx.mcx(),
@@ -1950,7 +2005,30 @@ fn call_custom_typanalyze<'mcx>(
     let d = flinfo.invoke(&mut fcinfo)?;
     let ok = !fcinfo.isnull && d.as_bool();
     // upstream 017e4e395d0d (18.4): test_custom_types: Test module with fancy custom data types
-    Ok(ok && matches!(stats.compute, ComputeStats::Custom(_)))
+    Ok(ok && matches!(stats.compute, ComputeStats::Custom(_) | ComputeStats::CustomStd { .. }))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn compute_custom_std<'mcx>(
+    anl_mcx: Mcx<'mcx>,
+    col_mcx: Mcx<'_>,
+    stats: &mut VacAttrStats<'mcx>,
+    std: StdCompute,
+    f: CustomComputeStats,
+    src: &FetchSource<'_, '_>,
+    samplerows: i32,
+    totalrows: f64,
+) -> PgResult<()> {
+    match std {
+        StdCompute::Scalar => {
+            compute_scalar_stats(anl_mcx, col_mcx, stats, src, samplerows, totalrows)?
+        }
+        StdCompute::Distinct => {
+            compute_distinct_stats(anl_mcx, col_mcx, stats, src, samplerows, totalrows)?
+        }
+        StdCompute::Trivial => compute_trivial_stats(stats, src, samplerows)?,
+    }
+    f(stats, src, samplerows, totalrows)
 }
 
 fn std_typanalyze(stats: &mut VacAttrStats<'_>) -> PgResult<bool> {
