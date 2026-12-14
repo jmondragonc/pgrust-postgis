@@ -3,6 +3,8 @@
 
 CREATE TYPE geometry;
 
+CREATE TYPE geography;
+
 CREATE OR REPLACE FUNCTION geometry_in(cstring)
 	RETURNS geometry
 	AS '$libdir/postgis-3','LWGEOM_in'
@@ -44,6 +46,49 @@ CREATE TYPE geometry (
 	delimiter = ':',
 	alignment = double,
 	storage = main
+);
+
+CREATE OR REPLACE FUNCTION geography_typmod_in(cstring[])
+	RETURNS integer
+	AS '$libdir/postgis-3','geography_typmod_in'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geography_typmod_out(integer)
+	RETURNS cstring
+	AS '$libdir/postgis-3','postgis_typmod_out'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geography_in(cstring, oid, integer)
+	RETURNS geography
+	AS '$libdir/postgis-3','geography_in'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geography_out(geography)
+	RETURNS cstring
+	AS '$libdir/postgis-3','geography_out'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geography_recv(internal, oid, integer)
+	RETURNS geography
+	AS '$libdir/postgis-3','geography_recv'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geography_send(geography)
+	RETURNS bytea
+	AS '$libdir/postgis-3','geography_send'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE TYPE geography (
+	internallength = variable,
+	input = geography_in,
+	output = geography_out,
+	receive = geography_recv,
+	send = geography_send,
+	typmod_in = geography_typmod_in,
+	typmod_out = geography_typmod_out,
+	delimiter = ':',
+	storage = main,
+	alignment = double
 );
 
 CREATE OR REPLACE FUNCTION geometry(geometry, integer, boolean)
@@ -279,6 +324,51 @@ CREATE OR REPLACE FUNCTION ST_GeomFromWKB(bytea)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
+CREATE OR REPLACE FUNCTION geography(geography, integer, boolean)
+	RETURNS geography
+	AS '$libdir/postgis-3','geography_enforce_typmod'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geography(bytea)
+	RETURNS geography
+	AS '$libdir/postgis-3','geography_from_binary'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION bytea(geography)
+	RETURNS bytea
+	AS '$libdir/postgis-3','LWGEOM_to_bytea'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION ST_AsText(geography)
+	RETURNS TEXT
+	AS '$libdir/postgis-3','LWGEOM_asText'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_AsText(geography, integer)
+	RETURNS TEXT
+	AS '$libdir/postgis-3','LWGEOM_asText'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_GeographyFromText(text)
+	RETURNS geography
+	AS '$libdir/postgis-3','geography_from_text'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_GeogFromText(text)
+	RETURNS geography
+	AS '$libdir/postgis-3','geography_from_text'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_GeogFromWKB(bytea)
+	RETURNS geography
+	AS '$libdir/postgis-3','geography_from_binary'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
 CREATE OR REPLACE FUNCTION postgis_typmod_dims(integer)
 	RETURNS integer
 	AS '$libdir/postgis-3','postgis_typmod_dims'
@@ -293,6 +383,171 @@ CREATE OR REPLACE FUNCTION postgis_typmod_type(integer)
 	RETURNS text
 	AS '$libdir/postgis-3','postgis_typmod_type'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geography(geometry)
+	RETURNS geography
+	AS '$libdir/postgis-3','geography_from_geometry'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry(geography)
+	RETURNS geometry
+	AS '$libdir/postgis-3','geometry_from_geography'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION ST_Distance(geog1 geography, geog2 geography, use_spheroid boolean DEFAULT true)
+	RETURNS float8
+	AS '$libdir/postgis-3','geography_distance'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION _ST_DistanceUnCached(geography, geography, float8, boolean)
+	RETURNS float8
+	AS '$libdir/postgis-3','geography_distance_uncached'
+	LANGUAGE 'c' IMMUTABLE STRICT
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION _ST_DistanceTree(geography, geography, float8, boolean)
+	RETURNS float8
+	AS '$libdir/postgis-3','geography_distance_tree'
+	LANGUAGE 'c' IMMUTABLE STRICT
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION _ST_DWithinUnCached(geography, geography, float8, boolean)
+	RETURNS boolean
+	AS '$libdir/postgis-3','geography_dwithin_uncached'
+	LANGUAGE 'c' IMMUTABLE STRICT
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_Area(geog geography, use_spheroid boolean DEFAULT true)
+	RETURNS float8
+	AS '$libdir/postgis-3','geography_area'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_Length(geog geography, use_spheroid boolean DEFAULT true)
+	RETURNS float8
+	AS '$libdir/postgis-3','geography_length'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_Project(geog geography, distance float8, azimuth float8)
+	RETURNS geography
+	AS '$libdir/postgis-3','geography_project'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_Project(geog_from geography, geog_to geography, distance float8)
+	RETURNS geography
+	AS '$libdir/postgis-3','geography_project_geography'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_Azimuth(geog1 geography, geog2 geography)
+	RETURNS float8
+	AS '$libdir/postgis-3','geography_azimuth'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_Perimeter(geog geography, use_spheroid boolean DEFAULT true)
+	RETURNS float8
+	AS '$libdir/postgis-3','geography_perimeter'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION _ST_PointOutside(geography)
+	RETURNS geography
+	AS '$libdir/postgis-3','geography_point_outside'
+	LANGUAGE 'c' IMMUTABLE STRICT
+	COST 1;
+
+CREATE OR REPLACE FUNCTION ST_Segmentize(geog geography, max_segment_length float8)
+	RETURNS geography
+	AS '$libdir/postgis-3','geography_segmentize'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_AsBinary(geography)
+	RETURNS bytea
+	AS '$libdir/postgis-3','LWGEOM_asBinary'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_AsBinary(geography, text)
+	RETURNS bytea
+	AS '$libdir/postgis-3','LWGEOM_asBinary'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_AsEWKT(geography)
+	RETURNS TEXT
+	AS '$libdir/postgis-3','LWGEOM_asEWKT'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_AsEWKT(geography, integer)
+	RETURNS TEXT
+	AS '$libdir/postgis-3','LWGEOM_asEWKT'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION GeometryType(geography)
+	RETURNS text
+	AS '$libdir/postgis-3', 'LWGEOM_getTYPE'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION ST_SRID(geog geography)
+	RETURNS integer
+	AS '$libdir/postgis-3', 'LWGEOM_get_srid'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_SetSRID(geog geography, srid integer)
+	RETURNS geography
+	AS '$libdir/postgis-3', 'LWGEOM_set_srid'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION _ST_Covers(geog1 geography, geog2 geography)
+	RETURNS boolean
+	AS '$libdir/postgis-3','geography_covers'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION _ST_DWithin(geog1 geography, geog2 geography, tolerance float8, use_spheroid boolean DEFAULT true)
+	RETURNS boolean
+	AS '$libdir/postgis-3','geography_dwithin'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION _ST_CoveredBy(geog1 geography, geog2 geography)
+	RETURNS boolean
+	AS '$libdir/postgis-3','geography_coveredby'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_Covers(geog1 geography, geog2 geography)
+	RETURNS boolean
+	AS '$libdir/postgis-3','geography_covers'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_DWithin(geog1 geography, geog2 geography, tolerance float8, use_spheroid boolean DEFAULT true)
+	RETURNS boolean
+	AS '$libdir/postgis-3','geography_dwithin'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_CoveredBy(geog1 geography, geog2 geography)
+	RETURNS boolean
+	AS '$libdir/postgis-3','geography_coveredby'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_Intersects(geog1 geography, geog2 geography)
+	RETURNS boolean
+	AS '$libdir/postgis-3','geography_intersects'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
 
 CREATE OR REPLACE FUNCTION ST_Point(float8, float8)
 	RETURNS geometry
@@ -771,6 +1026,21 @@ CREATE OR REPLACE FUNCTION ST_GeomCollFromWKB(bytea)
 	LANGUAGE 'sql' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
+CREATE OR REPLACE FUNCTION _ST_DistanceUnCached(geography, geography, boolean)
+	RETURNS float8
+	AS 'SELECT @extschema@._ST_DistanceUnCached($1, $2, 0.0, $3)'
+	LANGUAGE 'sql' IMMUTABLE STRICT;
+
+CREATE OR REPLACE FUNCTION _ST_DistanceUnCached(geography, geography)
+	RETURNS float8
+	AS 'SELECT @extschema@._ST_DistanceUnCached($1, $2, 0.0, true)'
+	LANGUAGE 'sql' IMMUTABLE STRICT;
+
+CREATE OR REPLACE FUNCTION _ST_DistanceTree(geography, geography)
+	RETURNS float8
+	AS 'SELECT @extschema@._ST_DistanceTree($1, $2, 0.0, true)'
+	LANGUAGE 'sql' IMMUTABLE STRICT;
+
 CREATE OR REPLACE FUNCTION postgis_type_name(geomname varchar, coord_dimension integer, use_new_name boolean DEFAULT true)
 	RETURNS varchar
 AS
@@ -872,6 +1142,16 @@ CREATE CAST (geometry AS text) WITH FUNCTION text(geometry) AS IMPLICIT;
 CREATE CAST (bytea AS geometry) WITH FUNCTION geometry(bytea) AS IMPLICIT;
 
 CREATE CAST (geometry AS bytea) WITH FUNCTION bytea(geometry) AS IMPLICIT;
+
+CREATE CAST (geography AS geography) WITH FUNCTION geography(geography, integer, boolean) AS IMPLICIT;
+
+CREATE CAST (bytea AS geography) WITH FUNCTION geography(bytea) AS IMPLICIT;
+
+CREATE CAST (geography AS bytea) WITH FUNCTION bytea(geography) AS IMPLICIT;
+
+CREATE CAST (geometry AS geography) WITH FUNCTION geography(geometry) AS IMPLICIT;
+
+CREATE CAST (geography AS geometry) WITH FUNCTION geometry(geography) ;
 
 CREATE TABLE spatial_ref_sys (
 	 srid integer not null primary key

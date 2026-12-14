@@ -20,6 +20,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OFFICIAL = os.path.join(ROOT, "docs/postgis/postgis--3.6.4.official.sql")
 LIBRS = os.path.join(ROOT, "crates/contrib/postgis/src/lib.rs")
+GEOGRS = os.path.join(ROOT, "crates/contrib/postgis/src/geography/mod.rs")
 OUT = os.path.join(ROOT, "crates/contrib/postgis/extension/postgis--3.6.4.sql")
 
 VERBOSE = "-v" in sys.argv
@@ -33,7 +34,7 @@ BUILTIN_TYPES = {
 }
 # Tipos de PostGIS que este build no define.
 MISSING_TYPES = {
-    "geography", "box2d", "box3d", "box2df", "gidx", "spheroid", "geometry_dump",
+    "box2d", "box3d", "box2df", "gidx", "spheroid", "geometry_dump",
     "valid_detail", "raster", "topogeometry", "point", "path", "polygon",
 }
 # Operadores propios de PostGIS (los que no pisan a los de PostgreSQL).
@@ -205,11 +206,20 @@ class Func:
         return [norm_type(a) for a in self.args] + ([norm_type(self.ret)] if self.ret and self.ret != "TABLE" else [])
 
 
+# Tipos que este build sí define (geometry y geography).
+OUR_TYPES = {"geometry", "geography"}
+
+
 def implemented_symbols():
-    src = open(LIBRS).read()
-    i = src.index("fn lookup(")
-    j = src.index("_ => return None", i)
-    return set(re.findall(r'"(\w+)"\s*=>', src[i:j]))
+    syms = set()
+    for path in (LIBRS, GEOGRS):
+        if not os.path.exists(path):
+            continue
+        src = open(path).read()
+        i = src.index("fn lookup(")
+        j = src.index("_ => return None", i)
+        syms |= set(re.findall(r'"(\w+)"\s*=>', src[i:j]))
+    return syms
 
 
 def types_ok(types, emitted_types):
@@ -247,7 +257,7 @@ def main():
 
     # --- Funciones C ---
     for f in funcs:
-        if f.lang == "c" and f.symbol in impl and "geography" not in f.name and types_ok(f.types(), {"geometry"}):
+        if f.lang == "c" and f.symbol in impl and types_ok(f.types(), OUR_TYPES):
             emitted.append(f)
             emitted_sigs.add(f.sig)
             emitted_names.add(f.name)
@@ -258,10 +268,8 @@ def main():
     # Un nombre está disponible si TODAS sus sobrecargas están emitidas (así una
     # llamada por nombre nunca cae en una sobrecarga ausente).
     def body_ok(f):
-        if not types_ok(f.types(), {"geometry"}):
+        if not types_ok(f.types(), OUR_TYPES):
             return False, "tipo ausente"
-        if "geography" in f.name:
-            return False, "geography"
         body = f.rest
         if re.search(r"\b(%s)\b" % "|".join(sorted(MISSING_TYPES - {"point", "path", "polygon"})), body, re.I):
             return False, "usa tipos ausentes"
@@ -285,7 +293,7 @@ def main():
         for f in funcs:
             # Las sobrecargas con tipos ausentes (geography, box2d...) nunca se
             # emitirán: no cuentan para decidir si el nombre está disponible.
-            if types_ok(f.types(), {"geometry"}) and "geography" not in f.name:
+            if types_ok(f.types(), OUR_TYPES):
                 by_name.setdefault(f.name, []).append(f.sig)
         avail = {n for n, sigs in by_name.items() if all(sg in have for sg in sigs)}
         for sig, f in list(cand.items()):
@@ -306,14 +314,20 @@ def main():
     out.append("-- Generado por scripts/postgis-gen-sql.py a partir de postgis--3.6.4.sql (oficial).")
     out.append("-- No editar a mano.\n")
     out.append("CREATE TYPE geometry;\n")
+    out.append("CREATE TYPE geography;\n")
 
     # El orden de emisión: primero las funciones de entrada/salida (tipo), luego CREATE TYPE.
     type_funcs = {"geometry_in", "geometry_out", "geometry_typmod_in", "geometry_typmod_out", "geometry_recv", "geometry_send"}
+    geog_funcs = {"geography_in", "geography_out", "geography_typmod_in", "geography_typmod_out", "geography_recv", "geography_send"}
     first = [f for f in emitted if f.name in type_funcs]
-    rest = [f for f in emitted if f.name not in type_funcs]
+    first_geog = [f for f in emitted if f.name in geog_funcs]
+    rest = [f for f in emitted if f.name not in type_funcs and f.name not in geog_funcs]
 
     def fn_text(f):
-        return strip_comments(f.stmt).rstrip(";").strip() + ";\n"
+        t = strip_comments(f.stmt).rstrip(";").strip()
+        # SUPPORT apunta a funciones de soporte de índice (no emitidas): se quita.
+        t = re.sub(r"\n\s*SUPPORT\s+\w+", "", t)
+        return t + ";\n"
 
     for f in first:
         out.append(fn_text(f))
@@ -331,6 +345,22 @@ def main():
         "\tstorage = main\n"
         ");\n"
     )
+    for f in first_geog:
+        out.append(fn_text(f))
+    out.append(
+        "CREATE TYPE geography (\n"
+        "\tinternallength = variable,\n"
+        "\tinput = geography_in,\n"
+        "\toutput = geography_out,\n"
+        "\treceive = geography_recv,\n"
+        "\tsend = geography_send,\n"
+        "\ttypmod_in = geography_typmod_in,\n"
+        "\ttypmod_out = geography_typmod_out,\n"
+        "\tdelimiter = ':',\n"
+        "\tstorage = main,\n"
+        "\talignment = double\n"
+        ");\n"
+    )
     for f in rest:
         out.append(fn_text(f))
 
@@ -342,12 +372,12 @@ def main():
         if m:
             src, dst, fname = norm_type(m.group(1)), norm_type(m.group(2)), m.group(3).lower()
             fargs = tuple(norm_type(a) for a in split_args(m.group(4)))
-            if (fname, fargs) in emitted_sigs and types_ok([src, dst], {"geometry"}):
+            if (fname, fargs) in emitted_sigs and types_ok([src, dst], OUR_TYPES):
                 out.append(body.rstrip(";") + ";\n")
                 ncasts += 1
             continue
         m = re.match(r"CREATE\s+CAST\s*\(\s*([\w\" ]+?)\s+AS\s+([\w\" ]+?)\s*\)\s+WITHOUT\s+FUNCTION", body, re.I)
-        if m and types_ok([m.group(1), m.group(2)], {"geometry"}):
+        if m and types_ok([m.group(1), m.group(2)], OUR_TYPES):
             out.append(body.rstrip(";") + ";\n")
             ncasts += 1
             continue

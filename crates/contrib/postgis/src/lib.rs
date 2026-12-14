@@ -6,6 +6,7 @@
 //! dfmgr (mismo mecanismo que cube/hstore). Los bytes de `geometry` son los de
 //! GSERIALIZED v2 de C, idénticos byte a byte.
 
+pub mod geography;
 pub mod gser;
 pub mod lw;
 pub mod typmod;
@@ -629,6 +630,9 @@ macro_rules! w {
 }
 
 fn lookup(name: &str) -> Option<PGFunction> {
+    if let Some(f) = geography::lookup(name) {
+        return Some(f);
+    }
     Some(match name {
         "LWGEOM_in" => w!(fc_lwgeom_in),
         "LWGEOM_out" => w!(fc_lwgeom_out),

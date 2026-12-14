@@ -292,6 +292,32 @@ pub fn serialize(g: &Geom) -> LwResult<Vec<u8>> {
     Ok(out)
 }
 
+/// Serializa con la bandera GEODETIC y la caja geocéntrica `bbox`
+/// (xmin,xmax,ymin,ymax,zmin,zmax), como `geography_serialize`.
+pub fn serialize_geodetic(g: &Geom, bbox: Option<[f64; 6]>) -> LwResult<Vec<u8>> {
+    let mut flags = G2FLAG_VER_0 | G2FLAG_GEODETIC;
+    if g.z {
+        flags |= G2FLAG_Z;
+    }
+    if g.m {
+        flags |= G2FLAG_M;
+    }
+    if bbox.is_some() {
+        flags |= G2FLAG_BBOX;
+    }
+    let mut out = Vec::with_capacity(64);
+    out.extend_from_slice(&[0, 0, 0, flags]);
+    set_srid_in_bytes(&mut out[0..3], g.srid);
+    if let Some(b) = &bbox {
+        for (i, v) in b.iter().enumerate() {
+            let f = if i % 2 == 0 { next_float_down(*v) } else { next_float_up(*v) };
+            out.extend_from_slice(&f.to_le_bytes());
+        }
+    }
+    ser_any(g, &mut out)?;
+    Ok(out)
+}
+
 // ---------------------------------------------------------------------------
 // Deserialización
 // ---------------------------------------------------------------------------
