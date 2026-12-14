@@ -5078,15 +5078,18 @@ dependencies = [
  "dfmgr",
  "elog",
  "guc_tables",
+ "lsyscache",
  "mcx",
  "pg_qsort",
  "planner",
  "pqformat",
  "stringinfo",
+ "syscache_seams",
  "types_core",
  "types_error",
  "types_fmgr",
  "types_gist",
+ "types_pathnodes",
  "types_tuple",
 ]
 

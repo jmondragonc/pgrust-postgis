@@ -27,4 +27,7 @@ types_gist = { path = "../../_support/types/gist" }
 pg_qsort = { path = "../../_support/pg_qsort" }
 planner = { path = "../../backend/optimizer/plan/planner" }
 commands_analyze = { path = "../../backend/commands/analyze" }
+lsyscache = { path = "../../backend/utils/cache/lsyscache" }
+syscache_seams = { path = "../../backend/utils/cache/syscache_seams" }
+types_pathnodes = { path = "../../_support/types/pathnodes" }
 guc_tables = { path = "../../backend/utils/misc/guc_tables" }
