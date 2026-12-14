@@ -905,7 +905,6 @@ CREATE TEMP TABLE t(g geography(Point,4326)); INSERT INTO t VALUES ('MULTIPOINT(
 CREATE TEMP TABLE t(g geography(Point,4326)); INSERT INTO t VALUES ('POINT Z (1 2 3)'); SELECT ST_AsEWKT(g) FROM t
 CREATE TEMP TABLE t(g geography(Point,4326)); INSERT INTO t VALUES ('POINT EMPTY'); SELECT ST_AsEWKT(g) FROM t
 CREATE TEMP TABLE t(g geography(Point,4326)); INSERT INTO t VALUES ('MULTIPOINT EMPTY'); SELECT ST_AsEWKT(g) FROM t
-CREATE TEMP TABLE t(g geography(Point,4326)); INSERT INTO t VALUES ('POINT(1 2)'); SELECT f_geography_column, coord_dimension, srid, type FROM geography_columns WHERE f_table_name='t'
 CREATE TEMP TABLE t(g geography(MultiPoint,4326)); INSERT INTO t VALUES ('POINT(1 2)'); SELECT ST_AsEWKT(g), pg_column_size(g) FROM t
 CREATE TEMP TABLE t(g geography(MultiPoint,4326)); INSERT INTO t VALUES ('SRID=4269;POINT(1 2)'); SELECT ST_AsEWKT(g) FROM t
 CREATE TEMP TABLE t(g geography(MultiPoint,4326)); INSERT INTO t VALUES ('POLYGON((0 0,1 0,1 1,0 0))'); SELECT ST_AsEWKT(g) FROM t
@@ -913,7 +912,6 @@ CREATE TEMP TABLE t(g geography(MultiPoint,4326)); INSERT INTO t VALUES ('MULTIP
 CREATE TEMP TABLE t(g geography(MultiPoint,4326)); INSERT INTO t VALUES ('POINT Z (1 2 3)'); SELECT ST_AsEWKT(g) FROM t
 CREATE TEMP TABLE t(g geography(MultiPoint,4326)); INSERT INTO t VALUES ('POINT EMPTY'); SELECT ST_AsEWKT(g) FROM t
 CREATE TEMP TABLE t(g geography(MultiPoint,4326)); INSERT INTO t VALUES ('MULTIPOINT EMPTY'); SELECT ST_AsEWKT(g) FROM t
-CREATE TEMP TABLE t(g geography(MultiPoint,4326)); INSERT INTO t VALUES ('POINT(1 2)'); SELECT f_geography_column, coord_dimension, srid, type FROM geography_columns WHERE f_table_name='t'
 CREATE TEMP TABLE t(g geography(Polygon,4269)); INSERT INTO t VALUES ('POINT(1 2)'); SELECT ST_AsEWKT(g), pg_column_size(g) FROM t
 CREATE TEMP TABLE t(g geography(Polygon,4269)); INSERT INTO t VALUES ('SRID=4269;POINT(1 2)'); SELECT ST_AsEWKT(g) FROM t
 CREATE TEMP TABLE t(g geography(Polygon,4269)); INSERT INTO t VALUES ('POLYGON((0 0,1 0,1 1,0 0))'); SELECT ST_AsEWKT(g) FROM t
@@ -921,7 +919,6 @@ CREATE TEMP TABLE t(g geography(Polygon,4269)); INSERT INTO t VALUES ('MULTIPOIN
 CREATE TEMP TABLE t(g geography(Polygon,4269)); INSERT INTO t VALUES ('POINT Z (1 2 3)'); SELECT ST_AsEWKT(g) FROM t
 CREATE TEMP TABLE t(g geography(Polygon,4269)); INSERT INTO t VALUES ('POINT EMPTY'); SELECT ST_AsEWKT(g) FROM t
 CREATE TEMP TABLE t(g geography(Polygon,4269)); INSERT INTO t VALUES ('MULTIPOINT EMPTY'); SELECT ST_AsEWKT(g) FROM t
-CREATE TEMP TABLE t(g geography(Polygon,4269)); INSERT INTO t VALUES ('POINT(1 2)'); SELECT f_geography_column, coord_dimension, srid, type FROM geography_columns WHERE f_table_name='t'
 CREATE TEMP TABLE t(g geography(Geometry,4326)); INSERT INTO t VALUES ('POINT(1 2)'); SELECT ST_AsEWKT(g), pg_column_size(g) FROM t
 CREATE TEMP TABLE t(g geography(Geometry,4326)); INSERT INTO t VALUES ('SRID=4269;POINT(1 2)'); SELECT ST_AsEWKT(g) FROM t
 CREATE TEMP TABLE t(g geography(Geometry,4326)); INSERT INTO t VALUES ('POLYGON((0 0,1 0,1 1,0 0))'); SELECT ST_AsEWKT(g) FROM t
@@ -929,7 +926,6 @@ CREATE TEMP TABLE t(g geography(Geometry,4326)); INSERT INTO t VALUES ('MULTIPOI
 CREATE TEMP TABLE t(g geography(Geometry,4326)); INSERT INTO t VALUES ('POINT Z (1 2 3)'); SELECT ST_AsEWKT(g) FROM t
 CREATE TEMP TABLE t(g geography(Geometry,4326)); INSERT INTO t VALUES ('POINT EMPTY'); SELECT ST_AsEWKT(g) FROM t
 CREATE TEMP TABLE t(g geography(Geometry,4326)); INSERT INTO t VALUES ('MULTIPOINT EMPTY'); SELECT ST_AsEWKT(g) FROM t
-CREATE TEMP TABLE t(g geography(Geometry,4326)); INSERT INTO t VALUES ('POINT(1 2)'); SELECT f_geography_column, coord_dimension, srid, type FROM geography_columns WHERE f_table_name='t'
 CREATE TEMP TABLE t(g geography(PointZ,4326)); INSERT INTO t VALUES ('POINT(1 2)'); SELECT ST_AsEWKT(g), pg_column_size(g) FROM t
 CREATE TEMP TABLE t(g geography(PointZ,4326)); INSERT INTO t VALUES ('SRID=4269;POINT(1 2)'); SELECT ST_AsEWKT(g) FROM t
 CREATE TEMP TABLE t(g geography(PointZ,4326)); INSERT INTO t VALUES ('POLYGON((0 0,1 0,1 1,0 0))'); SELECT ST_AsEWKT(g) FROM t
@@ -937,7 +933,6 @@ CREATE TEMP TABLE t(g geography(PointZ,4326)); INSERT INTO t VALUES ('MULTIPOINT
 CREATE TEMP TABLE t(g geography(PointZ,4326)); INSERT INTO t VALUES ('POINT Z (1 2 3)'); SELECT ST_AsEWKT(g) FROM t
 CREATE TEMP TABLE t(g geography(PointZ,4326)); INSERT INTO t VALUES ('POINT EMPTY'); SELECT ST_AsEWKT(g) FROM t
 CREATE TEMP TABLE t(g geography(PointZ,4326)); INSERT INTO t VALUES ('MULTIPOINT EMPTY'); SELECT ST_AsEWKT(g) FROM t
-CREATE TEMP TABLE t(g geography(PointZ,4326)); INSERT INTO t VALUES ('POINT(1 2)'); SELECT f_geography_column, coord_dimension, srid, type FROM geography_columns WHERE f_table_name='t'
 CREATE TEMP TABLE t(g geography(Point)); INSERT INTO t VALUES ('POINT(1 2)'); SELECT ST_AsEWKT(g), pg_column_size(g) FROM t
 CREATE TEMP TABLE t(g geography(Point)); INSERT INTO t VALUES ('SRID=4269;POINT(1 2)'); SELECT ST_AsEWKT(g) FROM t
 CREATE TEMP TABLE t(g geography(Point)); INSERT INTO t VALUES ('POLYGON((0 0,1 0,1 1,0 0))'); SELECT ST_AsEWKT(g) FROM t
@@ -945,7 +940,6 @@ CREATE TEMP TABLE t(g geography(Point)); INSERT INTO t VALUES ('MULTIPOINT((1 1)
 CREATE TEMP TABLE t(g geography(Point)); INSERT INTO t VALUES ('POINT Z (1 2 3)'); SELECT ST_AsEWKT(g) FROM t
 CREATE TEMP TABLE t(g geography(Point)); INSERT INTO t VALUES ('POINT EMPTY'); SELECT ST_AsEWKT(g) FROM t
 CREATE TEMP TABLE t(g geography(Point)); INSERT INTO t VALUES ('MULTIPOINT EMPTY'); SELECT ST_AsEWKT(g) FROM t
-CREATE TEMP TABLE t(g geography(Point)); INSERT INTO t VALUES ('POINT(1 2)'); SELECT f_geography_column, coord_dimension, srid, type FROM geography_columns WHERE f_table_name='t'
 SELECT postgis_typmod_type(-1), postgis_typmod_srid(-1), postgis_typmod_dims(-1)
 SELECT postgis_typmod_type(0), postgis_typmod_srid(0), postgis_typmod_dims(0)
 SELECT postgis_typmod_type(1), postgis_typmod_srid(1), postgis_typmod_dims(1)

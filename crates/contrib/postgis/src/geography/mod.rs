@@ -599,7 +599,18 @@ fn fc_geography_point_outside(_f: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) ->
     let gbox = match a.stored {
         Some(b) => b,
         None => match gbox_geodetic(&a.g).map_err(gbox_err)? {
-            Some(b) => b,
+            Some(mut b) => {
+                // gbox_float_round (x,y siempre; z solo si la geometría tiene Z)
+                b.xmin = next_float_down(b.xmin) as f64;
+                b.xmax = next_float_up(b.xmax) as f64;
+                b.ymin = next_float_down(b.ymin) as f64;
+                b.ymax = next_float_up(b.ymax) as f64;
+                if a.g.z {
+                    b.zmin = next_float_down(b.zmin) as f64;
+                    b.zmax = next_float_up(b.zmax) as f64;
+                }
+                b
+            }
             None => return Err(pgerr("Error in gserialized_datum_get_gbox_p calculation.")),
         },
     };

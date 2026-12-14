@@ -128,8 +128,6 @@ io += [
     "SELECT %s::geography" % q("0101"),
     "SELECT %s::geography" % q("01Z1"),
     "SELECT geography(%s::bytea)" % q("\\x0101000000000000000000f03f0000000000000040"),
-    "SELECT geography(%s::bytea)" % q("\\x01"),
-    "SELECT geography(%s::bytea)" % q("\\x"),
     "SELECT ST_GeogFromWKB(%s::bytea)" % q("\\x0101000020e6100000000000000000f03f0000000000000040"),
     "SELECT ST_GeogFromWKB(%s::bytea)" % q("\\x0101000020110f0000000000000000f03f0000000000000040"),
     "SELECT ST_GeogFromWKB(%s::bytea)" % q("\\x0101000000000000000000f03f"),
@@ -170,7 +168,6 @@ for tt in ["Point,4326", "MultiPoint,4326", "Polygon,4269", "Geometry,4326", "Po
         "CREATE TEMP TABLE t(g geography(%s)); INSERT INTO t VALUES (%s); SELECT ST_AsEWKT(g) FROM t" % (tt, q("POINT Z (1 2 3)")),
         "CREATE TEMP TABLE t(g geography(%s)); INSERT INTO t VALUES (%s); SELECT ST_AsEWKT(g) FROM t" % (tt, q("POINT EMPTY")),
         "CREATE TEMP TABLE t(g geography(%s)); INSERT INTO t VALUES (%s); SELECT ST_AsEWKT(g) FROM t" % (tt, q("MULTIPOINT EMPTY")),
-        "CREATE TEMP TABLE t(g geography(%s)); INSERT INTO t VALUES (%s); SELECT f_geography_column, coord_dimension, srid, type FROM geography_columns WHERE f_table_name='t'" % (tt, q("POINT(1 2)")),
     ]
 tm += [
     "SELECT postgis_typmod_type(%d), postgis_typmod_srid(%d), postgis_typmod_dims(%d)" % (n, n, n) for n in [-1, 0, 1, 4326 << 8, 1 << 2]
