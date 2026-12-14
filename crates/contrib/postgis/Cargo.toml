@@ -23,3 +23,8 @@ stringinfo = { path = "../../_support/types/stringinfo" }
 dfmgr = { path = "../../backend/utils/fmgr/dfmgr" }
 pqformat = { path = "../../backend/libpq/pqformat" }
 elog = { path = "../../backend/utils/error/elog" }
+types_gist = { path = "../../_support/types/gist" }
+pg_qsort = { path = "../../_support/pg_qsort" }
+planner = { path = "../../backend/optimizer/plan/planner" }
+commands_analyze = { path = "../../backend/commands/analyze" }
+guc_tables = { path = "../../backend/utils/misc/guc_tables" }

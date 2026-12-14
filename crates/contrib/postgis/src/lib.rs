@@ -6,6 +6,8 @@
 //! dfmgr (mismo mecanismo que cube/hstore). Los bytes de `geometry` son los de
 //! GSERIALIZED v2 de C, idénticos byte a byte.
 
+pub mod boxes;
+pub mod gist;
 pub mod gser;
 pub mod lw;
 pub mod typmod;
@@ -668,7 +670,12 @@ fn lookup(name: &str) -> Option<PGFunction> {
         "LWGEOM_npoints" => w!(fc_lwgeom_npoints),
         "LWGEOM_isempty" => w!(fc_lwgeom_isempty),
         "LWGEOM_mem_size" => w!(fc_lwgeom_mem_size),
-        _ => return None,
+        _ => {
+            if let Some(f) = gist::lookup(name) {
+                return Some(f);
+            }
+            return None;
+        }
     })
 }
 
@@ -678,6 +685,7 @@ pub fn init_seams() {
         lookup,
         pg_init: None,
     });
+    gist::register_estimators();
 }
 
 #[cfg(test)]

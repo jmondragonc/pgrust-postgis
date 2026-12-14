@@ -3,6 +3,14 @@
 
 CREATE TYPE geometry;
 
+CREATE TYPE box3d;
+
+CREATE TYPE box2d;
+
+CREATE TYPE box2df;
+
+CREATE TYPE gidx;
+
 CREATE OR REPLACE FUNCTION geometry_in(cstring)
 	RETURNS geometry
 	AS '$libdir/postgis-3','LWGEOM_in'
@@ -33,6 +41,46 @@ CREATE OR REPLACE FUNCTION geometry_send(geometry)
 	AS '$libdir/postgis-3','LWGEOM_send'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
 
+CREATE OR REPLACE FUNCTION box3d_in(cstring)
+	RETURNS box3d
+	AS '$libdir/postgis-3', 'BOX3D_in'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION box3d_out(box3d)
+	RETURNS cstring
+	AS '$libdir/postgis-3', 'BOX3D_out'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION box2d_in(cstring)
+	RETURNS box2d
+	AS '$libdir/postgis-3','BOX2D_in'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION box2d_out(box2d)
+	RETURNS cstring
+	AS '$libdir/postgis-3','BOX2D_out'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION box2df_in(cstring)
+	RETURNS box2df
+	AS '$libdir/postgis-3','box2df_in'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION box2df_out(box2df)
+	RETURNS cstring
+	AS '$libdir/postgis-3','box2df_out'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION gidx_in(cstring)
+	RETURNS gidx
+	AS '$libdir/postgis-3','gidx_in'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION gidx_out(gidx)
+	RETURNS cstring
+	AS '$libdir/postgis-3','gidx_out'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
 CREATE TYPE geometry (
 	internallength = variable,
 	input = geometry_in,
@@ -44,6 +92,36 @@ CREATE TYPE geometry (
 	delimiter = ':',
 	alignment = double,
 	storage = main
+);
+
+CREATE TYPE box3d (
+	alignment = double,
+	internallength = 52,
+	input = box3d_in,
+	output = box3d_out
+);
+
+CREATE TYPE box2d (
+	internallength = 65,
+	input = box2d_in,
+	output = box2d_out,
+	storage = plain
+);
+
+CREATE TYPE box2df (
+	internallength = 16,
+	input = box2df_in,
+	output = box2df_out,
+	storage = plain,
+	alignment = double
+);
+
+CREATE TYPE gidx (
+	internallength = variable,
+	input = gidx_in,
+	output = gidx_out,
+	storage = plain,
+	alignment = double
 );
 
 CREATE OR REPLACE FUNCTION geometry(geometry, integer, boolean)
@@ -75,6 +153,303 @@ CREATE OR REPLACE FUNCTION ST_M(geometry)
 	LANGUAGE 'c' IMMUTABLE STRICT
 	PARALLEL SAFE COST 1;
 
+CREATE OR REPLACE FUNCTION geometry_lt(geom1 geometry, geom2 geometry)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'lwgeom_lt'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_le(geom1 geometry, geom2 geometry)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'lwgeom_le'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_gt(geom1 geometry, geom2 geometry)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'lwgeom_gt'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_ge(geom1 geometry, geom2 geometry)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'lwgeom_ge'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_eq(geom1 geometry, geom2 geometry)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'lwgeom_eq'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_neq(geom1 geometry, geom2 geometry)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'lwgeom_neq'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_cmp(geom1 geometry, geom2 geometry)
+	RETURNS integer
+	AS '$libdir/postgis-3', 'lwgeom_cmp'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_hash(geometry)
+	RETURNS integer
+	AS '$libdir/postgis-3','lwgeom_hash'
+	LANGUAGE 'c' STRICT IMMUTABLE PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_gist_distance_2d(internal,geometry,integer)
+	RETURNS float8
+	AS '$libdir/postgis-3' ,'gserialized_gist_distance_2d'
+	LANGUAGE 'c' PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_gist_consistent_2d(internal,geometry,integer)
+	RETURNS bool
+	AS '$libdir/postgis-3' ,'gserialized_gist_consistent_2d'
+	LANGUAGE 'c' PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_gist_compress_2d(internal)
+	RETURNS internal
+	AS '$libdir/postgis-3','gserialized_gist_compress_2d'
+	LANGUAGE 'c' PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_gist_penalty_2d(internal,internal,internal)
+	RETURNS internal
+	AS '$libdir/postgis-3' ,'gserialized_gist_penalty_2d'
+	LANGUAGE 'c' PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_gist_picksplit_2d(internal, internal)
+	RETURNS internal
+	AS '$libdir/postgis-3' ,'gserialized_gist_picksplit_2d'
+	LANGUAGE 'c' PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_gist_union_2d(bytea, internal)
+	RETURNS internal
+	AS '$libdir/postgis-3' ,'gserialized_gist_union_2d'
+	LANGUAGE 'c' PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_gist_same_2d(geom1 geometry, geom2 geometry, internal)
+	RETURNS internal
+	AS '$libdir/postgis-3' ,'gserialized_gist_same_2d'
+	LANGUAGE 'c' PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_gist_decompress_2d(internal)
+	RETURNS internal
+	AS '$libdir/postgis-3' ,'gserialized_gist_decompress_2d'
+	LANGUAGE 'c' PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_overlaps(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3' ,'gserialized_overlaps_2d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_same(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3' ,'gserialized_same_2d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_distance_box(geom1 geometry, geom2 geometry)
+	RETURNS float8
+	AS '$libdir/postgis-3', 'gserialized_distance_box_2d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_contains(geom1 geometry, geom2 geometry)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'gserialized_contains_2d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_within(geom1 geometry, geom2 geometry)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'gserialized_within_2d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_left(geom1 geometry, geom2 geometry)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'gserialized_left_2d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_overleft(geom1 geometry, geom2 geometry)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'gserialized_overleft_2d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_below(geom1 geometry, geom2 geometry)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'gserialized_below_2d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_overbelow(geom1 geometry, geom2 geometry)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'gserialized_overbelow_2d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_overright(geom1 geometry, geom2 geometry)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'gserialized_overright_2d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_right(geom1 geometry, geom2 geometry)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'gserialized_right_2d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_overabove(geom1 geometry, geom2 geometry)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'gserialized_overabove_2d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_above(geom1 geometry, geom2 geometry)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'gserialized_above_2d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_gist_consistent_nd(internal,geometry,integer)
+	RETURNS bool
+	AS '$libdir/postgis-3' ,'gserialized_gist_consistent'
+	LANGUAGE 'c' PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_gist_compress_nd(internal)
+	RETURNS internal
+	AS '$libdir/postgis-3','gserialized_gist_compress'
+	LANGUAGE 'c' PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_gist_penalty_nd(internal,internal,internal)
+	RETURNS internal
+	AS '$libdir/postgis-3' ,'gserialized_gist_penalty'
+	LANGUAGE 'c' PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_gist_picksplit_nd(internal, internal)
+	RETURNS internal
+	AS '$libdir/postgis-3' ,'gserialized_gist_picksplit'
+	LANGUAGE 'c' PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_gist_union_nd(bytea, internal)
+	RETURNS internal
+	AS '$libdir/postgis-3' ,'gserialized_gist_union'
+	LANGUAGE 'c' PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_gist_same_nd(geometry, geometry, internal)
+	RETURNS internal
+	AS '$libdir/postgis-3' ,'gserialized_gist_same'
+	LANGUAGE 'c' PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_gist_decompress_nd(internal)
+	RETURNS internal
+	AS '$libdir/postgis-3' ,'gserialized_gist_decompress'
+	LANGUAGE 'c' PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_overlaps_nd(geometry, geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3' ,'gserialized_overlaps'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_contains_nd(geometry, geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3' ,'gserialized_contains'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_within_nd(geometry, geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3' ,'gserialized_within'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_same_nd(geometry, geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3' ,'gserialized_same'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION geometry_gist_distance_nd(internal,geometry,integer)
+	RETURNS float8
+	AS '$libdir/postgis-3', 'gserialized_gist_distance'
+	LANGUAGE 'c' PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION ST_XMin(box3d)
+	RETURNS FLOAT8
+	AS '$libdir/postgis-3','BOX3D_xmin'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION ST_YMin(box3d)
+	RETURNS FLOAT8
+	AS '$libdir/postgis-3','BOX3D_ymin'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION ST_ZMin(box3d)
+	RETURNS FLOAT8
+	AS '$libdir/postgis-3','BOX3D_zmin'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION ST_XMax(box3d)
+	RETURNS FLOAT8
+	AS '$libdir/postgis-3','BOX3D_xmax'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION ST_YMax(box3d)
+	RETURNS FLOAT8
+	AS '$libdir/postgis-3','BOX3D_ymax'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION ST_ZMax(box3d)
+	RETURNS FLOAT8
+	AS '$libdir/postgis-3','BOX3D_zmax'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION ST_Expand(box2d,float8)
+	RETURNS box2d
+	AS '$libdir/postgis-3', 'BOX2D_expand'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION ST_Expand(box box2d, dx float8, dy float8)
+	RETURNS box2d
+	AS '$libdir/postgis-3', 'BOX2D_expand'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION postgis_getbbox(geometry)
+	RETURNS box2d
+	AS '$libdir/postgis-3','LWGEOM_to_BOX2DF'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION ST_MakeBox2d(geom1 geometry, geom2 geometry)
+	RETURNS box2d
+	AS '$libdir/postgis-3', 'BOX2D_construct'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
 CREATE OR REPLACE FUNCTION ST_MemSize(geometry)
 	RETURNS integer
 	AS '$libdir/postgis-3', 'LWGEOM_mem_size'
@@ -84,6 +459,36 @@ CREATE OR REPLACE FUNCTION ST_MemSize(geometry)
 CREATE OR REPLACE FUNCTION ST_NPoints(geometry)
 	RETURNS integer
 	AS '$libdir/postgis-3', 'LWGEOM_npoints'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_Expand(box3d,float8)
+	RETURNS box3d
+	AS '$libdir/postgis-3', 'BOX3D_expand'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_Expand(box box3d, dx float8, dy float8, dz float8 DEFAULT 0)
+	RETURNS box3d
+	AS '$libdir/postgis-3', 'BOX3D_expand'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_Expand(geometry,float8)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_expand'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_Expand(geom geometry, dx float8, dy float8, dz float8 DEFAULT 0, dm float8 DEFAULT 0)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_expand'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_Envelope(geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_envelope'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
@@ -165,6 +570,18 @@ CREATE OR REPLACE FUNCTION ST_MakePoint(float8, float8, float8, float8)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
+CREATE OR REPLACE FUNCTION ST_3DMakeBox(geom1 geometry, geom2 geometry)
+	RETURNS box3d
+	AS '$libdir/postgis-3', 'BOX3D_construct'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_MakeEnvelope(float8, float8, float8, float8, integer DEFAULT 0)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'ST_MakeEnvelope'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
 CREATE OR REPLACE FUNCTION ST_SetSRID(geom geometry, srid integer)
 	RETURNS geometry
 	AS '$libdir/postgis-3','LWGEOM_set_srid'
@@ -177,9 +594,45 @@ CREATE OR REPLACE FUNCTION ST_SRID(geom geometry)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 1;
 
+CREATE OR REPLACE FUNCTION box2d(geometry)
+	RETURNS box2d
+	AS '$libdir/postgis-3','LWGEOM_to_BOX2D'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION box3d(geometry)
+	RETURNS box3d
+	AS '$libdir/postgis-3','LWGEOM_to_BOX3D'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION box2d(box3d)
+	RETURNS box2d
+	AS '$libdir/postgis-3','BOX3D_to_BOX2D'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION box3d(box2d)
+	RETURNS box3d
+	AS '$libdir/postgis-3','BOX2D_to_BOX3D'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
 CREATE OR REPLACE FUNCTION text(geometry)
 	RETURNS text
 	AS '$libdir/postgis-3','LWGEOM_to_text'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION geometry(box2d)
+	RETURNS geometry
+	AS '$libdir/postgis-3','BOX2D_to_LWGEOM'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION geometry(box3d)
+	RETURNS geometry
+	AS '$libdir/postgis-3','BOX3D_to_LWGEOM'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
@@ -200,6 +653,24 @@ CREATE OR REPLACE FUNCTION bytea(geometry)
 	AS '$libdir/postgis-3','LWGEOM_to_bytea'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_CombineBBox(box3d,geometry)
+	RETURNS box3d
+	AS '$libdir/postgis-3', 'BOX3D_combine'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_CombineBBox(box3d,box3d)
+	RETURNS box3d
+	AS '$libdir/postgis-3', 'BOX3D_combine_BOX3D'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_CombineBbox(box2d,geometry)
+	RETURNS box2d
+	AS '$libdir/postgis-3', 'BOX2D_combine'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 1;
 
 CREATE OR REPLACE FUNCTION GeometryType(geometry)
 	RETURNS text
@@ -294,6 +765,11 @@ CREATE OR REPLACE FUNCTION postgis_typmod_type(integer)
 	AS '$libdir/postgis-3','postgis_typmod_type'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
 
+CREATE OR REPLACE FUNCTION overlaps_geog(gidx, gidx)
+RETURNS boolean
+AS '$libdir/postgis-3','gserialized_gidx_gidx_overlaps'
+LANGUAGE 'c' IMMUTABLE STRICT;
+
 CREATE OR REPLACE FUNCTION ST_Point(float8, float8)
 	RETURNS geometry
 	AS '$libdir/postgis-3', 'LWGEOM_makepoint'
@@ -329,6 +805,46 @@ CREATE OR REPLACE FUNCTION ST_WKBToSQL(WKB bytea)
 	AS '$libdir/postgis-3','LWGEOM_from_WKB'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
+
+CREATE OR REPLACE FUNCTION contains_2d(box2df, geometry)
+RETURNS boolean
+AS '$libdir/postgis-3','gserialized_contains_box2df_geom_2d'
+LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE COST 1;
+
+CREATE OR REPLACE FUNCTION is_contained_2d(box2df, geometry)
+RETURNS boolean
+AS '$libdir/postgis-3','gserialized_within_box2df_geom_2d'
+LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE COST 1;
+
+CREATE OR REPLACE FUNCTION overlaps_2d(box2df, geometry)
+RETURNS boolean
+AS '$libdir/postgis-3','gserialized_overlaps_box2df_geom_2d'
+LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE COST 1;
+
+CREATE OR REPLACE FUNCTION overlaps_2d(box2df, box2df)
+RETURNS boolean
+AS '$libdir/postgis-3','gserialized_contains_box2df_box2df_2d'
+LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE COST 1;
+
+CREATE OR REPLACE FUNCTION contains_2d(box2df, box2df)
+RETURNS boolean
+AS '$libdir/postgis-3','gserialized_contains_box2df_box2df_2d'
+LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE COST 1;
+
+CREATE OR REPLACE FUNCTION is_contained_2d(box2df, box2df)
+RETURNS boolean
+AS '$libdir/postgis-3','gserialized_contains_box2df_box2df_2d'
+LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE COST 1;
+
+CREATE OR REPLACE FUNCTION overlaps_nd(gidx, geometry)
+RETURNS boolean
+AS '$libdir/postgis-3','gserialized_gidx_geom_overlaps'
+LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE COST 1;
+
+CREATE OR REPLACE FUNCTION overlaps_nd(gidx, gidx)
+RETURNS boolean
+AS '$libdir/postgis-3','gserialized_gidx_gidx_overlaps'
+LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE COST 1;
 
 CREATE OR REPLACE FUNCTION postgis_scripts_installed() RETURNS text
 	AS $$ SELECT trim('3.6.4'::text || $rev$ 94d984b $rev$) AS version $$
@@ -863,7 +1379,168 @@ $$
 $$
 LANGUAGE 'sql' IMMUTABLE STRICT PARALLEL SAFE COST 5000;
 
+CREATE OR REPLACE FUNCTION contains_2d(geometry, box2df)
+RETURNS boolean
+AS
+	'SELECT $2 OPERATOR(@extschema@.@) $1;'
+LANGUAGE SQL IMMUTABLE STRICT PARALLEL SAFE COST 1;
+
+CREATE OR REPLACE FUNCTION is_contained_2d(geometry, box2df)
+RETURNS boolean
+AS
+	'SELECT $2 OPERATOR(@extschema@.~) $1;'
+LANGUAGE SQL IMMUTABLE STRICT PARALLEL SAFE COST 1;
+
+CREATE OR REPLACE FUNCTION overlaps_2d(geometry, box2df)
+RETURNS boolean
+AS
+	'SELECT $2 OPERATOR(@extschema@.&&) $1;'
+LANGUAGE SQL IMMUTABLE STRICT PARALLEL SAFE COST 1;
+
+CREATE OR REPLACE FUNCTION overlaps_nd(geometry, gidx)
+RETURNS boolean
+AS
+	'SELECT $2 OPERATOR(@extschema@.&&&) $1;'
+LANGUAGE SQL IMMUTABLE STRICT PARALLEL SAFE COST 1;
+
 CREATE CAST (geometry AS geometry) WITH FUNCTION geometry(geometry, integer, boolean) AS IMPLICIT;
+
+CREATE OPERATOR < (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_lt,
+	COMMUTATOR = '>', NEGATOR = '>=',
+	RESTRICT = contsel, JOIN = contjoinsel
+);
+
+CREATE OPERATOR <= (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_le,
+	COMMUTATOR = '>=', NEGATOR = '>',
+	RESTRICT = contsel, JOIN = contjoinsel
+);
+
+CREATE OPERATOR = (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_eq,
+	COMMUTATOR = '=', NEGATOR = '<>',
+	RESTRICT = contsel, JOIN = contjoinsel, HASHES, MERGES
+);
+
+CREATE OPERATOR <> (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_neq,
+	COMMUTATOR = '<>', NEGATOR = '=',
+	RESTRICT = contsel, JOIN = contjoinsel
+);
+
+CREATE OPERATOR >= (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_ge,
+	COMMUTATOR = '<=', NEGATOR = '<',
+	RESTRICT = contsel, JOIN = contjoinsel
+);
+
+CREATE OPERATOR > (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_gt,
+	COMMUTATOR = '<', NEGATOR = '<=',
+	RESTRICT = contsel, JOIN = contjoinsel
+);
+
+CREATE OPERATOR && (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_overlaps,
+	COMMUTATOR = '&&'
+);
+
+CREATE OPERATOR ~= (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_same,
+	RESTRICT = contsel, JOIN = contjoinsel
+);
+
+CREATE OPERATOR <#> (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_distance_box,
+	COMMUTATOR = '<#>'
+);
+
+CREATE OPERATOR @ (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_within,
+	COMMUTATOR = '~'
+);
+
+CREATE OPERATOR ~ (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_contains,
+	COMMUTATOR = '@'
+);
+
+CREATE OPERATOR << (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_left,
+	COMMUTATOR = '>>',
+	RESTRICT = positionsel, JOIN = positionjoinsel
+);
+
+CREATE OPERATOR &< (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_overleft,
+	RESTRICT = positionsel, JOIN = positionjoinsel
+);
+
+CREATE OPERATOR <<| (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_below,
+	COMMUTATOR = '|>>',
+	RESTRICT = positionsel, JOIN = positionjoinsel
+);
+
+CREATE OPERATOR &<| (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_overbelow,
+	RESTRICT = positionsel, JOIN = positionjoinsel
+);
+
+CREATE OPERATOR &> (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_overright,
+	RESTRICT = positionsel, JOIN = positionjoinsel
+);
+
+CREATE OPERATOR >> (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_right,
+	COMMUTATOR = '<<',
+	RESTRICT = positionsel, JOIN = positionjoinsel
+);
+
+CREATE OPERATOR |&> (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_overabove,
+	RESTRICT = positionsel, JOIN = positionjoinsel
+);
+
+CREATE OPERATOR |>> (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_above,
+	COMMUTATOR = '<<|',
+	RESTRICT = positionsel, JOIN = positionjoinsel
+);
+
+CREATE OPERATOR &&& (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_overlaps_nd,
+	COMMUTATOR = '&&&'
+);
+
+CREATE OPERATOR ~~ (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_contains_nd,
+	COMMUTATOR = '@@'
+);
+
+CREATE OPERATOR @@ (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_within_nd,
+	COMMUTATOR = '~~'
+);
+
+CREATE OPERATOR ~~= (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_same_nd,
+	COMMUTATOR = '~~='
+);
+
+CREATE CAST (geometry AS box2d) WITH FUNCTION box2d(geometry) AS IMPLICIT;
+
+CREATE CAST (geometry AS box3d) WITH FUNCTION box3d(geometry) AS IMPLICIT;
+
+CREATE CAST (box3d AS box2d) WITH FUNCTION box2d(box3d) AS IMPLICIT;
+
+CREATE CAST (box2d AS box3d) WITH FUNCTION box3d(box2d) AS IMPLICIT;
+
+CREATE CAST (box2d AS geometry) WITH FUNCTION geometry(box2d) AS IMPLICIT;
+
+CREATE CAST (box3d AS geometry) WITH FUNCTION geometry(box3d) AS IMPLICIT;
 
 CREATE CAST (text AS geometry) WITH FUNCTION geometry(text) AS IMPLICIT;
 
@@ -872,6 +1549,167 @@ CREATE CAST (geometry AS text) WITH FUNCTION text(geometry) AS IMPLICIT;
 CREATE CAST (bytea AS geometry) WITH FUNCTION geometry(bytea) AS IMPLICIT;
 
 CREATE CAST (geometry AS bytea) WITH FUNCTION bytea(geometry) AS IMPLICIT;
+
+CREATE OPERATOR && (
+  LEFTARG   = gidx,
+  RIGHTARG  = gidx,
+  PROCEDURE = overlaps_geog,
+  COMMUTATOR = &&
+);
+
+CREATE OPERATOR ~ (
+	LEFTARG    = box2df,
+	RIGHTARG   = geometry,
+	PROCEDURE  = contains_2d,
+	COMMUTATOR = @
+);
+
+CREATE OPERATOR @ (
+	LEFTARG    = box2df,
+	RIGHTARG   = geometry,
+	PROCEDURE  = is_contained_2d,
+	COMMUTATOR = ~
+);
+
+CREATE OPERATOR && (
+	LEFTARG    = box2df,
+	RIGHTARG   = geometry,
+	PROCEDURE  = overlaps_2d,
+	COMMUTATOR = &&
+);
+
+CREATE OPERATOR ~ (
+	LEFTARG = geometry,
+	RIGHTARG = box2df,
+	COMMUTATOR = @,
+	PROCEDURE  = contains_2d
+);
+
+CREATE OPERATOR @ (
+	LEFTARG = geometry,
+	RIGHTARG = box2df,
+	COMMUTATOR = ~,
+	PROCEDURE = is_contained_2d
+);
+
+CREATE OPERATOR && (
+	LEFTARG    = geometry,
+	RIGHTARG   = box2df,
+	PROCEDURE  = overlaps_2d,
+	COMMUTATOR = &&
+);
+
+CREATE OPERATOR && (
+	LEFTARG   = box2df,
+	RIGHTARG  = box2df,
+	PROCEDURE = overlaps_2d,
+	COMMUTATOR = &&
+);
+
+CREATE OPERATOR @ (
+	LEFTARG   = box2df,
+	RIGHTARG  = box2df,
+	PROCEDURE = is_contained_2d,
+	COMMUTATOR = ~
+);
+
+CREATE OPERATOR ~ (
+	LEFTARG   = box2df,
+	RIGHTARG  = box2df,
+	PROCEDURE = contains_2d,
+	COMMUTATOR = @
+);
+
+CREATE OPERATOR &&& (
+	LEFTARG    = gidx,
+	RIGHTARG   = geometry,
+	PROCEDURE  = overlaps_nd,
+	COMMUTATOR = &&&
+);
+
+CREATE OPERATOR &&& (
+	LEFTARG    = geometry,
+	RIGHTARG   = gidx,
+	PROCEDURE  = overlaps_nd,
+	COMMUTATOR = &&&
+);
+
+CREATE OPERATOR &&& (
+	LEFTARG   = gidx,
+	RIGHTARG  = gidx,
+	PROCEDURE = overlaps_nd,
+	COMMUTATOR = &&&
+);
+
+CREATE OPERATOR CLASS btree_geometry_ops
+	DEFAULT FOR TYPE geometry USING btree AS
+	OPERATOR 1 <,
+	OPERATOR 2 <=,
+	OPERATOR 3 =,
+	OPERATOR 4 >=,
+	OPERATOR 5 >,
+	FUNCTION 1 geometry_cmp (geom1 geometry, geom2 geometry);
+
+CREATE OPERATOR CLASS hash_geometry_ops
+	DEFAULT FOR TYPE geometry USING hash AS
+	OPERATOR 1 =,
+	FUNCTION 1 geometry_hash(geometry);
+
+CREATE OPERATOR CLASS gist_geometry_ops_2d
+	DEFAULT FOR TYPE geometry USING GIST AS
+	STORAGE box2df,
+	OPERATOR 1 <<,
+	OPERATOR 2 &<,
+	OPERATOR 3 &&,
+	OPERATOR 4 &>,
+	OPERATOR 5 >>,
+	OPERATOR 6 ~=,
+	OPERATOR 7 ~,
+	OPERATOR 8 @,
+	OPERATOR 9 &<|,
+	OPERATOR 10 <<|,
+	OPERATOR 11 |>>,
+	OPERATOR 12 |&>,
+	OPERATOR 14 <#> FOR ORDER BY pg_catalog.float_ops,
+	FUNCTION 8 geometry_gist_distance_2d (internal, geometry, integer),
+	FUNCTION 1 geometry_gist_consistent_2d (internal, geometry, integer),
+	FUNCTION 2 geometry_gist_union_2d (bytea, internal),
+	FUNCTION 3 geometry_gist_compress_2d (internal),
+	FUNCTION 4 geometry_gist_decompress_2d (internal),
+	FUNCTION 5 geometry_gist_penalty_2d (internal, internal, internal),
+	FUNCTION 6 geometry_gist_picksplit_2d (internal, internal),
+	FUNCTION 7 geometry_gist_same_2d (geom1 geometry, geom2 geometry, internal);
+
+CREATE OPERATOR CLASS gist_geometry_ops_nd
+	FOR TYPE geometry USING GIST AS
+	STORAGE gidx,
+	OPERATOR 3 &&&,
+	OPERATOR 6 ~~=,
+	OPERATOR 7 ~~,
+	OPERATOR 8 @@,
+	FUNCTION 8 geometry_gist_distance_nd (internal, geometry, integer),
+	FUNCTION 1 geometry_gist_consistent_nd (internal, geometry, integer),
+	FUNCTION 2 geometry_gist_union_nd (bytea, internal),
+	FUNCTION 3 geometry_gist_compress_nd (internal),
+	FUNCTION 4 geometry_gist_decompress_nd (internal),
+	FUNCTION 5 geometry_gist_penalty_nd (internal, internal, internal),
+	FUNCTION 6 geometry_gist_picksplit_nd (internal, internal),
+	FUNCTION 7 geometry_gist_same_nd (geometry, geometry, internal);
+
+CREATE AGGREGATE ST_Extent(geometry) (
+	sfunc = ST_CombineBBox,
+	stype = box3d,
+	combinefunc = ST_CombineBBox,
+	parallel = safe,
+	finalfunc = box2d
+	);
+
+CREATE AGGREGATE ST_3DExtent(geometry)(
+	sfunc = ST_CombineBBox,
+	combinefunc = ST_CombineBBox,
+	parallel = safe,
+	stype = box3d
+	);
 
 CREATE TABLE spatial_ref_sys (
 	 srid integer not null primary key

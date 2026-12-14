@@ -5073,15 +5073,20 @@ dependencies = [
 name = "contrib_postgis"
 version = "0.0.0"
 dependencies = [
+ "commands_analyze",
  "datum",
  "dfmgr",
  "elog",
+ "guc_tables",
  "mcx",
+ "pg_qsort",
+ "planner",
  "pqformat",
  "stringinfo",
  "types_core",
  "types_error",
  "types_fmgr",
+ "types_gist",
  "types_tuple",
 ]
 

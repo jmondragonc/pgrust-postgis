@@ -32,12 +32,19 @@ BUILTIN_TYPES = {
     "geometry",
 }
 # Tipos de PostGIS que este build no define.
+BUILTIN_ESTIMATORS = {
+    "contsel", "contjoinsel", "positionsel", "positionjoinsel", "eqsel", "neqsel", "scalarltsel",
+    "scalargtsel", "areasel", "areajoinsel", "matchingsel", "matchingjoinsel", "eqjoinsel",
+}
+BOX_TYPES = ["box3d", "box2d", "box2df", "gidx"]
 MISSING_TYPES = {
-    "geography", "box2d", "box3d", "box2df", "gidx", "spheroid", "geometry_dump",
+    "geography", "spheroid", "geometry_dump",
     "valid_detail", "raster", "topogeometry", "point", "path", "polygon",
 }
 # Operadores propios de PostGIS (los que no pisan a los de PostgreSQL).
-NO_OPS = ["&&", "~=", "<->", "<<->>", "|=|", "&<", "&>", "<<|", "|>>", "&<|", "|&>", "@", "~", "&&&"]
+NO_OPS = ["&&", "~=", "<->", "<<->>", "|=|", "&<", "&>", "<<|", "|>>", "&<|", "|&>", "@", "~", "&&&",
+          "<#>", "<<", ">>", "~~", "@@", "~~="]
+GEOM_TYPES = {"geometry", "box3d", "box2d", "box2df", "gidx"}
 
 
 def split_statements(sql):
@@ -206,10 +213,23 @@ class Func:
 
 
 def implemented_symbols():
-    src = open(LIBRS).read()
-    i = src.index("fn lookup(")
-    j = src.index("_ => return None", i)
-    return set(re.findall(r'"(\w+)"\s*=>', src[i:j]))
+    syms = set()
+    srcdir = os.path.dirname(LIBRS)
+    files = [LIBRS, os.path.join(srcdir, "boxes.rs")]
+    gdir = os.path.join(srcdir, "gist")
+    if os.path.isdir(gdir):
+        files += [os.path.join(gdir, f) for f in sorted(os.listdir(gdir)) if f.endswith(".rs")]
+    for path in files:
+        if not os.path.exists(path):
+            continue
+        src = open(path).read()
+        for m in re.finditer(r"fn lookup\(", src):
+            i = m.start()
+            j = src.find("_ =>", i)
+            if j < 0:
+                continue
+            syms |= set(re.findall(r'"(\w+)"\s*=>', src[i:j]))
+    return syms
 
 
 def types_ok(types, emitted_types):
@@ -247,25 +267,34 @@ def main():
 
     # --- Funciones C ---
     for f in funcs:
-        if f.lang == "c" and f.symbol in impl and "geography" not in f.name and types_ok(f.types(), {"geometry"}):
+        if f.lang == "c" and f.symbol in impl and "geography" not in f.name and types_ok(f.types(), GEOM_TYPES):
             emitted.append(f)
             emitted_sigs.add(f.sig)
             emitted_names.add(f.name)
         elif f.lang == "c":
             dropped.append((f.name, "símbolo no implementado o tipo ausente"))
 
+    # Operadores cuyo procedimiento C está emitido: ya no cuentan como "no emitidos".
+    emitted_ops = set()
+    for st in others:
+        mo = re.match(r"CREATE\s+OPERATOR\s+(\S+?)\s*\(", strip_comments(st), re.I)
+        mp = re.search(r"(?:FUNCTION|PROCEDURE)\s*=\s*([\w\"]+)", strip_comments(st), re.I)
+        if mo and mp and mp.group(1).lower() in emitted_names:
+            emitted_ops.add(mo.group(1))
+    no_ops = [op for op in NO_OPS if op not in emitted_ops]
+
     # --- Funciones SQL: mayor punto fijo ---
     # Un nombre está disponible si TODAS sus sobrecargas están emitidas (así una
     # llamada por nombre nunca cae en una sobrecarga ausente).
     def body_ok(f):
-        if not types_ok(f.types(), {"geometry"}):
+        if not types_ok(f.types(), GEOM_TYPES):
             return False, "tipo ausente"
         if "geography" in f.name:
             return False, "geography"
         body = f.rest
         if re.search(r"\b(%s)\b" % "|".join(sorted(MISSING_TYPES - {"point", "path", "polygon"})), body, re.I):
             return False, "usa tipos ausentes"
-        if any((" " + op + " ") in body for op in NO_OPS):
+        if any((" " + op + " ") in body for op in no_ops):
             return False, "usa operadores no emitidos"
         return True, ""
 
@@ -285,7 +314,7 @@ def main():
         for f in funcs:
             # Las sobrecargas con tipos ausentes (geography, box2d...) nunca se
             # emitirán: no cuentan para decidir si el nombre está disponible.
-            if types_ok(f.types(), {"geometry"}) and "geography" not in f.name:
+            if types_ok(f.types(), GEOM_TYPES) and "geography" not in f.name:
                 by_name.setdefault(f.name, []).append(f.sig)
         avail = {n for n, sigs in by_name.items() if all(sg in have for sg in sigs)}
         for sig, f in list(cand.items()):
@@ -306,9 +335,16 @@ def main():
     out.append("-- Generado por scripts/postgis-gen-sql.py a partir de postgis--3.6.4.sql (oficial).")
     out.append("-- No editar a mano.\n")
     out.append("CREATE TYPE geometry;\n")
+    for bt in BOX_TYPES:
+        out.append("CREATE TYPE %s;\n" % bt)
 
     # El orden de emisión: primero las funciones de entrada/salida (tipo), luego CREATE TYPE.
     type_funcs = {"geometry_in", "geometry_out", "geometry_typmod_in", "geometry_typmod_out", "geometry_recv", "geometry_send"}
+    for bt in BOX_TYPES:
+        type_funcs |= {bt + "_in", bt + "_out"}
+    has_analyze = any(f.name == "geometry_analyze" for f in emitted)
+    if has_analyze:
+        type_funcs.add("geometry_analyze")
     first = [f for f in emitted if f.name in type_funcs]
     rest = [f for f in emitted if f.name not in type_funcs]
 
@@ -329,33 +365,79 @@ def main():
         "\tdelimiter = ':',\n"
         "\talignment = double,\n"
         "\tstorage = main\n"
-        ");\n"
+        + ("\t,analyze = geometry_analyze\n" if has_analyze else "")
+        + ");\n"
     )
+    for st in others:
+        mt = re.match(r"CREATE\s+TYPE\s+(\w+)\s*\(", strip_comments(st), re.I)
+        if mt and mt.group(1).lower() in BOX_TYPES:
+            out.append(strip_comments(st).rstrip(";") + ";\n")
     for f in rest:
         out.append(fn_text(f))
 
     # --- Casts y operadores ---
     ncasts = nops = 0
+    opclasses = []
+    aggregates = []
     for s in others:
         body = strip_comments(s)
         m = re.match(r"CREATE\s+CAST\s*\(\s*([\w\" ]+?)\s+AS\s+([\w\" ]+?)\s*\)\s+WITH\s+FUNCTION\s+([\w\"]+)\s*\(([^)]*)\)", body, re.I)
         if m:
             src, dst, fname = norm_type(m.group(1)), norm_type(m.group(2)), m.group(3).lower()
             fargs = tuple(norm_type(a) for a in split_args(m.group(4)))
-            if (fname, fargs) in emitted_sigs and types_ok([src, dst], {"geometry"}):
+            if (fname, fargs) in emitted_sigs and types_ok([src, dst], GEOM_TYPES):
                 out.append(body.rstrip(";") + ";\n")
                 ncasts += 1
             continue
         m = re.match(r"CREATE\s+CAST\s*\(\s*([\w\" ]+?)\s+AS\s+([\w\" ]+?)\s*\)\s+WITHOUT\s+FUNCTION", body, re.I)
-        if m and types_ok([m.group(1), m.group(2)], {"geometry"}):
+        if m and types_ok([m.group(1), m.group(2)], GEOM_TYPES):
             out.append(body.rstrip(";") + ";\n")
             ncasts += 1
             continue
         if re.match(r"CREATE\s+OPERATOR\b", body, re.I) and not re.match(r"CREATE\s+OPERATOR\s+CLASS", body, re.I):
             mf = re.search(r"(?:FUNCTION|PROCEDURE)\s*=\s*([\w\"]+)", body, re.I)
-            if mf and mf.group(1).lower() in emitted_names:
+            ml = re.search(r"LEFTARG\s*=\s*([\w\"]+)", body, re.I)
+            mr = re.search(r"RIGHTARG\s*=\s*([\w\"]+)", body, re.I)
+            optypes = [norm_type(m.group(1)) for m in (ml, mr) if m]
+            if mf and mf.group(1).lower() in emitted_names and types_ok(optypes, GEOM_TYPES) and (
+                    (mf.group(1).lower(), tuple(optypes)) in emitted_sigs):
+                # RESTRICT/JOIN apuntan a estimadores propios: si no existen, se quitan.
+                def drop_missing(mm):
+                    return mm.group(0) if mm.group(2).lower() in BUILTIN_ESTIMATORS or mm.group(2).lower() in emitted_names else ""
+                body = re.sub(r",\s*(RESTRICT|JOIN)\s*=\s*([\w\"]+)", drop_missing, body, flags=re.I)
                 out.append(body.rstrip(";") + ";\n")
                 nops += 1
+        elif re.match(r"CREATE\s+OPERATOR\s+CLASS\s+(btree_geometry_ops|hash_geometry_ops|gist_geometry_ops_2d|gist_geometry_ops_nd)\b", body, re.I):
+            opclasses.append(body)
+        elif re.match(r"CREATE\s+AGGREGATE\b", body, re.I):
+            aggregates.append(body)
+
+    # --- Clases de operadores (solo las de geometry que soportamos) ---
+    nopcl = 0
+    for body in opclasses:
+        m = re.match(r"(CREATE\s+OPERATOR\s+CLASS\s+\w+\s+(?:DEFAULT\s+)?FOR\s+TYPE\s+\w+\s+USING\s+\w+\s+AS)(.*)$", body, re.I | re.S)
+        head, items = m.group(1), split_args(m.group(2).rstrip(";"))
+        keep = []
+        for it in items:
+            mo = re.match(r"OPERATOR\s+(\d+)\s+(\S+)", it, re.I)
+            mf = re.match(r"FUNCTION\s+(\d+)\s+([\w\"]+)", it, re.I)
+            if mo:
+                if mo.group(2) in emitted_ops:
+                    keep.append(re.sub(r"\s+", " ", it))
+            elif mf:
+                if mf.group(2).lower() in emitted_names:
+                    keep.append(re.sub(r"\s+", " ", it))
+            else:
+                keep.append(re.sub(r"\s+", " ", it))
+        out.append(head + "\n\t" + ",\n\t".join(keep) + ";\n")
+        nopcl += 1
+
+    # --- Agregados ---
+    for body in aggregates:
+        fnames = [x.lower() for x in re.findall(r"(?:sfunc|combinefunc|finalfunc)\s*=\s*([\w\"]+)", body, re.I)]
+        ma = re.match(r"CREATE\s+AGGREGATE\s+\w+\s*\(\s*(\w+)\s*\)", body, re.I)
+        if fnames and all(n in emitted_names for n in fnames) and ma and types_ok([ma.group(1)], GEOM_TYPES):
+            out.append(body.rstrip(";") + ";\n")
 
     # --- spatial_ref_sys ---
     srs = 0
