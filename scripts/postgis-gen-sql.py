@@ -228,7 +228,8 @@ def implemented_symbols():
             j = src.find("_ =>", i)
             if j < 0:
                 continue
-            syms |= set(re.findall(r'"(\w+)"\s*=>', src[i:j]))
+            for arm in re.findall(r'((?:"\w+"\s*\|\s*)*"\w+")\s*=>', src[i:j]):
+                syms |= set(re.findall(r'"(\w+)"', arm))
     return syms
 
 

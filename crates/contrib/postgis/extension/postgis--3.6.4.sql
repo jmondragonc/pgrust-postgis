@@ -31,6 +31,11 @@ CREATE OR REPLACE FUNCTION geometry_typmod_out(integer)
 	AS '$libdir/postgis-3','postgis_typmod_out'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
 
+CREATE OR REPLACE FUNCTION geometry_analyze(internal)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'gserialized_analyze_nd'
+	LANGUAGE 'c' VOLATILE STRICT;
+
 CREATE OR REPLACE FUNCTION geometry_recv(internal)
 	RETURNS geometry
 	AS '$libdir/postgis-3','LWGEOM_recv'
@@ -92,6 +97,7 @@ CREATE TYPE geometry (
 	delimiter = ':',
 	alignment = double,
 	storage = main
+	,analyze = geometry_analyze
 );
 
 CREATE TYPE box3d (
@@ -238,6 +244,41 @@ CREATE OR REPLACE FUNCTION geometry_gist_same_2d(geom1 geometry, geom2 geometry,
 CREATE OR REPLACE FUNCTION geometry_gist_decompress_2d(internal)
 	RETURNS internal
 	AS '$libdir/postgis-3' ,'gserialized_gist_decompress_2d'
+	LANGUAGE 'c' PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION _postgis_selectivity(tbl regclass, att_name text, geom geometry, mode text default '2')
+	RETURNS float8
+	AS '$libdir/postgis-3', '_postgis_gserialized_sel'
+	LANGUAGE 'c' STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION _postgis_join_selectivity(regclass, text, regclass, text, text default '2')
+	RETURNS float8
+	AS '$libdir/postgis-3', '_postgis_gserialized_joinsel'
+	LANGUAGE 'c' STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION _postgis_stats(tbl regclass, att_name text, text default '2')
+	RETURNS text
+	AS '$libdir/postgis-3', '_postgis_gserialized_stats'
+	LANGUAGE 'c' STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION gserialized_gist_sel_2d (internal, oid, internal, integer)
+	RETURNS float8
+	AS '$libdir/postgis-3', 'gserialized_gist_sel_2d'
+	LANGUAGE 'c' PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION gserialized_gist_sel_nd (internal, oid, internal, integer)
+	RETURNS float8
+	AS '$libdir/postgis-3', 'gserialized_gist_sel_nd'
+	LANGUAGE 'c' PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION gserialized_gist_joinsel_2d (internal, oid, internal, smallint)
+	RETURNS float8
+	AS '$libdir/postgis-3', 'gserialized_gist_joinsel_2d'
+	LANGUAGE 'c' PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION gserialized_gist_joinsel_nd (internal, oid, internal, smallint)
+	RETURNS float8
+	AS '$libdir/postgis-3', 'gserialized_gist_joinsel_nd'
 	LANGUAGE 'c' PARALLEL SAFE;
 
 CREATE OR REPLACE FUNCTION geometry_overlaps(geom1 geometry, geom2 geometry)
@@ -1443,7 +1484,9 @@ CREATE OPERATOR > (
 
 CREATE OPERATOR && (
 	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_overlaps,
-	COMMUTATOR = '&&'
+	COMMUTATOR = '&&',
+	RESTRICT = gserialized_gist_sel_2d,
+	JOIN = gserialized_gist_joinsel_2d
 );
 
 CREATE OPERATOR ~= (
@@ -1458,12 +1501,20 @@ CREATE OPERATOR <#> (
 
 CREATE OPERATOR @ (
 	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_within,
-	COMMUTATOR = '~'
+	COMMUTATOR = '~',
+	
+	RESTRICT = gserialized_gist_sel_2d,
+	
+	JOIN = gserialized_gist_joinsel_2d
 );
 
 CREATE OPERATOR ~ (
 	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_contains,
-	COMMUTATOR = '@'
+	COMMUTATOR = '@',
+	
+	RESTRICT = gserialized_gist_sel_2d,
+	
+	JOIN = gserialized_gist_joinsel_2d
 );
 
 CREATE OPERATOR << (
@@ -1512,22 +1563,30 @@ CREATE OPERATOR |>> (
 
 CREATE OPERATOR &&& (
 	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_overlaps_nd,
-	COMMUTATOR = '&&&'
+	COMMUTATOR = '&&&',
+	RESTRICT = gserialized_gist_sel_nd,
+	JOIN = gserialized_gist_joinsel_nd
 );
 
 CREATE OPERATOR ~~ (
 	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_contains_nd,
-	COMMUTATOR = '@@'
+	COMMUTATOR = '@@',
+	RESTRICT = gserialized_gist_sel_nd,
+	JOIN = gserialized_gist_joinsel_nd
 );
 
 CREATE OPERATOR @@ (
 	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_within_nd,
-	COMMUTATOR = '~~'
+	COMMUTATOR = '~~',
+	RESTRICT = gserialized_gist_sel_nd,
+	JOIN = gserialized_gist_joinsel_nd
 );
 
 CREATE OPERATOR ~~= (
 	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_same_nd,
-	COMMUTATOR = '~~='
+	COMMUTATOR = '~~=',
+	RESTRICT = gserialized_gist_sel_nd,
+	JOIN = gserialized_gist_joinsel_nd
 );
 
 CREATE CAST (geometry AS box2d) WITH FUNCTION box2d(geometry) AS IMPLICIT;
