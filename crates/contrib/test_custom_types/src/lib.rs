@@ -122,7 +122,8 @@ fn int_custom_typanalyze_stakind(
         if stats.attstattarget() < 0 {
             stats.set_attstattarget(guc_tables::vars::default_statistics_target.read());
         }
-        stats.set_minrows(300);
+        // std_typanalyze's sample size: the whole table here, so deterministic.
+        stats.set_minrows(300 * stats.attstattarget());
         stats.set_compute_stats(int_custom_stakind_stats);
     });
     Ok(Datum::from_bool(true))

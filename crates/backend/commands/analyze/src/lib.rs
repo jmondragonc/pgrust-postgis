@@ -3956,7 +3956,7 @@ mod tests {
                 0,
                 0,
                 &[0.25, 0.5, 0.75],
-                Some(StatsSlotValues { typid: FLOAT4OID, typlen: 4, typbyval: true, typalign: b'i', datums: &vals }),
+                Some(crate::StatsSlotValues { typid: 700, typlen: 4, typbyval: true, typalign: b'i', datums: &vals }),
             )
             .unwrap();
         stats.set_stats_slot(1, 103, 0, 0, &[1.0], None).unwrap();
@@ -3965,9 +3965,9 @@ mod tests {
         stats.set_stadistinct(-1.0);
         stats.set_stats_valid(true);
         assert_eq!(stats.first_free_stats_slot(), Some(2));
-        assert!(stats.set_stats_slot(STATISTIC_SLOTS, 100, 0, 0, &[], None).is_err());
+        assert!(stats.set_stats_slot(crate::STATISTIC_SLOTS, 100, 0, 0, &[], None).is_err());
 
-        let row = expr_stats_row(anl.mcx(), &stats).unwrap().expect("valid stats");
+        let row = crate::expr_stats_row(anl.mcx(), &stats).unwrap().expect("valid stats");
         assert_eq!(row.stakind[..3], [102, 103, 0]);
         assert_eq!((row.stanullfrac, row.stawidth, row.stadistinct), (0.1, 8, -1.0));
         assert!(row.stanumbers[0].is_some() && row.stavalues[0].is_some());
