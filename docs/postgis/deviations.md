@@ -53,3 +53,9 @@ El resto del comportamiento implementado se verifica byte a byte con
   de pgrust rechaza hoy columnas de salida `cstring` ("gravity: refused"). La
   salida de texto del tipo funciona por el camino normal (`SELECT g`).
 - GeoJSON y el operador `=` entre geometrías (ver Alcance).
+
+## GEOS y medidas (rama f1-geos)
+
+- Geometrías curvas (CIRCULARSTRING, CURVEPOLYGON, ...) no se soportan en la ruta GEOS ni en las medidas (falta lwgeom_stroke y los arcos de measures.c).
+- No hay caché de geometrías preparadas; los resultados son idénticos, solo cambia el rendimiento.
+- GEOS se enlaza por soname (libgeos_c.so.1); debe coincidir con la versión del oráculo (3.14.1) para resultados idénticos bit a bit.
