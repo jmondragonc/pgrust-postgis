@@ -319,6 +319,7 @@ pg_trgm = { path = "../../contrib/pg_trgm" }
 btree_gist = { path = "../../contrib/btree_gist" }
 btree_gin = { path = "../../contrib/btree_gin" }
 contrib_cube = { path = "../../contrib/cube" }
+contrib_postgis = { path = "../../contrib/postgis" }
 contrib_earthdistance = { path = "../../contrib/earthdistance" }
 contrib_seg = { path = "../../contrib/seg" }
 unaccent = { path = "../../contrib/unaccent" }

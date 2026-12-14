@@ -5070,6 +5070,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "contrib_postgis"
+version = "0.0.0"
+dependencies = [
+ "datum",
+ "dfmgr",
+ "elog",
+ "mcx",
+ "pqformat",
+ "stringinfo",
+ "types_core",
+ "types_error",
+ "types_fmgr",
+ "types_tuple",
+]
+
+[[package]]
 name = "contrib_seg"
 version = "0.0.0"
 dependencies = [
@@ -19000,6 +19016,7 @@ dependencies = [
  "contrib_cube",
  "contrib_earthdistance",
  "contrib_lo",
+ "contrib_postgis",
  "contrib_seg",
  "copy_cmd",
  "costsize",

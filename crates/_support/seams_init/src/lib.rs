@@ -291,6 +291,7 @@ pub fn init_all_with_transport(transport: Transport) {
     btree_gist::init_seams();
     btree_gin::init_seams();
     contrib_cube::init_seams();
+    contrib_postgis::init_seams();
     contrib_earthdistance::init_seams();
     contrib_seg::init_seams();
     unaccent::init_seams();

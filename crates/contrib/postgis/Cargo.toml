@@ -1,0 +1,25 @@
+[package]
+
+name = "contrib_postgis"
+version = "0.0.0"
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+
+name = "contrib_postgis"
+path = "src/lib.rs"
+
+
+[dependencies]
+
+datum = { path = "../../_support/types/datum" }
+mcx = { path = "../../_support/mcx" }
+types_core = { path = "../../_support/types/types_core" }
+types_error = { path = "../../_support/types/types_error" }
+types_fmgr = { path = "../../_support/types/fmgr" }
+types_tuple = { path = "../../_support/types/types_tuple" }
+stringinfo = { path = "../../_support/types/stringinfo" }
+dfmgr = { path = "../../backend/utils/fmgr/dfmgr" }
+pqformat = { path = "../../backend/libpq/pqformat" }
+elog = { path = "../../backend/utils/error/elog" }

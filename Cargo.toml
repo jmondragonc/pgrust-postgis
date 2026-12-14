@@ -736,6 +736,7 @@ members = [
     "crates/contrib/test_custom_types",
     "crates/contrib/sslinfo",
     "crates/contrib/cube",
+    "crates/contrib/postgis",
     "crates/contrib/earthdistance",
     "crates/contrib/seg",
     "crates/contrib/fuzzystrmatch",
