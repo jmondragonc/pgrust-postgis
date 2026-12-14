@@ -22,14 +22,14 @@ logs)
 esac
 
 docker rm -f "$NAME" >/dev/null 2>&1 || true
-docker build -q -t pgrust-dev dev >/dev/null
+docker build -q -t pgrust-dev-geos dev >/dev/null
 
 # --no-locale + UTF8: igual que el oráculo con locale C. El stack grande es
 # necesario porque los backends son hilos y el parser recursivo lo exige.
 docker run -d --name "$NAME" --user postgres \
   -v "$PWD":/src -v "${PGRUST_TARGET_VOL:-pgrust-target-t13}":/src/target \
   -p 127.0.0.1:"$PORT":5432 \
-  pgrust-dev sh -c '
+  pgrust-dev-geos sh -c '
     set -e
     BIN=/src/target/release
     rm -rf /tmp/pgdata && mkdir -p /tmp/pgdata

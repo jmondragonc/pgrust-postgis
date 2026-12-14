@@ -11,6 +11,14 @@ name = "contrib_postgis"
 path = "src/lib.rs"
 
 
+[features]
+default = ["geos", "proj"]
+# Enlaza libgeos_c (predicados y operaciones topológicas). Sin esta función el contrib compila en Rust puro
+# y esas funciones no se registran.
+geos = []
+# Enlaza libproj (ST_Transform).
+proj = []
+
 [dependencies]
 
 datum = { path = "../../_support/types/datum" }
@@ -23,3 +31,5 @@ stringinfo = { path = "../../_support/types/stringinfo" }
 dfmgr = { path = "../../backend/utils/fmgr/dfmgr" }
 pqformat = { path = "../../backend/libpq/pqformat" }
 elog = { path = "../../backend/utils/error/elog" }
+postgres_seams = { path = "../../backend/tcop/postgres_seams" }
+init_small = { path = "../../backend/utils/init/init_small" }

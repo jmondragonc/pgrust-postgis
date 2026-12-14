@@ -206,10 +206,25 @@ class Func:
 
 
 def implemented_symbols():
-    src = open(LIBRS).read()
-    i = src.index("fn lookup(")
-    j = src.index("_ => return None", i)
-    return set(re.findall(r'"(\w+)"\s*=>', src[i:j]))
+    """Símbolos de todos los `fn lookup(` de src/ (lib.rs y submódulos)."""
+    syms = set()
+    srcdir = os.path.dirname(LIBRS)
+    for root, _dirs, files in os.walk(srcdir):
+        for fn in files:
+            if not fn.endswith(".rs"):
+                continue
+            src = open(os.path.join(root, fn)).read()
+            pos = 0
+            while True:
+                i = src.find("fn lookup(", pos)
+                if i < 0:
+                    break
+                j = src.find("_ => ", i)
+                k = src.find("\n}\n", i)
+                end = j if 0 <= j < k else k
+                syms |= set(re.findall(r'"(\w+)"\s*=>', src[i:end]))
+                pos = i + 10
+    return syms
 
 
 def types_ok(types, emitted_types):
@@ -313,7 +328,10 @@ def main():
     rest = [f for f in emitted if f.name not in type_funcs]
 
     def fn_text(f):
-        return strip_comments(f.stmt).rstrip(";").strip() + ";\n"
+        t = strip_comments(f.stmt).rstrip(";").strip()
+        # SUPPORT <fn>: solo si la función de soporte está emitida.
+        t = re.sub(r"\n?\s*SUPPORT\s+(\w+)", lambda m: m.group(0) if m.group(1).lower() in emitted_names else "", t)
+        return t + ";\n"
 
     for f in first:
         out.append(fn_text(f))

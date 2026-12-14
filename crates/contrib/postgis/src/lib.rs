@@ -6,6 +6,12 @@
 //! dfmgr (mismo mecanismo que cube/hstore). Los bytes de `geometry` son los de
 //! GSERIALIZED v2 de C, idénticos byte a byte.
 
+pub mod fcutil;
+pub mod pgutil;
+#[cfg(feature = "geos")]
+pub mod geos;
+pub mod measures;
+pub mod measures_fc;
 pub mod gser;
 pub mod lw;
 pub mod typmod;
@@ -31,7 +37,7 @@ const LIBRARY: &str = "postgis-3";
 // Ayudas de interfaz
 // ===========================================================================
 
-fn lwe(e: LwErr) -> Box<PgError> {
+pub(crate) fn lwe(e: LwErr) -> Box<PgError> {
     Box::new(PgError::error(e.0))
 }
 
@@ -44,12 +50,12 @@ fn tm_err(e: typmod::TmError) -> Box<PgError> {
     Box::new(PgError::error(e.msg).with_sqlstate(code))
 }
 
-fn loc(func: &'static str) -> types_error::ErrorLocation {
+pub(crate) fn loc(func: &'static str) -> types_error::ErrorLocation {
     types_error::ErrorLocation::new(file!(), line!() as i32, func)
 }
 
 /// Emite los NOTICE que dejó `clamp_srid` (orden de C: antes de lo que sigue).
-fn flush_notices() {
+pub(crate) fn flush_notices() {
     for n in lw::take_notices() {
         let _ = elog::ereport(types_error::NOTICE)
             .errmsg(n)
@@ -57,27 +63,27 @@ fn flush_notices() {
     }
 }
 
-fn warning(msg: &str, func: &'static str) {
+pub(crate) fn warning(msg: &str, func: &'static str) {
     flush_notices();
     let _ = elog::ereport(types_error::WARNING)
         .errmsg(msg.to_string())
         .finish(loc(func));
 }
 
-fn ret_null(fcinfo: &mut Fcinfo) -> Datum {
+pub(crate) fn ret_null(fcinfo: &mut Fcinfo) -> Datum {
     fcinfo.isnull = true;
     Datum::null()
 }
 
 /// Imagen varlena de 4 bytes de cabecera + carga útil.
-fn ret_varlena(fcinfo: &Fcinfo, payload: &[u8]) -> PgResult<Datum> {
+pub(crate) fn ret_varlena(fcinfo: &Fcinfo, payload: &[u8]) -> PgResult<Datum> {
     let mut img = ::mcx::std_vec_with_capacity("postgis", 4 + payload.len())?;
     img.extend_from_slice(&datum::varlena::set_varsize_4b(4 + payload.len()));
     img.extend_from_slice(payload);
     byref_result(fcinfo.result_mcx(), &img)
 }
 
-fn ret_cstring(fcinfo: &Fcinfo, bytes: &[u8]) -> PgResult<Datum> {
+pub(crate) fn ret_cstring(fcinfo: &Fcinfo, bytes: &[u8]) -> PgResult<Datum> {
     let mcx = fcinfo.result_mcx();
     let mut buf: mcx::PgVec<'_, u8> = mcx::vec_with_capacity_in(mcx, bytes.len() + 1)?;
     mcx::vec_append_bytes(&mut buf, bytes)?;
@@ -86,18 +92,18 @@ fn ret_cstring(fcinfo: &Fcinfo, bytes: &[u8]) -> PgResult<Datum> {
 }
 
 /// Carga útil de un argumento varlena (geometry, text o bytea).
-fn arg_bytes(fcinfo: &Fcinfo, i: usize) -> PgResult<Vec<u8>> {
+pub(crate) fn arg_bytes(fcinfo: &Fcinfo, i: usize) -> PgResult<Vec<u8>> {
     // SAFETY: funciones STRICT del catálogo, el argumento i es un varlena no nulo.
     let v = unsafe { fcinfo.arg_varlena_packed(i)? };
     Ok(v.data().to_vec())
 }
 
-fn arg_geom(fcinfo: &Fcinfo, i: usize) -> PgResult<Geom> {
+pub(crate) fn arg_geom(fcinfo: &Fcinfo, i: usize) -> PgResult<Geom> {
     let b = arg_bytes(fcinfo, i)?;
     gser::deserialize(&b).map_err(lwe)
 }
 
-fn ret_geom(fcinfo: &Fcinfo, g: &Geom) -> PgResult<Datum> {
+pub(crate) fn ret_geom(fcinfo: &Fcinfo, g: &Geom) -> PgResult<Datum> {
     let b = gser::serialize(g).map_err(lwe)?;
     ret_varlena(fcinfo, &b)
 }
@@ -668,7 +674,16 @@ fn lookup(name: &str) -> Option<PGFunction> {
         "LWGEOM_npoints" => w!(fc_lwgeom_npoints),
         "LWGEOM_isempty" => w!(fc_lwgeom_isempty),
         "LWGEOM_mem_size" => w!(fc_lwgeom_mem_size),
-        _ => return None,
+        _ => {
+            if let Some(f) = measures_fc::lookup(name) {
+                return Some(f);
+            }
+            #[cfg(feature = "geos")]
+            if let Some(f) = geos::lookup(name) {
+                return Some(f);
+            }
+            return None;
+        }
     })
 }
 

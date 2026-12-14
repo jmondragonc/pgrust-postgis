@@ -75,6 +75,12 @@ CREATE OR REPLACE FUNCTION ST_M(geometry)
 	LANGUAGE 'c' IMMUTABLE STRICT
 	PARALLEL SAFE COST 1;
 
+CREATE OR REPLACE FUNCTION geometry_distance_centroid(geom1 geometry, geom2 geometry)
+	RETURNS float8
+	AS '$libdir/postgis-3', 'ST_Distance'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
 CREATE OR REPLACE FUNCTION ST_MemSize(geometry)
 	RETURNS integer
 	AS '$libdir/postgis-3', 'LWGEOM_mem_size'
@@ -84,6 +90,66 @@ CREATE OR REPLACE FUNCTION ST_MemSize(geometry)
 CREATE OR REPLACE FUNCTION ST_NPoints(geometry)
 	RETURNS integer
 	AS '$libdir/postgis-3', 'LWGEOM_npoints'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_3DLength(geometry)
+	RETURNS FLOAT8
+	AS '$libdir/postgis-3', 'LWGEOM_length_linestring'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_Length2d(geometry)
+	RETURNS FLOAT8
+	AS '$libdir/postgis-3', 'LWGEOM_length2d_linestring'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_Length(geometry)
+	RETURNS FLOAT8
+	AS '$libdir/postgis-3', 'LWGEOM_length2d_linestring'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_3DPerimeter(geometry)
+	RETURNS FLOAT8
+	AS '$libdir/postgis-3', 'LWGEOM_perimeter_poly'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_perimeter2d(geometry)
+	RETURNS FLOAT8
+	AS '$libdir/postgis-3', 'LWGEOM_perimeter2d_poly'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_Perimeter(geometry)
+	RETURNS FLOAT8
+	AS '$libdir/postgis-3', 'LWGEOM_perimeter2d_poly'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_Area2D(geometry)
+	RETURNS FLOAT8
+	AS '$libdir/postgis-3', 'ST_Area'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_Area(geometry)
+	RETURNS FLOAT8
+	AS '$libdir/postgis-3','ST_Area'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_Distance(geom1 geometry, geom2 geometry)
+	RETURNS float8
+	AS '$libdir/postgis-3', 'ST_Distance'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_azimuth(geom1 geometry, geom2 geometry)
+	RETURNS float8
+	AS '$libdir/postgis-3', 'LWGEOM_azimuth'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
@@ -201,6 +267,258 @@ CREATE OR REPLACE FUNCTION bytea(geometry)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
+CREATE OR REPLACE FUNCTION ST_Intersection(geom1 geometry, geom2 geometry, gridSize float8 DEFAULT -1)
+	RETURNS geometry
+	AS '$libdir/postgis-3','ST_Intersection'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_Buffer(geom geometry, radius float8, options text DEFAULT '')
+	RETURNS geometry
+	AS '$libdir/postgis-3','buffer'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_ConvexHull(geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3','convexhull'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_SimplifyPreserveTopology(geometry, float8)
+	RETURNS geometry
+	AS '$libdir/postgis-3','topologypreservesimplify'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_IsValidReason(geometry)
+	RETURNS text
+	AS '$libdir/postgis-3', 'isvalidreason'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_Difference(geom1 geometry, geom2 geometry, gridSize float8 DEFAULT -1.0)
+	RETURNS geometry
+	AS '$libdir/postgis-3','ST_Difference'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_SymDifference(geom1 geometry, geom2 geometry, gridSize float8 DEFAULT -1.0)
+	RETURNS geometry
+	AS '$libdir/postgis-3','ST_SymDifference'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_Union(geom1 geometry, geom2 geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3','ST_Union'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_Union(geom1 geometry, geom2 geometry, gridSize float8)
+	RETURNS geometry
+	AS '$libdir/postgis-3','ST_Union'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_UnaryUnion(geometry, gridSize float8 DEFAULT -1.0)
+	RETURNS geometry
+	AS '$libdir/postgis-3','ST_UnaryUnion'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_MakeValid(geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'ST_MakeValid'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_MakeValid(geom geometry, params text)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'ST_MakeValid'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_Relate(geom1 geometry, geom2 geometry)
+	RETURNS text
+	AS '$libdir/postgis-3','relate_full'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_Relate(geom1 geometry, geom2 geometry, integer)
+	RETURNS text
+	AS '$libdir/postgis-3','relate_full'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_Relate(geom1 geometry, geom2 geometry, text)
+	RETURNS boolean
+	AS '$libdir/postgis-3','relate_pattern'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_Disjoint(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3','disjoint'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION _ST_DWithin(geom1 geometry, geom2 geometry,float8)
+	RETURNS boolean
+	AS '$libdir/postgis-3', 'LWGEOM_dwithin'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION _ST_Touches(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3','touches'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION _ST_Intersects(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3','ST_Intersects'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION _ST_Crosses(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3','crosses'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION _ST_Contains(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3','contains'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION _ST_ContainsProperly(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3','containsproperly'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION _ST_Covers(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3', 'covers'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION _ST_CoveredBy(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3', 'coveredby'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION _ST_Overlaps(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3','overlaps'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION _ST_Equals(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3','ST_Equals'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_DWithin(geom1 geometry, geom2 geometry, float8)
+	RETURNS boolean
+	AS '$libdir/postgis-3', 'LWGEOM_dwithin'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_Touches(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3','touches'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_Intersects(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3','ST_Intersects'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_Crosses(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3','crosses'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_Contains(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3','contains'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_ContainsProperly(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3','containsproperly'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_Within(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3','within'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_Covers(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3', 'covers'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_CoveredBy(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3', 'coveredby'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_Overlaps(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3','overlaps'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_Equals(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3','ST_Equals'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_IsValid(geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3', 'isvalid'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_Centroid(geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'centroid'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_PointOnSurface(geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'pointonsurface'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_IsSimple(geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3', 'issimple'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION Equals(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3','ST_Equals'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
 CREATE OR REPLACE FUNCTION GeometryType(geometry)
 	RETURNS text
 	AS '$libdir/postgis-3', 'LWGEOM_getTYPE'
@@ -279,6 +597,30 @@ CREATE OR REPLACE FUNCTION ST_GeomFromWKB(bytea)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
+CREATE OR REPLACE FUNCTION _ST_MaxDistance(geom1 geometry, geom2 geometry)
+	RETURNS float8
+	AS '$libdir/postgis-3', 'LWGEOM_maxdistance2d_linestring'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_ClosestPoint(geom1 geometry, geom2 geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_closestpoint'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_ShortestLine(geom1 geometry, geom2 geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_shortestline2d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION _ST_LongestLine(geom1 geometry, geom2 geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_longestline2d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
 CREATE OR REPLACE FUNCTION postgis_typmod_dims(integer)
 	RETURNS integer
 	AS '$libdir/postgis-3','postgis_typmod_dims'
@@ -348,6 +690,22 @@ AS $$
 	ELSE pg_catalog.split_part(s,'.', 1) || pg_catalog.split_part(s,'.', 2) END AS v
 	FROM pg_catalog.substring(version(), E'PostgreSQL ([0-9\\.]+)') AS s;
 $$ LANGUAGE 'sql' STABLE;
+
+CREATE OR REPLACE FUNCTION ST_Buffer(geom geometry, radius float8, quadsegs integer)
+	RETURNS geometry
+	AS $$ SELECT @extschema@.ST_Buffer($1, $2, CAST('quad_segs='||CAST($3 AS text) as text)) $$
+	LANGUAGE 'sql' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_SymmetricDifference(geom1 geometry, geom2 geometry)
+	RETURNS geometry
+	AS 'SELECT @extschema@.ST_SymDifference(geom1, geom2, -1.0);'
+	LANGUAGE 'sql';
+
+CREATE OR REPLACE FUNCTION _ST_Within(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS 'SELECT @extschema@._ST_Contains($2,$1)'
+	LANGUAGE 'sql' IMMUTABLE PARALLEL SAFE;
 
 CREATE OR REPLACE FUNCTION ST_PointFromText(text)
 	RETURNS geometry
@@ -771,6 +1129,18 @@ CREATE OR REPLACE FUNCTION ST_GeomCollFromWKB(bytea)
 	LANGUAGE 'sql' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
+CREATE OR REPLACE FUNCTION ST_MaxDistance(geom1 geometry, geom2 geometry)
+	RETURNS float8
+	AS 'SELECT @extschema@._ST_MaxDistance(@extschema@.ST_ConvexHull($1), @extschema@.ST_ConvexHull($2))'
+	LANGUAGE 'sql' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_LongestLine(geom1 geometry, geom2 geometry)
+	RETURNS geometry
+	AS 'SELECT @extschema@._ST_LongestLine(@extschema@.ST_ConvexHull($1), @extschema@.ST_ConvexHull($2))'
+	LANGUAGE 'sql' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
 CREATE OR REPLACE FUNCTION postgis_type_name(geomname varchar, coord_dimension integer, use_new_name boolean DEFAULT true)
 	RETURNS varchar
 AS
@@ -864,6 +1234,11 @@ $$
 LANGUAGE 'sql' IMMUTABLE STRICT PARALLEL SAFE COST 5000;
 
 CREATE CAST (geometry AS geometry) WITH FUNCTION geometry(geometry, integer, boolean) AS IMPLICIT;
+
+CREATE OPERATOR <-> (
+	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_distance_centroid,
+	COMMUTATOR = '<->'
+);
 
 CREATE CAST (text AS geometry) WITH FUNCTION geometry(text) AS IMPLICIT;
 
