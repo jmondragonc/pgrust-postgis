@@ -94,23 +94,23 @@ def order_by():
 # ---------------------------------------------------------------------------
 def data_sql(n, kind):
     """SELECT que produce (id, g) con n filas deterministas."""
-    x = "(((i*7919) %% 10007)/10007.0*1000.0 - 500.0)"
-    y = "(((i*104729) %% 10009)/10009.0*1000.0 - 500.0)"
-    w = "(((i*31) %% 17)/4.0 + 0.1)"
-    h = "(((i*37) %% 13)/3.0 + 0.1)"
-    z = "(((i*13) %% 101) - 50.0)"
+    x = "(mod(i*7919,10007)/10007.0*1000.0 - 500.0)"
+    y = "(mod(i*104729,10009)/10009.0*1000.0 - 500.0)"
+    w = "(mod(i*31,17)/4.0 + 0.1)"
+    h = "(mod(i*37,13)/3.0 + 0.1)"
+    z = "(mod(i*13,101) - 50.0)"
     if kind == "points":
         g = "ST_MakePoint(%s,%s)" % (x, y)
     elif kind == "boxes":
         g = "ST_MakeEnvelope(%s,%s,%s+%s,%s+%s,0)" % (x, y, x, w, y, h)
     elif kind == "mixed":
-        g = ("CASE i %% 10 WHEN 0 THEN NULL WHEN 1 THEN ST_GeomFromText('POINT EMPTY') "
+        g = ("CASE mod(i,10) WHEN 0 THEN NULL WHEN 1 THEN ST_GeomFromText('POINT EMPTY') "
              "WHEN 2 THEN ST_MakeEnvelope(%s,%s,%s+%s,%s+%s,0) "
              "WHEN 3 THEN ST_MakePoint(%s,%s,%s) "
              "ELSE ST_MakePoint(%s,%s) END" % (x, y, x, w, y, h, x, y, z, x, y))
     elif kind == "clustered":
         # muchos duplicados y un cúmulo denso: ejercita picksplit y empates
-        g = "ST_MakePoint(((i %% 40)*1.0), ((i/40 %% 40)*1.0))"
+        g = "ST_MakePoint((mod(i,40)*1.0), (mod(i/40,40)*1.0))"
     elif kind == "points3d":
         g = "ST_MakePoint(%s,%s,%s)" % (x, y, z)
     else:

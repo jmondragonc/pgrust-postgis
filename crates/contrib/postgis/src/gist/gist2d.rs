@@ -577,6 +577,39 @@ fn fc_picksplit(_f: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResult<Datu
     Ok(fcinfo.arg(1))
 }
 
+/// `box2df_get_sortable_hash`: Hilbert del centro en float.
+fn box2df_sortable_hash(b: &Box2df) -> u64 {
+    let x = (b.xmax + b.xmin) / 2.0;
+    let y = (b.ymax + b.ymin) / 2.0;
+    super::btree::uint32_hilbert(y.to_bits(), x.to_bits())
+}
+
+/// `gserialized_gist_cmp_full_2d`: comparador de claves para la construcción
+/// ordenada del índice (memcmp de la estructura, luego Hilbert).
+fn ssup_cmp_full(a: Datum, b: Datum, _coll: types_core::Oid, _mcx: mcx::Mcx<'_>) -> PgResult<i32> {
+    let ba = Box2df::from_bytes(&datum_fixed(a, Box2df::LEN));
+    let bb = Box2df::from_bytes(&datum_fixed(b, Box2df::LEN));
+    let cmp = ba.to_bytes().cmp(&bb.to_bytes());
+    if cmp == core::cmp::Ordering::Equal {
+        return Ok(0);
+    }
+    let (h1, h2) = (box2df_sortable_hash(&ba), box2df_sortable_hash(&bb));
+    if h1 > h2 {
+        return Ok(1);
+    }
+    if h1 < h2 {
+        return Ok(-1);
+    }
+    Ok(if cmp == core::cmp::Ordering::Greater { 1 } else { -1 })
+}
+
+fn fc_sortsupport(_f: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResult<Datum> {
+    // SAFETY: protocolo de sortsupport GiST (GistSortSupportShim).
+    let shim = unsafe { &mut *(fcinfo.arg(0).as_usize() as *mut types_gist::GistSortSupportShim) };
+    shim.comparator = Some(ssup_cmp_full);
+    Ok(Datum::from_usize(0))
+}
+
 pub fn lookup(name: &str) -> Option<PGFunction> {
     Some(match name {
         "gserialized_gist_compress_2d" => fc_compress,
@@ -587,6 +620,7 @@ pub fn lookup(name: &str) -> Option<PGFunction> {
         "gserialized_gist_union_2d" => fc_union,
         "gserialized_gist_same_2d" => fc_same,
         "gserialized_gist_picksplit_2d" => fc_picksplit,
+        "gserialized_gist_sortsupport_2d" => fc_sortsupport,
         _ => return None,
     })
 }

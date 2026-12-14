@@ -246,6 +246,11 @@ CREATE OR REPLACE FUNCTION geometry_gist_decompress_2d(internal)
 	AS '$libdir/postgis-3' ,'gserialized_gist_decompress_2d'
 	LANGUAGE 'c' PARALLEL SAFE;
 
+CREATE OR REPLACE FUNCTION geometry_gist_sortsupport_2d(internal)
+	RETURNS void
+	AS '$libdir/postgis-3', 'gserialized_gist_sortsupport_2d'
+	LANGUAGE 'c' STRICT;
+
 CREATE OR REPLACE FUNCTION _postgis_selectivity(tbl regclass, att_name text, geom geometry, mode text default '2')
 	RETURNS float8
 	AS '$libdir/postgis-3', '_postgis_gserialized_sel'
@@ -1730,6 +1735,7 @@ CREATE OPERATOR CLASS gist_geometry_ops_2d
 	OPERATOR 11 |>>,
 	OPERATOR 12 |&>,
 	OPERATOR 14 <#> FOR ORDER BY pg_catalog.float_ops,
+	FUNCTION 11 geometry_gist_sortsupport_2d (internal),
 	FUNCTION 8 geometry_gist_distance_2d (internal, geometry, integer),
 	FUNCTION 1 geometry_gist_consistent_2d (internal, geometry, integer),
 	FUNCTION 2 geometry_gist_union_2d (bytea, internal),
