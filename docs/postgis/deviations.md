@@ -53,3 +53,24 @@ El resto del comportamiento implementado se verifica byte a byte con
   de pgrust rechaza hoy columnas de salida `cstring` ("gravity: refused"). La
   salida de texto del tipo funciona por el camino normal (`SELECT g`).
 - GeoJSON y el operador `=` entre geometrías (ver Alcance).
+
+## Índices, operadores bbox y estimadores (rama `f1-gist`)
+
+- `geometry_sortsupport` del opclass btree (`lwgeom_sortsupport`) no está
+  implementado: el btree usa el comparador de orden (`geometry_cmp`); el
+  resultado ordenado es el mismo. El sortsupport de GiST 2D sí está
+  (`geometry_gist_sortsupport_2d`), porque cambia la forma del árbol
+  (construcción ordenada) y con ella los resultados con geometrías vacías.
+- Operadores y funciones no implementados aquí: `<->` (necesita `ST_Distance`,
+  que es del módulo de GEOS/medidas), `<<->>` (`gserialized_distance_nd`),
+  `|=|` (`geometry_distance_cpa`) y las clases BRIN y SP-GiST.
+- `postgis_index_supportfn` (prosupport de `ST_Intersects`, `ST_DWithin`...)
+  no se implementa: esas funciones no existen en esta rama.
+- `box2df_in` y `gidx_in` responden `FEATURE_NOT_SUPPORTED` (en PostGIS
+  también fallan: "function ... not implemented").
+- El bbox de un geometry geodésico sin caja guardada no se calcula en esta
+  rama (depende del tipo `geography`): se trata como sin caja.
+- Las estadísticas ND/2D (`gserialized_analyze_nd`) usan el mismo muestreo
+  que el ANALYZE de pgrust; las estadísticas estándar (MCV, histograma,
+  correlación) se calculan antes con `VacAttrStats::std_typanalyze_then`
+  (cambio genérico en `commands_analyze`).
