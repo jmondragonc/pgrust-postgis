@@ -149,7 +149,7 @@ gfn!(fc_symdifference, |f: &mut Fcinfo| binary_fc(f, Bin::SymDifference));
 // Unarias
 // ---------------------------------------------------------------------------
 
-fn lw_unaryunion(g: &Geom, prec: f64) -> LwResult<Geom> {
+pub(crate) fn lw_unaryunion(g: &Geom, prec: f64) -> LwResult<Geom> {
     let func = "lwgeom_unaryunion_prec";
     let srid = result_srid(func, &[g])?;
     if g.is_empty() {
@@ -634,6 +634,128 @@ fn makevalid_fc(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
 }
 gfn!(fc_makevalid, makevalid_fc);
 
+// ---------------------------------------------------------------------------
+// ST_IsRing y ST_Union(geometry[])
+// ---------------------------------------------------------------------------
+
+fn isring_fc(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
+    let b = arg_bytes(fcinfo, 0)?;
+    if gser::is_empty(&b).map_err(lwe)? {
+        return Ok(Datum::from_bool(false));
+    }
+    let g1 = match postgis2geos(&b)? {
+        Some(g) => g,
+        None => return handle_geos_error("First argument geometry could not be converted to GEOS"),
+    };
+    if unsafe { ffi::GEOSGeomTypeId_r(handle(), g1.ptr()) } != ffi::GEOS_LINESTRING {
+        drop(g1);
+        return pgerr("ST_IsRing() should only be called on a linear feature");
+    }
+    let r = unsafe { ffi::GEOSisRing_r(handle(), g1.ptr()) };
+    drop(g1);
+    if r == 2 {
+        return handle_geos_error("GEOSisRing");
+    }
+    Ok(Datum::from_bool(r == 1))
+}
+gfn!(fc_isring, isring_fc);
+
+fn union_array_fc(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
+    let image = crate::acc_fc::arg_array_image(fcinfo, 0)?;
+    let nelems = crate::acc_fc::array_ndim_items(&image);
+    if nelems == 0 {
+        return Ok(ret_null(fcinfo));
+    }
+    let elems = crate::acc_fc::geom_array_elems(&image)?;
+    let count = elems.iter().flatten().count();
+    if count == 0 {
+        return Ok(ret_null(fcinfo));
+    }
+    let h = handle();
+    if count == 1 && nelems == 1 {
+        let b = elems[0].as_ref().unwrap();
+        let g = match postgis2geos(b)? {
+            Some(g) => g,
+            None => return handle_geos_error("First argument geometry could not be converted to GEOS"),
+        };
+        let srid = gser::get_srid_from_bytes(b);
+        let r = unsafe { ffi::GEOSUnaryUnion_r(h, g.ptr()) };
+        drop(g);
+        let u = match G::from_raw(r) {
+            Some(u) => u,
+            None => return handle_geos_error("GEOSUnaryUnion"),
+        };
+        u.set_srid(srid);
+        let out = geos_to_lwgeom(u.ptr(), false).map_err(lwe)?;
+        return ret_geom(fcinfo, &out);
+    }
+    let mut srid = SRID_UNKNOWN;
+    let mut is3d = false;
+    let mut gotsrid = false;
+    let mut empty_type = 0u8;
+    let mut geoms: Vec<*mut ffi::Geometry> = Vec::new();
+    for b in elems.iter().flatten() {
+        if gotsrid {
+            let s = gser::get_srid_from_bytes(b);
+            if s != srid {
+                for p in &geoms {
+                    unsafe { ffi::GEOSGeom_destroy_r(h, *p) };
+                }
+                let t = gser::get_type(b).map_err(lwe)? as u8;
+                return pgerr(format!(
+                    "pgis_union_geometry_array: Operation on mixed SRID geometries {} {} != {}",
+                    lwtype_name(t),
+                    s,
+                    srid
+                ));
+            }
+        } else {
+            srid = gser::get_srid_from_bytes(b);
+            is3d = gser::header(b).map_err(lwe)?.z();
+            gotsrid = true;
+        }
+        if gser::is_empty(b).map_err(lwe)? {
+            let t = gser::get_type(b).map_err(lwe)? as u8;
+            if t > empty_type {
+                empty_type = t;
+            }
+        } else {
+            match postgis2geos(b)? {
+                Some(g) => geoms.push(g.into_raw()),
+                None => {
+                    for p in &geoms {
+                        unsafe { ffi::GEOSGeom_destroy_r(h, *p) };
+                    }
+                    return handle_geos_error("One of the geometries in the set could not be converted to GEOS");
+                }
+            }
+        }
+    }
+    if !geoms.is_empty() {
+        let n = geoms.len() as std::os::raw::c_uint;
+        let col = unsafe { ffi::GEOSGeom_createCollection_r(h, ffi::GEOS_GEOMETRYCOLLECTION, geoms.as_mut_ptr(), n) };
+        let col = match G::from_raw(col) {
+            Some(c) => c,
+            None => return handle_geos_error("Could not create GEOS COLLECTION from geometry array"),
+        };
+        let r = unsafe { ffi::GEOSUnaryUnion_r(h, col.ptr()) };
+        drop(col);
+        let u = match G::from_raw(r) {
+            Some(u) => u,
+            None => return handle_geos_error("GEOSUnaryUnion"),
+        };
+        u.set_srid(srid);
+        let out = geos_to_lwgeom(u.ptr(), is3d).map_err(lwe)?;
+        return ret_geom(fcinfo, &out);
+    }
+    if empty_type > 0 {
+        let e = Geom::empty(empty_type, srid, is3d, false);
+        return ret_geom(fcinfo, &e);
+    }
+    Ok(ret_null(fcinfo))
+}
+gfn!(fc_union_array, union_array_fc);
+
 pub fn lookup(name: &str) -> Option<PGFunction> {
     Some(match name {
         "ST_Intersection" => fc_intersection,
@@ -650,6 +772,8 @@ pub fn lookup(name: &str) -> Option<PGFunction> {
         "isvalidreason" => fc_isvalidreason,
         "issimple" => fc_issimple,
         "ST_MakeValid" => fc_makevalid,
+        "isring" => fc_isring,
+        "pgis_union_geometry_array" => fc_union_array,
         _ => return None,
     })
 }

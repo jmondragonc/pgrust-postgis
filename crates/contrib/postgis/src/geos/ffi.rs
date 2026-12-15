@@ -97,6 +97,7 @@ extern "C" {
     pub fn GEOSGeom_clone_r(h: Handle, g: *const Geometry) -> *mut Geometry;
 
     // Acceso
+    pub fn GEOSisRing_r(h: Handle, g: *const Geometry) -> c_char;
     pub fn GEOSGeomTypeId_r(h: Handle, g: *const Geometry) -> c_int;
     pub fn GEOSGetSRID_r(h: Handle, g: *const Geometry) -> c_int;
     pub fn GEOSSetSRID_r(h: Handle, g: *mut Geometry, srid: c_int);

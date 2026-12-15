@@ -28,6 +28,10 @@ types_error = { path = "../../_support/types/types_error" }
 types_fmgr = { path = "../../_support/types/fmgr" }
 types_tuple = { path = "../../_support/types/types_tuple" }
 stringinfo = { path = "../../_support/types/stringinfo" }
+arrayfuncs = { path = "../../backend/utils/adt/arrayfuncs" }
+funcapi = { path = "../../backend/utils/fmgr/funcapi" }
+heaptuple = { path = "../../backend/access/common/heaptuple" }
+typcache_seams = { path = "../../backend/utils/cache/typcache_seams" }
 dfmgr = { path = "../../backend/utils/fmgr/dfmgr" }
 pqformat = { path = "../../backend/libpq/pqformat" }
 elog = { path = "../../backend/utils/error/elog" }

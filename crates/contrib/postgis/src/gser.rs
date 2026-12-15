@@ -249,8 +249,14 @@ fn ser_any(g: &Geom, out: &mut Vec<u8>) -> LwResult<()> {
 
 /// Serializa; devuelve la carga útil (sin los 4 bytes de tamaño varlena).
 pub fn serialize(g: &Geom) -> LwResult<Vec<u8>> {
+    serialize_ex(g, false)
+}
+
+/// Como `serialize`, pero `force_bbox` imita una geometría que en C ya traía
+/// `bbox` en memoria (`lwgeom_add_bbox`): la caja se escribe aunque no haga falta.
+pub fn serialize_ex(g: &Geom, force_bbox: bool) -> LwResult<Vec<u8>> {
     let mut bbox: Option<GBox> = None;
-    if g.needs_bbox() && !g.is_empty() {
+    if (force_bbox || g.needs_bbox()) && !g.is_empty() {
         // gbox_new() = ceros con las banderas de la geometría; el cálculo
         // puede fallar y dejar la caja en ceros (curvas degeneradas).
         let zero = GBox { z: g.z, m: g.m, ..Default::default() };

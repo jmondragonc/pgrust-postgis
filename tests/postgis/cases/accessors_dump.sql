@@ -1,0 +1,991 @@
+-- generado por gen_accessors.py
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('POINT(1 2)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POINT(1 2)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POINT(1 2)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('POINT(1 2)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POINT(1 2)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POINT(1 2)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('POINT(1 2)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('POINT(1 2)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('POINT(1 2)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('POINT Z (1 2 3)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POINT Z (1 2 3)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POINT Z (1 2 3)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('POINT Z (1 2 3)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POINT Z (1 2 3)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POINT Z (1 2 3)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('POINT Z (1 2 3)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('POINT Z (1 2 3)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('POINT Z (1 2 3)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('POINT M (1 2 3)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POINT M (1 2 3)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POINT M (1 2 3)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('POINT M (1 2 3)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POINT M (1 2 3)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POINT M (1 2 3)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('POINT M (1 2 3)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('POINT M (1 2 3)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('POINT M (1 2 3)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('POINT ZM (1 2 3 4)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POINT ZM (1 2 3 4)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POINT ZM (1 2 3 4)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('POINT ZM (1 2 3 4)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POINT ZM (1 2 3 4)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POINT ZM (1 2 3 4)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('POINT ZM (1 2 3 4)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('POINT ZM (1 2 3 4)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('POINT ZM (1 2 3 4)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('POINT EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POINT EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POINT EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('POINT EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POINT EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POINT EMPTY'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('POINT EMPTY'))
+SELECT (ST_Dump(ST_GeomFromEWKT('POINT EMPTY'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('POINT EMPTY'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('POINT Z EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POINT Z EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POINT Z EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('POINT Z EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POINT Z EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POINT Z EMPTY'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('POINT Z EMPTY'))
+SELECT (ST_Dump(ST_GeomFromEWKT('POINT Z EMPTY'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('POINT Z EMPTY'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('POINT(-77.03 -12.04)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POINT(-77.03 -12.04)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POINT(-77.03 -12.04)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('POINT(-77.03 -12.04)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POINT(-77.03 -12.04)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POINT(-77.03 -12.04)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('POINT(-77.03 -12.04)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('POINT(-77.03 -12.04)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('POINT(-77.03 -12.04)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,10 10)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING(0 0,10 10)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING(0 0,10 10)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('LINESTRING(0 0,10 10)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING(0 0,10 10)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING(0 0,10 10)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,10 10)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,10 10)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,10 10)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,5 5,10 0)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING(0 0,5 5,10 0)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING(0 0,5 5,10 0)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('LINESTRING(0 0,5 5,10 0)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING(0 0,5 5,10 0)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING(0 0,5 5,10 0)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,5 5,10 0)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,5 5,10 0)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,5 5,10 0)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,10 0,10 10,0 0)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING(0 0,10 0,10 10,0 0)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING(0 0,10 0,10 10,0 0)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('LINESTRING(0 0,10 0,10 10,0 0)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING(0 0,10 0,10 10,0 0)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING(0 0,10 0,10 10,0 0)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,10 0,10 10,0 0)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,10 0,10 10,0 0)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,10 0,10 10,0 0)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING Z (0 0 0,5 5 5,10 0 1)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING Z (0 0 0,5 5 5,10 0 1)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING Z (0 0 0,5 5 5,10 0 1)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('LINESTRING Z (0 0 0,5 5 5,10 0 1)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING Z (0 0 0,5 5 5,10 0 1)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING Z (0 0 0,5 5 5,10 0 1)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING Z (0 0 0,5 5 5,10 0 1)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING Z (0 0 0,5 5 5,10 0 1)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING Z (0 0 0,5 5 5,10 0 1)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING M (0 0 1,5 5 2,10 0 3)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING M (0 0 1,5 5 2,10 0 3)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING M (0 0 1,5 5 2,10 0 3)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('LINESTRING M (0 0 1,5 5 2,10 0 3)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING M (0 0 1,5 5 2,10 0 3)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING M (0 0 1,5 5 2,10 0 3)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING M (0 0 1,5 5 2,10 0 3)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING M (0 0 1,5 5 2,10 0 3)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING M (0 0 1,5 5 2,10 0 3)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING ZM (0 0 1 2,5 5 2 3,10 0 3 4)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING ZM (0 0 1 2,5 5 2 3,10 0 3 4)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING ZM (0 0 1 2,5 5 2 3,10 0 3 4)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('LINESTRING ZM (0 0 1 2,5 5 2 3,10 0 3 4)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING ZM (0 0 1 2,5 5 2 3,10 0 3 4)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING ZM (0 0 1 2,5 5 2 3,10 0 3 4)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING ZM (0 0 1 2,5 5 2 3,10 0 3 4)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING ZM (0 0 1 2,5 5 2 3,10 0 3 4)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING ZM (0 0 1 2,5 5 2 3,10 0 3 4)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('LINESTRING EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING EMPTY'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING EMPTY'))
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING EMPTY'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING EMPTY'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING Z EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING Z EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING Z EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('LINESTRING Z EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING Z EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING Z EMPTY'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING Z EMPTY'))
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING Z EMPTY'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING Z EMPTY'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,0 0,5 5,5 5,10 10)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING(0 0,0 0,5 5,5 5,10 10)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING(0 0,0 0,5 5,5 5,10 10)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('LINESTRING(0 0,0 0,5 5,5 5,10 10)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING(0 0,0 0,5 5,5 5,10 10)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING(0 0,0 0,5 5,5 5,10 10)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,0 0,5 5,5 5,10 10)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,0 0,5 5,5 5,10 10)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,0 0,5 5,5 5,10 10)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,1 1,2 2,3 3,4 4)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING(0 0,1 1,2 2,3 3,4 4)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING(0 0,1 1,2 2,3 3,4 4)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('LINESTRING(0 0,1 1,2 2,3 3,4 4)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING(0 0,1 1,2 2,3 3,4 4)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING(0 0,1 1,2 2,3 3,4 4)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,1 1,2 2,3 3,4 4)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,1 1,2 2,3 3,4 4)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,1 1,2 2,3 3,4 4)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,10 0.1,20 0,30 0.2,40 0)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING(0 0,10 0.1,20 0,30 0.2,40 0)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING(0 0,10 0.1,20 0,30 0.2,40 0)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('LINESTRING(0 0,10 0.1,20 0,30 0.2,40 0)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING(0 0,10 0.1,20 0,30 0.2,40 0)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING(0 0,10 0.1,20 0,30 0.2,40 0)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,10 0.1,20 0,30 0.2,40 0)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,10 0.1,20 0,30 0.2,40 0)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,10 0.1,20 0,30 0.2,40 0)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING Z (0 0 0,0 0 1)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING Z (0 0 0,0 0 1)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING Z (0 0 0,0 0 1)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('LINESTRING Z (0 0 0,0 0 1)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING Z (0 0 0,0 0 1)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING Z (0 0 0,0 0 1)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING Z (0 0 0,0 0 1)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING Z (0 0 0,0 0 1)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING Z (0 0 0,0 0 1)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,0 0)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING(0 0,0 0)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('LINESTRING(0 0,0 0)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('LINESTRING(0 0,0 0)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING(0 0,0 0)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('LINESTRING(0 0,0 0)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,0 0)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,0 0)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('LINESTRING(0 0,0 0)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0),(2 2,2 8,8 8,8 2,2 2))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0),(2 2,2 8,8 8,8 2,2 2))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0),(2 2,2 8,8 8,8 2,2 2))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0),(2 2,2 8,8 8,8 2,2 2))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0),(2 2,2 8,8 8,8 2,2 2))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0),(2 2,2 8,8 8,8 2,2 2))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0),(2 2,2 8,8 8,8 2,2 2))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0),(2 2,2 8,8 8,8 2,2 2))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0),(2 2,2 8,8 8,8 2,2 2))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0),(2 2,2 4,4 4,4 2,2 2),(6 6,6 8,8 8,8 6,6 6))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0),(2 2,2 4,4 4,4 2,2 2),(6 6,6 8,8 8,8 6,6 6))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0),(2 2,2 4,4 4,4 2,2 2),(6 6,6 8,8 8,8 6,6 6))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0),(2 2,2 4,4 4,4 2,2 2),(6 6,6 8,8 8,8 6,6 6))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0),(2 2,2 4,4 4,4 2,2 2),(6 6,6 8,8 8,8 6,6 6))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0),(2 2,2 4,4 4,4 2,2 2),(6 6,6 8,8 8,8 6,6 6))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0),(2 2,2 4,4 4,4 2,2 2),(6 6,6 8,8 8,8 6,6 6))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0),(2 2,2 4,4 4,4 2,2 2),(6 6,6 8,8 8,8 6,6 6))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 10,0 0),(2 2,2 4,4 4,4 2,2 2),(6 6,6 8,8 8,8 6,6 6))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('POLYGON Z ((0 0 1,10 0 1,10 10 1,0 10 1,0 0 1))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYGON Z ((0 0 1,10 0 1,10 10 1,0 10 1,0 0 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYGON Z ((0 0 1,10 0 1,10 10 1,0 10 1,0 0 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('POLYGON Z ((0 0 1,10 0 1,10 10 1,0 10 1,0 0 1))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYGON Z ((0 0 1,10 0 1,10 10 1,0 10 1,0 0 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYGON Z ((0 0 1,10 0 1,10 10 1,0 10 1,0 0 1))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('POLYGON Z ((0 0 1,10 0 1,10 10 1,0 10 1,0 0 1))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYGON Z ((0 0 1,10 0 1,10 10 1,0 10 1,0 0 1))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYGON Z ((0 0 1,10 0 1,10 10 1,0 10 1,0 0 1))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('POLYGON M ((0 0 1,10 0 2,10 10 3,0 10 4,0 0 1))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYGON M ((0 0 1,10 0 2,10 10 3,0 10 4,0 0 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYGON M ((0 0 1,10 0 2,10 10 3,0 10 4,0 0 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('POLYGON M ((0 0 1,10 0 2,10 10 3,0 10 4,0 0 1))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYGON M ((0 0 1,10 0 2,10 10 3,0 10 4,0 0 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYGON M ((0 0 1,10 0 2,10 10 3,0 10 4,0 0 1))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('POLYGON M ((0 0 1,10 0 2,10 10 3,0 10 4,0 0 1))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYGON M ((0 0 1,10 0 2,10 10 3,0 10 4,0 0 1))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYGON M ((0 0 1,10 0 2,10 10 3,0 10 4,0 0 1))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('POLYGON ZM ((0 0 1 5,10 0 1 5,10 10 1 5,0 10 1 5,0 0 1 5))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYGON ZM ((0 0 1 5,10 0 1 5,10 10 1 5,0 10 1 5,0 0 1 5))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYGON ZM ((0 0 1 5,10 0 1 5,10 10 1 5,0 10 1 5,0 0 1 5))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('POLYGON ZM ((0 0 1 5,10 0 1 5,10 10 1 5,0 10 1 5,0 0 1 5))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYGON ZM ((0 0 1 5,10 0 1 5,10 10 1 5,0 10 1 5,0 0 1 5))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYGON ZM ((0 0 1 5,10 0 1 5,10 10 1 5,0 10 1 5,0 0 1 5))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('POLYGON ZM ((0 0 1 5,10 0 1 5,10 10 1 5,0 10 1 5,0 0 1 5))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYGON ZM ((0 0 1 5,10 0 1 5,10 10 1 5,0 10 1 5,0 0 1 5))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYGON ZM ((0 0 1 5,10 0 1 5,10 10 1 5,0 10 1 5,0 0 1 5))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('POLYGON EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYGON EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYGON EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('POLYGON EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYGON EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYGON EMPTY'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('POLYGON EMPTY'))
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYGON EMPTY'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYGON EMPTY'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,1 0,1 1,0 1,0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYGON((0 0,1 0,1 1,0 1,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYGON((0 0,1 0,1 1,0 1,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('POLYGON((0 0,1 0,1 1,0 1,0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYGON((0 0,1 0,1 1,0 1,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYGON((0 0,1 0,1 1,0 1,0 0))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,1 0,1 1,0 1,0 0))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,1 0,1 1,0 1,0 0))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,1 0,1 1,0 1,0 0))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 0.1,0 0.1,0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 0.1,0 0.1,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 0.1,0 0.1,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 0.1,0 0.1,0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 0.1,0 0.1,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 0.1,0 0.1,0 0))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 0.1,0 0.1,0 0))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 0.1,0 0.1,0 0))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 0.1,0 0.1,0 0))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 0))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 0))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 0))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,10 0,10 10,0 0))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,5 0.01,10 0,10 10,0 10,0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYGON((0 0,5 0.01,10 0,10 10,0 10,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYGON((0 0,5 0.01,10 0,10 10,0 10,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('POLYGON((0 0,5 0.01,10 0,10 10,0 10,0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYGON((0 0,5 0.01,10 0,10 10,0 10,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYGON((0 0,5 0.01,10 0,10 10,0 10,0 0))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,5 0.01,10 0,10 10,0 10,0 0))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,5 0.01,10 0,10 10,0 10,0 0))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYGON((0 0,5 0.01,10 0,10 10,0 10,0 0))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOINT(1 2,3 4)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOINT(1 2,3 4)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOINT(1 2,3 4)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('MULTIPOINT(1 2,3 4)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOINT(1 2,3 4)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOINT(1 2,3 4)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOINT(1 2,3 4)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOINT(1 2,3 4)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOINT(1 2,3 4)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOINT((1 2))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOINT((1 2))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOINT((1 2))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('MULTIPOINT((1 2))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOINT((1 2))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOINT((1 2))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOINT((1 2))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOINT((1 2))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOINT((1 2))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOINT(1 2,1 2,3 4)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOINT(1 2,1 2,3 4)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOINT(1 2,1 2,3 4)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('MULTIPOINT(1 2,1 2,3 4)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOINT(1 2,1 2,3 4)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOINT(1 2,1 2,3 4)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOINT(1 2,1 2,3 4)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOINT(1 2,1 2,3 4)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOINT(1 2,1 2,3 4)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOINT Z (1 2 3,4 5 6)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOINT Z (1 2 3,4 5 6)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOINT Z (1 2 3,4 5 6)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('MULTIPOINT Z (1 2 3,4 5 6)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOINT Z (1 2 3,4 5 6)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOINT Z (1 2 3,4 5 6)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOINT Z (1 2 3,4 5 6)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOINT Z (1 2 3,4 5 6)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOINT Z (1 2 3,4 5 6)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOINT EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOINT EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOINT EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('MULTIPOINT EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOINT EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOINT EMPTY'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOINT EMPTY'))
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOINT EMPTY'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOINT EMPTY'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOINT(EMPTY,(1 1))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOINT(EMPTY,(1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOINT(EMPTY,(1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('MULTIPOINT(EMPTY,(1 1))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOINT(EMPTY,(1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOINT(EMPTY,(1 1))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOINT(EMPTY,(1 1))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOINT(EMPTY,(1 1))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOINT(EMPTY,(1 1))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOINT(1 1,2 2,3 3,1.0000001 1)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOINT(1 1,2 2,3 3,1.0000001 1)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOINT(1 1,2 2,3 3,1.0000001 1)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('MULTIPOINT(1 1,2 2,3 3,1.0000001 1)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOINT(1 1,2 2,3 3,1.0000001 1)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOINT(1 1,2 2,3 3,1.0000001 1)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOINT(1 1,2 2,3 3,1.0000001 1)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOINT(1 1,2 2,3 3,1.0000001 1)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOINT(1 1,2 2,3 3,1.0000001 1)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10),(20 20,30 30))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10),(20 20,30 30))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10),(20 20,30 30))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10),(20 20,30 30))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10),(20 20,30 30))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10),(20 20,30 30))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10),(20 20,30 30))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10),(20 20,30 30))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10),(20 20,30 30))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('MULTILINESTRING((0 0,5 5),(5 5,10 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTILINESTRING((0 0,5 5),(5 5,10 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTILINESTRING((0 0,5 5),(5 5,10 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('MULTILINESTRING((0 0,5 5),(5 5,10 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTILINESTRING((0 0,5 5),(5 5,10 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTILINESTRING((0 0,5 5),(5 5,10 0))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('MULTILINESTRING((0 0,5 5),(5 5,10 0))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTILINESTRING((0 0,5 5),(5 5,10 0))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTILINESTRING((0 0,5 5),(5 5,10 0))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 0,10 10,0 0),(0 0,1 1))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 0,10 10,0 0),(0 0,1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 0,10 10,0 0),(0 0,1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 0,10 10,0 0),(0 0,1 1))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 0,10 10,0 0),(0 0,1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 0,10 10,0 0),(0 0,1 1))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 0,10 10,0 0),(0 0,1 1))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 0,10 10,0 0),(0 0,1 1))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 0,10 10,0 0),(0 0,1 1))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('MULTILINESTRING Z ((0 0 0,5 5 5),(1 1 1,2 2 2))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTILINESTRING Z ((0 0 0,5 5 5),(1 1 1,2 2 2))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTILINESTRING Z ((0 0 0,5 5 5),(1 1 1,2 2 2))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('MULTILINESTRING Z ((0 0 0,5 5 5),(1 1 1,2 2 2))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTILINESTRING Z ((0 0 0,5 5 5),(1 1 1,2 2 2))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTILINESTRING Z ((0 0 0,5 5 5),(1 1 1,2 2 2))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('MULTILINESTRING Z ((0 0 0,5 5 5),(1 1 1,2 2 2))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTILINESTRING Z ((0 0 0,5 5 5),(1 1 1,2 2 2))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTILINESTRING Z ((0 0 0,5 5 5),(1 1 1,2 2 2))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('MULTILINESTRING EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTILINESTRING EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTILINESTRING EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('MULTILINESTRING EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTILINESTRING EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTILINESTRING EMPTY'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('MULTILINESTRING EMPTY'))
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTILINESTRING EMPTY'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTILINESTRING EMPTY'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10),EMPTY)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10),EMPTY)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10),EMPTY)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10),EMPTY)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10),EMPTY)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10),EMPTY)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10),EMPTY)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10),EMPTY)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTILINESTRING((0 0,10 10),EMPTY)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)),((20 20,30 20,30 30,20 30,20 20)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)),((20 20,30 20,30 30,20 30,20 20)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)),((20 20,30 20,30 30,20 30,20 20)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)),((20 20,30 20,30 30,20 30,20 20)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)),((20 20,30 20,30 30,20 30,20 20)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)),((20 20,30 20,30 30,20 30,20 20)))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)),((20 20,30 20,30 30,20 30,20 20)))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)),((20 20,30 20,30 30,20 30,20 20)))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)),((20 20,30 20,30 30,20 30,20 20)))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0),(2 2,2 8,8 8,8 2,2 2)),((20 20,30 20,30 30,20 30,20 20)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0),(2 2,2 8,8 8,8 2,2 2)),((20 20,30 20,30 30,20 30,20 20)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0),(2 2,2 8,8 8,8 2,2 2)),((20 20,30 20,30 30,20 30,20 20)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0),(2 2,2 8,8 8,8 2,2 2)),((20 20,30 20,30 30,20 30,20 20)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0),(2 2,2 8,8 8,8 2,2 2)),((20 20,30 20,30 30,20 30,20 20)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0),(2 2,2 8,8 8,8 2,2 2)),((20 20,30 20,30 30,20 30,20 20)))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0),(2 2,2 8,8 8,8 2,2 2)),((20 20,30 20,30 30,20 30,20 20)))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0),(2 2,2 8,8 8,8 2,2 2)),((20 20,30 20,30 30,20 30,20 20)))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0),(2 2,2 8,8 8,8 2,2 2)),((20 20,30 20,30 30,20 30,20 20)))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOLYGON Z (((0 0 1,10 0 1,10 10 1,0 10 1,0 0 1)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOLYGON Z (((0 0 1,10 0 1,10 10 1,0 10 1,0 0 1)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOLYGON Z (((0 0 1,10 0 1,10 10 1,0 10 1,0 0 1)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('MULTIPOLYGON Z (((0 0 1,10 0 1,10 10 1,0 10 1,0 0 1)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOLYGON Z (((0 0 1,10 0 1,10 10 1,0 10 1,0 0 1)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOLYGON Z (((0 0 1,10 0 1,10 10 1,0 10 1,0 0 1)))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOLYGON Z (((0 0 1,10 0 1,10 10 1,0 10 1,0 0 1)))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOLYGON Z (((0 0 1,10 0 1,10 10 1,0 10 1,0 0 1)))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOLYGON Z (((0 0 1,10 0 1,10 10 1,0 10 1,0 0 1)))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOLYGON EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOLYGON EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTIPOLYGON EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('MULTIPOLYGON EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOLYGON EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTIPOLYGON EMPTY'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('MULTIPOLYGON EMPTY'))
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOLYGON EMPTY'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTIPOLYGON EMPTY'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1),POLYGON((0 0,1 0,1 1,0 1,0 0)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1),POLYGON((0 0,1 0,1 1,0 1,0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1),POLYGON((0 0,1 0,1 1,0 1,0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1),POLYGON((0 0,1 0,1 1,0 1,0 0)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1),POLYGON((0 0,1 0,1 1,0 1,0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1),POLYGON((0 0,1 0,1 1,0 1,0 0)))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1),POLYGON((0 0,1 0,1 1,0 1,0 0)))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1),POLYGON((0 0,1 0,1 1,0 1,0 0)))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1),POLYGON((0 0,1 0,1 1,0 1,0 0)))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(MULTIPOINT(1 2,3 4))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION(MULTIPOINT(1 2,3 4))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION(MULTIPOINT(1 2,3 4))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('GEOMETRYCOLLECTION(MULTIPOINT(1 2,3 4))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION(MULTIPOINT(1 2,3 4))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION(MULTIPOINT(1 2,3 4))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(MULTIPOINT(1 2,3 4))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(MULTIPOINT(1 2,3 4))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(MULTIPOINT(1 2,3 4))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2),POINT(3 4))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2),POINT(3 4))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2),POINT(3 4))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2),POINT(3 4))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2),POINT(3 4))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2),POINT(3 4))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2),POINT(3 4))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2),POINT(3 4))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT(1 2),POINT(3 4))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('GEOMETRYCOLLECTION EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION EMPTY'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION EMPTY'))
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION EMPTY'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION EMPTY'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT EMPTY)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT EMPTY)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT EMPTY)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT EMPTY)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT EMPTY)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT EMPTY)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT EMPTY)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT EMPTY)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT EMPTY)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT EMPTY,POINT(1 1))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT EMPTY,POINT(1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT EMPTY,POINT(1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT EMPTY,POINT(1 1))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT EMPTY,POINT(1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT EMPTY,POINT(1 1))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT EMPTY,POINT(1 1))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT EMPTY,POINT(1 1))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POINT EMPTY,POINT(1 1))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1)),POINT(5 5))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1)),POINT(5 5))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1)),POINT(5 5))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1)),POINT(5 5))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1)),POINT(5 5))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1)),POINT(5 5))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1)),POINT(5 5))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1)),POINT(5 5))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1)),POINT(5 5))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POINT(1 1))),MULTILINESTRING((0 0,1 1),(2 2,3 3)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POINT(1 1))),MULTILINESTRING((0 0,1 1),(2 2,3 3)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POINT(1 1))),MULTILINESTRING((0 0,1 1),(2 2,3 3)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POINT(1 1))),MULTILINESTRING((0 0,1 1),(2 2,3 3)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POINT(1 1))),MULTILINESTRING((0 0,1 1),(2 2,3 3)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POINT(1 1))),MULTILINESTRING((0 0,1 1),(2 2,3 3)))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POINT(1 1))),MULTILINESTRING((0 0,1 1),(2 2,3 3)))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POINT(1 1))),MULTILINESTRING((0 0,1 1),(2 2,3 3)))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POINT(1 1))),MULTILINESTRING((0 0,1 1),(2 2,3 3)))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(MULTIPOINT(1 2,3 4),MULTIPOINT(5 6),LINESTRING(0 0,1 1),MULTILINESTRING((2 2,3 3)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION(MULTIPOINT(1 2,3 4),MULTIPOINT(5 6),LINESTRING(0 0,1 1),MULTILINESTRING((2 2,3 3)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION(MULTIPOINT(1 2,3 4),MULTIPOINT(5 6),LINESTRING(0 0,1 1),MULTILINESTRING((2 2,3 3)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('GEOMETRYCOLLECTION(MULTIPOINT(1 2,3 4),MULTIPOINT(5 6),LINESTRING(0 0,1 1),MULTILINESTRING((2 2,3 3)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION(MULTIPOINT(1 2,3 4),MULTIPOINT(5 6),LINESTRING(0 0,1 1),MULTILINESTRING((2 2,3 3)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION(MULTIPOINT(1 2,3 4),MULTIPOINT(5 6),LINESTRING(0 0,1 1),MULTILINESTRING((2 2,3 3)))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(MULTIPOINT(1 2,3 4),MULTIPOINT(5 6),LINESTRING(0 0,1 1),MULTILINESTRING((2 2,3 3)))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(MULTIPOINT(1 2,3 4),MULTIPOINT(5 6),LINESTRING(0 0,1 1),MULTILINESTRING((2 2,3 3)))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(MULTIPOINT(1 2,3 4),MULTIPOINT(5 6),LINESTRING(0 0,1 1),MULTILINESTRING((2 2,3 3)))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION Z (POINT Z (1 2 3),LINESTRING Z (0 0 0,1 1 1))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION Z (POINT Z (1 2 3),LINESTRING Z (0 0 0,1 1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION Z (POINT Z (1 2 3),LINESTRING Z (0 0 0,1 1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('GEOMETRYCOLLECTION Z (POINT Z (1 2 3),LINESTRING Z (0 0 0,1 1 1))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION Z (POINT Z (1 2 3),LINESTRING Z (0 0 0,1 1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION Z (POINT Z (1 2 3),LINESTRING Z (0 0 0,1 1 1))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION Z (POINT Z (1 2 3),LINESTRING Z (0 0 0,1 1 1))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION Z (POINT Z (1 2 3),LINESTRING Z (0 0 0,1 1 1))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION Z (POINT Z (1 2 3),LINESTRING Z (0 0 0,1 1 1))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION EMPTY,POINT(1 1))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION EMPTY,POINT(1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION EMPTY,POINT(1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION EMPTY,POINT(1 1))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION EMPTY,POINT(1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION EMPTY,POINT(1 1))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION EMPTY,POINT(1 1))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION EMPTY,POINT(1 1))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION EMPTY,POINT(1 1))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POLYGON((0 0,1 0,1 1,0 1,0 0)),MULTIPOLYGON(((5 5,6 5,6 6,5 6,5 5))))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POLYGON((0 0,1 0,1 1,0 1,0 0)),MULTIPOLYGON(((5 5,6 5,6 6,5 6,5 5))))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POLYGON((0 0,1 0,1 1,0 1,0 0)),MULTIPOLYGON(((5 5,6 5,6 6,5 6,5 5))))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POLYGON((0 0,1 0,1 1,0 1,0 0)),MULTIPOLYGON(((5 5,6 5,6 6,5 6,5 5))))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POLYGON((0 0,1 0,1 1,0 1,0 0)),MULTIPOLYGON(((5 5,6 5,6 6,5 6,5 5))))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POLYGON((0 0,1 0,1 1,0 1,0 0)),MULTIPOLYGON(((5 5,6 5,6 6,5 6,5 5))))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POLYGON((0 0,1 0,1 1,0 1,0 0)),MULTIPOLYGON(((5 5,6 5,6 6,5 6,5 5))))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POLYGON((0 0,1 0,1 1,0 1,0 0)),MULTIPOLYGON(((5 5,6 5,6 6,5 6,5 5))))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('GEOMETRYCOLLECTION(POLYGON((0 0,1 0,1 1,0 1,0 0)),MULTIPOLYGON(((5 5,6 5,6 6,5 6,5 5))))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,2 0)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,2 0)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,2 0)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,2 0)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,2 0)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,2 0)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,2 0)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,2 0)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,2 0)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,2 0,3 -1,4 0)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,2 0,3 -1,4 0)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,2 0,3 -1,4 0)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,2 0,3 -1,4 0)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,2 0,3 -1,4 0)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,2 0,3 -1,4 0)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,2 0,3 -1,4 0)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,2 0,3 -1,4 0)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,2 0,3 -1,4 0)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('CIRCULARSTRING EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('CIRCULARSTRING EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('CIRCULARSTRING EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('CIRCULARSTRING EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('CIRCULARSTRING EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('CIRCULARSTRING EMPTY'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('CIRCULARSTRING EMPTY'))
+SELECT (ST_Dump(ST_GeomFromEWKT('CIRCULARSTRING EMPTY'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('CIRCULARSTRING EMPTY'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,0 0)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,0 0)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,0 0)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,0 0)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,0 0)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,0 0)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,0 0)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,0 0)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('CIRCULARSTRING(0 0,1 1,0 0)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('CIRCULARSTRING Z (0 0 0,1 1 1,2 0 2)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('CIRCULARSTRING Z (0 0 0,1 1 1,2 0 2)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('CIRCULARSTRING Z (0 0 0,1 1 1,2 0 2)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('CIRCULARSTRING Z (0 0 0,1 1 1,2 0 2)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('CIRCULARSTRING Z (0 0 0,1 1 1,2 0 2)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('CIRCULARSTRING Z (0 0 0,1 1 1,2 0 2)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('CIRCULARSTRING Z (0 0 0,1 1 1,2 0 2)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('CIRCULARSTRING Z (0 0 0,1 1 1,2 0 2)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('CIRCULARSTRING Z (0 0 0,1 1 1,2 0 2)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE(CIRCULARSTRING(0 0,1 1,2 0),(2 0,3 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('COMPOUNDCURVE(CIRCULARSTRING(0 0,1 1,2 0),(2 0,3 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('COMPOUNDCURVE(CIRCULARSTRING(0 0,1 1,2 0),(2 0,3 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('COMPOUNDCURVE(CIRCULARSTRING(0 0,1 1,2 0),(2 0,3 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('COMPOUNDCURVE(CIRCULARSTRING(0 0,1 1,2 0),(2 0,3 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('COMPOUNDCURVE(CIRCULARSTRING(0 0,1 1,2 0),(2 0,3 0))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE(CIRCULARSTRING(0 0,1 1,2 0),(2 0,3 0))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE(CIRCULARSTRING(0 0,1 1,2 0),(2 0,3 0))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE(CIRCULARSTRING(0 0,1 1,2 0),(2 0,3 0))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1),(1 1,2 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1),(1 1,2 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1),(1 1,2 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1),(1 1,2 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1),(1 1,2 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1),(1 1,2 0))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1),(1 1,2 0))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1),(1 1,2 0))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1),(1 1,2 0))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1,0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1,0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1,0 0))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1,0 0))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1,0 0))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1,0 0))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('COMPOUNDCURVE EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('COMPOUNDCURVE EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('COMPOUNDCURVE EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('COMPOUNDCURVE EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('COMPOUNDCURVE EMPTY'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE EMPTY'))
+SELECT (ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE EMPTY'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE EMPTY'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1),(5 5,6 6))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1),(5 5,6 6))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1),(5 5,6 6))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1),(5 5,6 6))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1),(5 5,6 6))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1),(5 5,6 6))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1),(5 5,6 6))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1),(5 5,6 6))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE((0 0,1 1),(5 5,6 6))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE(CIRCULARSTRING(0 0,1 1,2 0),CIRCULARSTRING(2 0,3 -1,4 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('COMPOUNDCURVE(CIRCULARSTRING(0 0,1 1,2 0),CIRCULARSTRING(2 0,3 -1,4 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('COMPOUNDCURVE(CIRCULARSTRING(0 0,1 1,2 0),CIRCULARSTRING(2 0,3 -1,4 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('COMPOUNDCURVE(CIRCULARSTRING(0 0,1 1,2 0),CIRCULARSTRING(2 0,3 -1,4 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('COMPOUNDCURVE(CIRCULARSTRING(0 0,1 1,2 0),CIRCULARSTRING(2 0,3 -1,4 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('COMPOUNDCURVE(CIRCULARSTRING(0 0,1 1,2 0),CIRCULARSTRING(2 0,3 -1,4 0))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE(CIRCULARSTRING(0 0,1 1,2 0),CIRCULARSTRING(2 0,3 -1,4 0))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE(CIRCULARSTRING(0 0,1 1,2 0),CIRCULARSTRING(2 0,3 -1,4 0))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('COMPOUNDCURVE(CIRCULARSTRING(0 0,1 1,2 0),CIRCULARSTRING(2 0,3 -1,4 0))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0),(1 1,3 3,3 1,1 1))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0),(1 1,3 3,3 1,1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0),(1 1,3 3,3 1,1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0),(1 1,3 3,3 1,1 1))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0),(1 1,3 3,3 1,1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0),(1 1,3 3,3 1,1 1))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0),(1 1,3 3,3 1,1 1))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0),(1 1,3 3,3 1,1 1))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0),(1 1,3 3,3 1,1 1))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('CURVEPOLYGON(COMPOUNDCURVE(CIRCULARSTRING(0 0,2 0,2 2),(2 2,0 2,0 0)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('CURVEPOLYGON(COMPOUNDCURVE(CIRCULARSTRING(0 0,2 0,2 2),(2 2,0 2,0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('CURVEPOLYGON(COMPOUNDCURVE(CIRCULARSTRING(0 0,2 0,2 2),(2 2,0 2,0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('CURVEPOLYGON(COMPOUNDCURVE(CIRCULARSTRING(0 0,2 0,2 2),(2 2,0 2,0 0)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('CURVEPOLYGON(COMPOUNDCURVE(CIRCULARSTRING(0 0,2 0,2 2),(2 2,0 2,0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('CURVEPOLYGON(COMPOUNDCURVE(CIRCULARSTRING(0 0,2 0,2 2),(2 2,0 2,0 0)))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('CURVEPOLYGON(COMPOUNDCURVE(CIRCULARSTRING(0 0,2 0,2 2),(2 2,0 2,0 0)))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('CURVEPOLYGON(COMPOUNDCURVE(CIRCULARSTRING(0 0,2 0,2 2),(2 2,0 2,0 0)))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('CURVEPOLYGON(COMPOUNDCURVE(CIRCULARSTRING(0 0,2 0,2 2),(2 2,0 2,0 0)))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('CURVEPOLYGON EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('CURVEPOLYGON EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('CURVEPOLYGON EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('CURVEPOLYGON EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('CURVEPOLYGON EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('CURVEPOLYGON EMPTY'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('CURVEPOLYGON EMPTY'))
+SELECT (ST_Dump(ST_GeomFromEWKT('CURVEPOLYGON EMPTY'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('CURVEPOLYGON EMPTY'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('MULTICURVE((0 0,1 1),CIRCULARSTRING(0 0,1 1,2 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTICURVE((0 0,1 1),CIRCULARSTRING(0 0,1 1,2 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTICURVE((0 0,1 1),CIRCULARSTRING(0 0,1 1,2 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('MULTICURVE((0 0,1 1),CIRCULARSTRING(0 0,1 1,2 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTICURVE((0 0,1 1),CIRCULARSTRING(0 0,1 1,2 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTICURVE((0 0,1 1),CIRCULARSTRING(0 0,1 1,2 0))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('MULTICURVE((0 0,1 1),CIRCULARSTRING(0 0,1 1,2 0))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTICURVE((0 0,1 1),CIRCULARSTRING(0 0,1 1,2 0))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTICURVE((0 0,1 1),CIRCULARSTRING(0 0,1 1,2 0))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('MULTICURVE EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTICURVE EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTICURVE EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('MULTICURVE EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTICURVE EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTICURVE EMPTY'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('MULTICURVE EMPTY'))
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTICURVE EMPTY'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTICURVE EMPTY'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('MULTISURFACE(((0 0,1 0,1 1,0 1,0 0)),CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTISURFACE(((0 0,1 0,1 1,0 1,0 0)),CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTISURFACE(((0 0,1 0,1 1,0 1,0 0)),CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('MULTISURFACE(((0 0,1 0,1 1,0 1,0 0)),CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTISURFACE(((0 0,1 0,1 1,0 1,0 0)),CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTISURFACE(((0 0,1 0,1 1,0 1,0 0)),CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0)))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('MULTISURFACE(((0 0,1 0,1 1,0 1,0 0)),CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0)))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTISURFACE(((0 0,1 0,1 1,0 1,0 0)),CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0)))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTISURFACE(((0 0,1 0,1 1,0 1,0 0)),CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0)))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('MULTISURFACE EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTISURFACE EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('MULTISURFACE EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('MULTISURFACE EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTISURFACE EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('MULTISURFACE EMPTY'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('MULTISURFACE EMPTY'))
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTISURFACE EMPTY'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('MULTISURFACE EMPTY'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('POLYHEDRALSURFACE Z (((0 0 0,0 0 1,0 1 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,1 0 0,0 0 0)),((0 0 0,1 0 0,1 0 1,0 0 1,0 0 0)),((1 1 0,1 1 1,1 0 1,1 0 0,1 1 0)),((0 1 0,0 1 1,1 1 1,1 1 0,0 1 0)),((0 0 1,1 0 1,1 1 1,0 1 1,0 0 1)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYHEDRALSURFACE Z (((0 0 0,0 0 1,0 1 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,1 0 0,0 0 0)),((0 0 0,1 0 0,1 0 1,0 0 1,0 0 0)),((1 1 0,1 1 1,1 0 1,1 0 0,1 1 0)),((0 1 0,0 1 1,1 1 1,1 1 0,0 1 0)),((0 0 1,1 0 1,1 1 1,0 1 1,0 0 1)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYHEDRALSURFACE Z (((0 0 0,0 0 1,0 1 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,1 0 0,0 0 0)),((0 0 0,1 0 0,1 0 1,0 0 1,0 0 0)),((1 1 0,1 1 1,1 0 1,1 0 0,1 1 0)),((0 1 0,0 1 1,1 1 1,1 1 0,0 1 0)),((0 0 1,1 0 1,1 1 1,0 1 1,0 0 1)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('POLYHEDRALSURFACE Z (((0 0 0,0 0 1,0 1 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,1 0 0,0 0 0)),((0 0 0,1 0 0,1 0 1,0 0 1,0 0 0)),((1 1 0,1 1 1,1 0 1,1 0 0,1 1 0)),((0 1 0,0 1 1,1 1 1,1 1 0,0 1 0)),((0 0 1,1 0 1,1 1 1,0 1 1,0 0 1)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYHEDRALSURFACE Z (((0 0 0,0 0 1,0 1 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,1 0 0,0 0 0)),((0 0 0,1 0 0,1 0 1,0 0 1,0 0 0)),((1 1 0,1 1 1,1 0 1,1 0 0,1 1 0)),((0 1 0,0 1 1,1 1 1,1 1 0,0 1 0)),((0 0 1,1 0 1,1 1 1,0 1 1,0 0 1)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYHEDRALSURFACE Z (((0 0 0,0 0 1,0 1 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,1 0 0,0 0 0)),((0 0 0,1 0 0,1 0 1,0 0 1,0 0 0)),((1 1 0,1 1 1,1 0 1,1 0 0,1 1 0)),((0 1 0,0 1 1,1 1 1,1 1 0,0 1 0)),((0 0 1,1 0 1,1 1 1,0 1 1,0 0 1)))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('POLYHEDRALSURFACE Z (((0 0 0,0 0 1,0 1 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,1 0 0,0 0 0)),((0 0 0,1 0 0,1 0 1,0 0 1,0 0 0)),((1 1 0,1 1 1,1 0 1,1 0 0,1 1 0)),((0 1 0,0 1 1,1 1 1,1 1 0,0 1 0)),((0 0 1,1 0 1,1 1 1,0 1 1,0 0 1)))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYHEDRALSURFACE Z (((0 0 0,0 0 1,0 1 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,1 0 0,0 0 0)),((0 0 0,1 0 0,1 0 1,0 0 1,0 0 0)),((1 1 0,1 1 1,1 0 1,1 0 0,1 1 0)),((0 1 0,0 1 1,1 1 1,1 1 0,0 1 0)),((0 0 1,1 0 1,1 1 1,0 1 1,0 0 1)))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYHEDRALSURFACE Z (((0 0 0,0 0 1,0 1 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,1 0 0,0 0 0)),((0 0 0,1 0 0,1 0 1,0 0 1,0 0 0)),((1 1 0,1 1 1,1 0 1,1 0 0,1 1 0)),((0 1 0,0 1 1,1 1 1,1 1 0,0 1 0)),((0 0 1,1 0 1,1 1 1,0 1 1,0 0 1)))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('POLYHEDRALSURFACE Z (((0 0 0,0 0 1,0 1 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,1 0 0,0 0 0)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYHEDRALSURFACE Z (((0 0 0,0 0 1,0 1 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,1 0 0,0 0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYHEDRALSURFACE Z (((0 0 0,0 0 1,0 1 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,1 0 0,0 0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('POLYHEDRALSURFACE Z (((0 0 0,0 0 1,0 1 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,1 0 0,0 0 0)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYHEDRALSURFACE Z (((0 0 0,0 0 1,0 1 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,1 0 0,0 0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYHEDRALSURFACE Z (((0 0 0,0 0 1,0 1 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,1 0 0,0 0 0)))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('POLYHEDRALSURFACE Z (((0 0 0,0 0 1,0 1 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,1 0 0,0 0 0)))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYHEDRALSURFACE Z (((0 0 0,0 0 1,0 1 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,1 0 0,0 0 0)))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYHEDRALSURFACE Z (((0 0 0,0 0 1,0 1 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,1 0 0,0 0 0)))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('POLYHEDRALSURFACE EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYHEDRALSURFACE EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('POLYHEDRALSURFACE EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('POLYHEDRALSURFACE EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYHEDRALSURFACE EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('POLYHEDRALSURFACE EMPTY'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('POLYHEDRALSURFACE EMPTY'))
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYHEDRALSURFACE EMPTY'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('POLYHEDRALSURFACE EMPTY'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,0 0 0)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,0 0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,0 0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,0 0 0)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,0 0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,0 0 0)))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,0 0 0)))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,0 0 0)))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,0 0 0)))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 1,0 1 0,1 1 0,0 0 1)),((0 0 0,1 1 0,0 0 1,0 0 0)),((0 1 0,0 0 1,1 1 0,0 1 0)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 1,0 1 0,1 1 0,0 0 1)),((0 0 0,1 1 0,0 0 1,0 0 0)),((0 1 0,0 0 1,1 1 0,0 1 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 1,0 1 0,1 1 0,0 0 1)),((0 0 0,1 1 0,0 0 1,0 0 0)),((0 1 0,0 0 1,1 1 0,0 1 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 1,0 1 0,1 1 0,0 0 1)),((0 0 0,1 1 0,0 0 1,0 0 0)),((0 1 0,0 0 1,1 1 0,0 1 0)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 1,0 1 0,1 1 0,0 0 1)),((0 0 0,1 1 0,0 0 1,0 0 0)),((0 1 0,0 0 1,1 1 0,0 1 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 1,0 1 0,1 1 0,0 0 1)),((0 0 0,1 1 0,0 0 1,0 0 0)),((0 1 0,0 0 1,1 1 0,0 1 0)))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 1,0 1 0,1 1 0,0 0 1)),((0 0 0,1 1 0,0 0 1,0 0 0)),((0 1 0,0 0 1,1 1 0,0 1 0)))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 1,0 1 0,1 1 0,0 0 1)),((0 0 0,1 1 0,0 0 1,0 0 0)),((0 1 0,0 0 1,1 1 0,0 1 0)))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 1,0 1 0,1 1 0,0 0 1)),((0 0 0,1 1 0,0 0 1,0 0 0)),((0 1 0,0 0 1,1 1 0,0 1 0)))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('TIN EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('TIN EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('TIN EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('TIN EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('TIN EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('TIN EMPTY'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('TIN EMPTY'))
+SELECT (ST_Dump(ST_GeomFromEWKT('TIN EMPTY'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('TIN EMPTY'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('TRIANGLE((0 0,1 0,0 1,0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('TRIANGLE((0 0,1 0,0 1,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('TRIANGLE((0 0,1 0,0 1,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('TRIANGLE((0 0,1 0,0 1,0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('TRIANGLE((0 0,1 0,0 1,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('TRIANGLE((0 0,1 0,0 1,0 0))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('TRIANGLE((0 0,1 0,0 1,0 0))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('TRIANGLE((0 0,1 0,0 1,0 0))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('TRIANGLE((0 0,1 0,0 1,0 0))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('TRIANGLE Z ((0 0 0,1 0 0,0 1 0,0 0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('TRIANGLE Z ((0 0 0,1 0 0,0 1 0,0 0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('TRIANGLE Z ((0 0 0,1 0 0,0 1 0,0 0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('TRIANGLE Z ((0 0 0,1 0 0,0 1 0,0 0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('TRIANGLE Z ((0 0 0,1 0 0,0 1 0,0 0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('TRIANGLE Z ((0 0 0,1 0 0,0 1 0,0 0 0))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('TRIANGLE Z ((0 0 0,1 0 0,0 1 0,0 0 0))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('TRIANGLE Z ((0 0 0,1 0 0,0 1 0,0 0 0))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('TRIANGLE Z ((0 0 0,1 0 0,0 1 0,0 0 0))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('TRIANGLE EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('TRIANGLE EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('TRIANGLE EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('TRIANGLE EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('TRIANGLE EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('TRIANGLE EMPTY'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('TRIANGLE EMPTY'))
+SELECT (ST_Dump(ST_GeomFromEWKT('TRIANGLE EMPTY'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('TRIANGLE EMPTY'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;POINT(1 2)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;POINT(1 2)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;POINT(1 2)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('SRID=4326;POINT(1 2)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;POINT(1 2)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;POINT(1 2)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;POINT(1 2)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;POINT(1 2)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;POINT(1 2)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;POINT Z EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;POINT Z EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;POINT Z EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('SRID=4326;POINT Z EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;POINT Z EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;POINT Z EMPTY'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;POINT Z EMPTY'))
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;POINT Z EMPTY'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;POINT Z EMPTY'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;LINESTRING Z (0 0 0,5 5 5,10 0 1)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;LINESTRING Z (0 0 0,5 5 5,10 0 1)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;LINESTRING Z (0 0 0,5 5 5,10 0 1)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('SRID=4326;LINESTRING Z (0 0 0,5 5 5,10 0 1)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;LINESTRING Z (0 0 0,5 5 5,10 0 1)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;LINESTRING Z (0 0 0,5 5 5,10 0 1)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;LINESTRING Z (0 0 0,5 5 5,10 0 1)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;LINESTRING Z (0 0 0,5 5 5,10 0 1)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;LINESTRING Z (0 0 0,5 5 5,10 0 1)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;LINESTRING(0 0,0 0,5 5,5 5,10 10)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;LINESTRING(0 0,0 0,5 5,5 5,10 10)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;LINESTRING(0 0,0 0,5 5,5 5,10 10)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('SRID=4326;LINESTRING(0 0,0 0,5 5,5 5,10 10)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;LINESTRING(0 0,0 0,5 5,5 5,10 10)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;LINESTRING(0 0,0 0,5 5,5 5,10 10)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;LINESTRING(0 0,0 0,5 5,5 5,10 10)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;LINESTRING(0 0,0 0,5 5,5 5,10 10)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;LINESTRING(0 0,0 0,5 5,5 5,10 10)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;POLYGON((0 0,10 0,10 10,0 10,0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;POLYGON((0 0,10 0,10 10,0 10,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;POLYGON((0 0,10 0,10 10,0 10,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('SRID=4326;POLYGON((0 0,10 0,10 10,0 10,0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;POLYGON((0 0,10 0,10 10,0 10,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;POLYGON((0 0,10 0,10 10,0 10,0 0))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;POLYGON((0 0,10 0,10 10,0 10,0 0))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;POLYGON((0 0,10 0,10 10,0 10,0 0))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;POLYGON((0 0,10 0,10 10,0 10,0 0))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;POLYGON ZM ((0 0 1 5,10 0 1 5,10 10 1 5,0 10 1 5,0 0 1 5))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;POLYGON ZM ((0 0 1 5,10 0 1 5,10 10 1 5,0 10 1 5,0 0 1 5))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;POLYGON ZM ((0 0 1 5,10 0 1 5,10 10 1 5,0 10 1 5,0 0 1 5))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('SRID=4326;POLYGON ZM ((0 0 1 5,10 0 1 5,10 10 1 5,0 10 1 5,0 0 1 5))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;POLYGON ZM ((0 0 1 5,10 0 1 5,10 10 1 5,0 10 1 5,0 0 1 5))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;POLYGON ZM ((0 0 1 5,10 0 1 5,10 10 1 5,0 10 1 5,0 0 1 5))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;POLYGON ZM ((0 0 1 5,10 0 1 5,10 10 1 5,0 10 1 5,0 0 1 5))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;POLYGON ZM ((0 0 1 5,10 0 1 5,10 10 1 5,0 10 1 5,0 0 1 5))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;POLYGON ZM ((0 0 1 5,10 0 1 5,10 10 1 5,0 10 1 5,0 0 1 5))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;POLYGON((0 0,5 0.01,10 0,10 10,0 10,0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;POLYGON((0 0,5 0.01,10 0,10 10,0 10,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;POLYGON((0 0,5 0.01,10 0,10 10,0 10,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('SRID=4326;POLYGON((0 0,5 0.01,10 0,10 10,0 10,0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;POLYGON((0 0,5 0.01,10 0,10 10,0 10,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;POLYGON((0 0,5 0.01,10 0,10 10,0 10,0 0))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;POLYGON((0 0,5 0.01,10 0,10 10,0 10,0 0))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;POLYGON((0 0,5 0.01,10 0,10 10,0 10,0 0))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;POLYGON((0 0,5 0.01,10 0,10 10,0 10,0 0))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;MULTIPOINT EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;MULTIPOINT EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;MULTIPOINT EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('SRID=4326;MULTIPOINT EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;MULTIPOINT EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;MULTIPOINT EMPTY'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;MULTIPOINT EMPTY'))
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;MULTIPOINT EMPTY'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;MULTIPOINT EMPTY'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;MULTILINESTRING((0 0,5 5),(5 5,10 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;MULTILINESTRING((0 0,5 5),(5 5,10 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;MULTILINESTRING((0 0,5 5),(5 5,10 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('SRID=4326;MULTILINESTRING((0 0,5 5),(5 5,10 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;MULTILINESTRING((0 0,5 5),(5 5,10 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;MULTILINESTRING((0 0,5 5),(5 5,10 0))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;MULTILINESTRING((0 0,5 5),(5 5,10 0))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;MULTILINESTRING((0 0,5 5),(5 5,10 0))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;MULTILINESTRING((0 0,5 5),(5 5,10 0))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)),((20 20,30 20,30 30,20 30,20 20)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)),((20 20,30 20,30 30,20 30,20 20)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)),((20 20,30 20,30 30,20 30,20 20)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('SRID=4326;MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)),((20 20,30 20,30 30,20 30,20 20)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)),((20 20,30 20,30 30,20 30,20 20)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)),((20 20,30 20,30 30,20 30,20 20)))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)),((20 20,30 20,30 30,20 30,20 20)))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)),((20 20,30 20,30 30,20 30,20 20)))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)),((20 20,30 20,30 30,20 30,20 20)))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1),POLYGON((0 0,1 0,1 1,0 1,0 0)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1),POLYGON((0 0,1 0,1 1,0 1,0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1),POLYGON((0 0,1 0,1 1,0 1,0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1),POLYGON((0 0,1 0,1 1,0 1,0 0)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1),POLYGON((0 0,1 0,1 1,0 1,0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1),POLYGON((0 0,1 0,1 1,0 1,0 0)))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1),POLYGON((0 0,1 0,1 1,0 1,0 0)))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1),POLYGON((0 0,1 0,1 1,0 1,0 0)))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1),POLYGON((0 0,1 0,1 1,0 1,0 0)))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION(POINT EMPTY)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION(POINT EMPTY)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION(POINT EMPTY)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION(POINT EMPTY)'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION(POINT EMPTY)'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION(POINT EMPTY)'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION(POINT EMPTY)'))
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION(POINT EMPTY)'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION(POINT EMPTY)'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION Z (POINT Z (1 2 3),LINESTRING Z (0 0 0,1 1 1))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION Z (POINT Z (1 2 3),LINESTRING Z (0 0 0,1 1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION Z (POINT Z (1 2 3),LINESTRING Z (0 0 0,1 1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION Z (POINT Z (1 2 3),LINESTRING Z (0 0 0,1 1 1))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION Z (POINT Z (1 2 3),LINESTRING Z (0 0 0,1 1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION Z (POINT Z (1 2 3),LINESTRING Z (0 0 0,1 1 1))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION Z (POINT Z (1 2 3),LINESTRING Z (0 0 0,1 1 1))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION Z (POINT Z (1 2 3),LINESTRING Z (0 0 0,1 1 1))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;GEOMETRYCOLLECTION Z (POINT Z (1 2 3),LINESTRING Z (0 0 0,1 1 1))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;CIRCULARSTRING EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;CIRCULARSTRING EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;CIRCULARSTRING EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('SRID=4326;CIRCULARSTRING EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;CIRCULARSTRING EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;CIRCULARSTRING EMPTY'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;CIRCULARSTRING EMPTY'))
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;CIRCULARSTRING EMPTY'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;CIRCULARSTRING EMPTY'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;COMPOUNDCURVE((0 0,1 1,0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;COMPOUNDCURVE((0 0,1 1,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;COMPOUNDCURVE((0 0,1 1,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('SRID=4326;COMPOUNDCURVE((0 0,1 1,0 0))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;COMPOUNDCURVE((0 0,1 1,0 0))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;COMPOUNDCURVE((0 0,1 1,0 0))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;COMPOUNDCURVE((0 0,1 1,0 0))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;COMPOUNDCURVE((0 0,1 1,0 0))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;COMPOUNDCURVE((0 0,1 1,0 0))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0),(1 1,3 3,3 1,1 1))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0),(1 1,3 3,3 1,1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0),(1 1,3 3,3 1,1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('SRID=4326;CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0),(1 1,3 3,3 1,1 1))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0),(1 1,3 3,3 1,1 1))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0),(1 1,3 3,3 1,1 1))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0),(1 1,3 3,3 1,1 1))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0),(1 1,3 3,3 1,1 1))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0),(1 1,3 3,3 1,1 1))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;MULTISURFACE(((0 0,1 0,1 1,0 1,0 0)),CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;MULTISURFACE(((0 0,1 0,1 1,0 1,0 0)),CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;MULTISURFACE(((0 0,1 0,1 1,0 1,0 0)),CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('SRID=4326;MULTISURFACE(((0 0,1 0,1 1,0 1,0 0)),CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;MULTISURFACE(((0 0,1 0,1 1,0 1,0 0)),CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;MULTISURFACE(((0 0,1 0,1 1,0 1,0 0)),CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0)))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;MULTISURFACE(((0 0,1 0,1 1,0 1,0 0)),CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0)))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;MULTISURFACE(((0 0,1 0,1 1,0 1,0 0)),CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0)))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;MULTISURFACE(((0 0,1 0,1 1,0 1,0 0)),CURVEPOLYGON(CIRCULARSTRING(0 0,4 0,4 4,0 4,0 0)))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,0 0 0)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,0 0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,0 0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('SRID=4326;TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,0 0 0)))'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,0 0 0)))'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,0 0 0)))'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,0 0 0)))'))
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,0 0 0)))'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;TIN Z (((0 0 0,0 0 1,0 1 0,0 0 0)),((0 0 0,0 1 0,1 1 0,0 0 0)))'))).geom::text
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;TRIANGLE EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;TRIANGLE EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpPoints(ST_GeomFromEWKT('SRID=4326;TRIANGLE EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpSegments(ST_GeomFromEWKT('SRID=4326;TRIANGLE EMPTY'))
+SELECT path, ST_AsEWKT(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;TRIANGLE EMPTY'))
+SELECT path, ST_AsHEXEWKB(geom) FROM ST_DumpRings(ST_GeomFromEWKT('SRID=4326;TRIANGLE EMPTY'))
+SELECT count(*) FROM ST_Dump(ST_GeomFromEWKT('SRID=4326;TRIANGLE EMPTY'))
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;TRIANGLE EMPTY'))).path
+SELECT (ST_Dump(ST_GeomFromEWKT('SRID=4326;TRIANGLE EMPTY'))).geom::text

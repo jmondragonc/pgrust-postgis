@@ -6,6 +6,10 @@
 //! dfmgr (mismo mecanismo que cube/hstore). Los bytes de `geometry` son los de
 //! GSERIALIZED v2 de C, idénticos byte a byte.
 
+pub mod acc;
+pub mod acc_fc;
+pub mod agg;
+pub mod dump;
 pub mod fcutil;
 pub mod pgutil;
 #[cfg(feature = "geos")]
@@ -124,7 +128,7 @@ fn parse_error(input: &[u8], e: wkt_in::WktErr) -> Box<PgError> {
 }
 
 /// Cuerpo de `LWGEOM_in` sobre bytes del texto ya extraídos (sin NUL).
-fn geometry_in_bytes(input: &[u8], typmod_arg: i32) -> PgResult<Vec<u8>> {
+pub(crate) fn geometry_in_bytes(input: &[u8], typmod_arg: i32) -> PgResult<Vec<u8>> {
     if input.is_empty() {
         return Err(Box::new(PgError::error("parse error - invalid geometry")));
     }
@@ -676,6 +680,9 @@ fn lookup(name: &str) -> Option<PGFunction> {
         "LWGEOM_mem_size" => w!(fc_lwgeom_mem_size),
         _ => {
             if let Some(f) = measures_fc::lookup(name) {
+                return Some(f);
+            }
+            if let Some(f) = acc_fc::lookup(name) {
                 return Some(f);
             }
             #[cfg(feature = "geos")]
