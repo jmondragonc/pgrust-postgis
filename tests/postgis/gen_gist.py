@@ -195,7 +195,7 @@ def stats_tests():
                 "SELECT _postgis_stats('t'::regclass,'g'); "
                 "SELECT _postgis_stats('t'::regclass,'g','N'); "
                 "SELECT s.stakind3, s.stakind4, s.stanullfrac, s.stawidth, s.stadistinct "
-                "FROM pg_statistic s WHERE s.starelid='t'::regclass"
+                "FROM pg_statistic s WHERE s.starelid='t'::regclass ORDER BY 1,2"
                 % (data_sql(n, kind), target)
             )
             for win in ("ST_MakeEnvelope(-50,-50,50,50,0)", "ST_MakeEnvelope(0,0,5,5,0)",
