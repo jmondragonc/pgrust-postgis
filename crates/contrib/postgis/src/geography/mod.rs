@@ -25,7 +25,8 @@ use geodetic::*;
 use ops::*;
 
 pub const SRID_DEFAULT: i32 = 4326;
-const FP_TOLERANCE: f64 = 1e-12;
+// lwgeodetic.h redefine FP_TOLERANCE como 5e-14 (verificado con ST_Project).
+const FP_TOLERANCE: f64 = 5e-14;
 const INVMINDIST: f64 = 1.0e8;
 
 macro_rules! gw {

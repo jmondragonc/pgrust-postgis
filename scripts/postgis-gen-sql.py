@@ -194,7 +194,7 @@ class Func:
             if rm.group(2).upper().startswith("TABLE"):
                 self.ret = "TABLE"
             else:
-                self.ret = rm.group(2).strip()
+                self.ret = re.sub(r"\s+AS$", "", rm.group(2).strip(), flags=re.I)
         lang = re.search(r"LANGUAGE\s+'?(\w+)'?", rest, re.I)
         self.lang = lang.group(1).lower() if lang else ""
         sym = re.search(r"AS\s+'\$libdir/postgis-3'\s*,\s*'(\w+)'", rest, re.I)
