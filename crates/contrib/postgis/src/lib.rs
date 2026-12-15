@@ -15,6 +15,9 @@ pub mod geojson;
 pub mod pgutil;
 #[cfg(feature = "geos")]
 pub mod geos;
+pub mod nofeature;
+#[cfg(feature = "proj")]
+pub mod transform;
 pub mod measures;
 pub mod measures_fc;
 pub mod gser;
@@ -695,7 +698,11 @@ fn lookup(name: &str) -> Option<PGFunction> {
             if let Some(f) = geos::lookup(name) {
                 return Some(f);
             }
-            return None;
+            #[cfg(feature = "proj")]
+            if let Some(f) = transform::lookup(name) {
+                return Some(f);
+            }
+            return nofeature::lookup_disabled(name);
         }
     })
 }

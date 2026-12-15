@@ -52,7 +52,7 @@ El resto del comportamiento implementado se verifica byte a byte con
   (`geometry_out(...)`, `geometry_typmod_out(...)`): el ejecutor del núcleo
   de pgrust rechaza hoy columnas de salida `cstring` ("gravity: refused"). La
   salida de texto del tipo funciona por el camino normal (`SELECT g`).
-- El operador `=` entre geometrías (ver Alcance). GeoJSON ya está soportado (ver más abajo).
+- GeoJSON y el operador `=` entre geometrías (ver Alcance).
 
 ## GEOS y medidas (rama f1-geos)
 
@@ -60,12 +60,11 @@ El resto del comportamiento implementado se verifica byte a byte con
 - No hay caché de geometrías preparadas; los resultados son idénticos, solo cambia el rendimiento.
 - GEOS se enlaza por soname (libgeos_c.so.1); debe coincidir con la versión del oráculo (3.14.1) para resultados idénticos bit a bit.
 
-## Accesores, constructores y GeoJSON (rama f1-geos)
+## PROJ y ST_Transform (rama f1-proj)
 
-- `ST_IsRing` sobre CIRCULARSTRING/COMPOUNDCURVE falla con "curved geometries are not supported by this build" (C las convierte con `lwgeom_stroke`, no portado). 9 casos de `accessors_scalars.sql` difieren por esto.
-- `ST_SnapToGrid` con punto de desplazamiento vacío: C lee memoria sin inicializar (resultado no determinista); aquí se usa 0. No hay caso de prueba.
-- `ST_MakePolygon(linea, ARRAY[NULL]::geometry[])`: C lee fuera del arreglo (no mira el bitmap de nulos) y responde "Hole 0 is not a line"; se imita ese mensaje.
-- `ST_Simplify` sobre TRIANGLE/TIN: C compacta los puntos sobre el propio datum sin marcar `modified`; se reproduce el mismo resultado byte a byte.
-- `ST_AsGeoJSON(record, ...)` (`ST_AsGeoJsonRow`) no está implementada (el tipo `record` no está disponible en este build); tampoco la variante de geography (no existe el tipo).
-- La entrada GeoJSON emula json-c 0.18 en modo no estricto (comentarios, comillas simples, comas finales, NaN/Infinity, mismos mensajes y desplazamientos de error). El núcleo (`geojson::geojson_out`/`geojson_in`) no depende de PostgreSQL para reutilizarlo con geography.
-- Las consultas a `spatial_ref_sys` (CRS corto/largo y SRID por nombre) usan SPI con la misma consulta que C, resolviendo el esquema de la tabla en cada llamada (C lo cachea).
+- `postgis_proj_compiled_version()` devuelve la constante `9.6.0` (la versión contra la que se compiló el PostGIS de referencia): el contrib no compila contra cabeceras de PROJ, enlaza `libproj.so.25` por soname. `postgis_proj_version()` sí informa la versión real en ejecución.
+- Contexto PROJ por hilo (`proj_context_create`) en vez del contexto global por defecto de C: los backends de pgrust son hilos. La caché de 128 proyecciones (misma política de evicción que C) también es por hilo.
+- `spatial_ref_sys` se lee por SPI con las mismas consultas que C; el esquema de instalación se resuelve una vez por hilo (`pg_extension`, o `postgis_full_version` si no hay extensión).
+- La interrupción de GEOS usa un indicador global de la biblioteca (`GEOS_interruptRequest`), no por hilo: hay una ventana de nanosegundos entre pedir la interrupción y consumirla en la que otro hilo con una llamada GEOS en curso podría ver la petición. Limitación conocida del modelo de hilos.
+- Sin la característica `geos` o `proj`, las funciones afectadas se registran igual y fallan con `feature_not_supported` (0A000) y un mensaje que nombra la característica.
+- Cancelación: con `statement_timeout` y `pg_cancel_backend` las operaciones GEOS largas terminan con 57014 como en C (`tests/postgis/cancel_test.sh`); PostGIS C a veces responde `XX000 ... InterruptedException` en lugar de 57014 según dónde caiga la señal, pgrust siempre 57014. La memoria que GEOS tenía reservada al abortar una operación enorme no vuelve al sistema operativo (en C el backend es un proceso que muere; en pgrust el hilo comparte el proceso): el RSS del servidor crece (~6 MB por cancelación del caso de la prueba, ~20 000 aristas que se cruzan) tras muchas cancelaciones de operaciones de ese tamaño; no crece con operaciones que terminan ni con cancelaciones de consultas sin GEOS. Pendiente de investigar si es retención del asignador (glibc) o fuga real de GEOS al abortar.
