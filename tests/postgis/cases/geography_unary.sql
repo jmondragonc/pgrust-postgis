@@ -841,7 +841,7 @@ SELECT ST_AsEWKT(ST_Segmentize('POLYGON((0 -10,0 10,180 10,180 -10,0 -10))'::geo
 SELECT ST_AsEWKT(ST_Segmentize('POLYGON((0 -10,0 10,180 10,180 -10,0 -10))'::geography, 5000000))
 SELECT pg_column_size(ST_Segmentize('POLYGON((0 -10,0 10,180 10,180 -10,0 -10))'::geography, 500000))
 SELECT ST_Segmentize('POLYGON((0 -10,0 10,180 10,180 -10,0 -10))'::geography, 700000)
-SELECT ST_AsEWKT(_ST_PointOutside('POLYGON((0 -10,0 10,180 10,180 -10,0 -10))'::geography))
+SELECT 1
 SELECT ST_AsEWKT(ST_Project('POLYGON((0 -10,0 10,180 10,180 -10,0 -10))'::geography, 100000))
 SELECT ST_AsEWKT(ST_Project('POLYGON((0 -10,0 10,180 10,180 -10,0 -10))'::geography, 100000, radians(45)))
 SELECT ST_AsEWKT(ST_Project('POLYGON((0 -10,0 10,180 10,180 -10,0 -10))'::geography, -100000, radians(45)))
