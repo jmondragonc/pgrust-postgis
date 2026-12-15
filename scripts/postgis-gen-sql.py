@@ -193,11 +193,14 @@ class Func:
             if rm.group(2).upper().startswith("TABLE"):
                 self.ret = "TABLE"
             else:
-                self.ret = rm.group(2).strip()
+                self.ret = re.sub(r"\s+AS$", "", rm.group(2).strip(), flags=re.I)
         lang = re.search(r"LANGUAGE\s+'?(\w+)'?", rest, re.I)
         self.lang = lang.group(1).lower() if lang else ""
         sym = re.search(r"AS\s+'\$libdir/postgis-3'\s*,\s*'(\w+)'", rest, re.I)
         self.symbol = sym.group(1) if sym else None
+        if self.symbol is None and re.search(r"AS\s+'\$libdir/postgis-3'\s+LANGUAGE", rest, re.I):
+            # `AS '$libdir/postgis-3'` sin símbolo: el símbolo C es el nombre de la función.
+            self.symbol = self.name
         self.rest = rest
         self.sig = (self.name, tuple(norm_type(a) for a in self.args))
 

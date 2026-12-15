@@ -5080,6 +5080,7 @@ dependencies = [
  "mcx",
  "postgres_seams",
  "pqformat",
+ "spi",
  "stringinfo",
  "types_core",
  "types_error",

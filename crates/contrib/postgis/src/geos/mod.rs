@@ -66,7 +66,7 @@ unsafe extern "C" fn on_geos_notice(msg: *const c_char, _ud: *mut c_void) {
 /// tiene una interrupción pendiente (cancelación, statement_timeout) pide a GEOS
 /// que aborte con `InterruptedException`.
 unsafe extern "C" fn interrupt_cb() {
-    if init_small::globals::InterruptPending() {
+    if init_small::globals::QueryCancelPending() || init_small::globals::ProcDiePending() {
         INTERRUPTED.with(|i| i.set(true));
         ffi::GEOS_interruptRequest();
     }

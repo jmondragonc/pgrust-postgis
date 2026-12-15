@@ -33,3 +33,4 @@ pqformat = { path = "../../backend/libpq/pqformat" }
 elog = { path = "../../backend/utils/error/elog" }
 postgres_seams = { path = "../../backend/tcop/postgres_seams" }
 init_small = { path = "../../backend/utils/init/init_small" }
+spi = { path = "../../backend/executor/spi" }

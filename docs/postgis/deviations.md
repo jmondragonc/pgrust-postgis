@@ -59,3 +59,11 @@ El resto del comportamiento implementado se verifica byte a byte con
 - Geometrías curvas (CIRCULARSTRING, CURVEPOLYGON, ...) no se soportan en la ruta GEOS ni en las medidas (falta lwgeom_stroke y los arcos de measures.c).
 - No hay caché de geometrías preparadas; los resultados son idénticos, solo cambia el rendimiento.
 - GEOS se enlaza por soname (libgeos_c.so.1); debe coincidir con la versión del oráculo (3.14.1) para resultados idénticos bit a bit.
+
+## PROJ y ST_Transform (rama f1-proj)
+
+- `postgis_proj_compiled_version()` devuelve la constante `9.6.0` (la versión contra la que se compiló el PostGIS de referencia): el contrib no compila contra cabeceras de PROJ, enlaza `libproj.so.25` por soname. `postgis_proj_version()` sí informa la versión real en ejecución.
+- Contexto PROJ por hilo (`proj_context_create`) en vez del contexto global por defecto de C: los backends de pgrust son hilos. La caché de 128 proyecciones (misma política de evicción que C) también es por hilo.
+- `spatial_ref_sys` se lee por SPI con las mismas consultas que C; el esquema de instalación se resuelve una vez por hilo (`pg_extension`, o `postgis_full_version` si no hay extensión).
+- La interrupción de GEOS usa un indicador global de la biblioteca (`GEOS_interruptRequest`), no por hilo: hay una ventana de nanosegundos entre pedir la interrupción y consumirla en la que otro hilo con una llamada GEOS en curso podría ver la petición. Limitación conocida del modelo de hilos.
+- Sin la característica `geos` o `proj`, las funciones afectadas se registran igual y fallan con `feature_not_supported` (0A000) y un mensaje que nombra la característica.
