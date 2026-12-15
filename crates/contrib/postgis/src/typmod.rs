@@ -236,6 +236,15 @@ pub fn typmod_in(elems: &[String]) -> Result<i32, TmError> {
     Ok(typmod)
 }
 
+/// Serializa como geography si la entrada era geodésica (`geography_serialize`).
+fn ser_like(g: &Geom, geodetic: bool) -> LwResult<Vec<u8>> {
+    if geodetic {
+        crate::geography::serialize_geog(g)
+    } else {
+        gser::serialize(g)
+    }
+}
+
 /// `postgis_valid_typmod` sobre la carga útil serializada. Devuelve la carga
 /// resultante (que puede ser la misma si nada cambia).
 pub fn valid_typmod(mut gs: Vec<u8>, typmod: i32) -> Result<Vec<u8>, TmError> {
@@ -259,7 +268,7 @@ pub fn valid_typmod(mut gs: Vec<u8>, typmod: i32) -> Result<Vec<u8>, TmError> {
         && gser::is_empty(&gs).map_err(|e| perr(e.0))?
     {
         let ep = Geom::empty(POINTTYPE, geom_srid, geom_z, geom_m);
-        gs = gser::serialize(&ep).map_err(|e| perr(e.0))?;
+        gs = ser_like(&ep, h.is_geodetic()).map_err(|e| perr(e.0))?;
         geom_type = POINTTYPE as i32;
     }
 
@@ -278,7 +287,7 @@ pub fn valid_typmod(mut gs: Vec<u8>, typmod: i32) -> Result<Vec<u8>, TmError> {
     if t_type > 0 && geom_type >= 0 && geom_type < 256 && t_type == lwtype_multitype(geom_type as u8) as i32 {
         let g = gser::deserialize(&gs).map_err(|e| perr(e.0))?;
         let mg = g.as_multi();
-        gs = gser::serialize(&mg).map_err(|e| perr(e.0))?;
+        gs = ser_like(&mg, h.is_geodetic()).map_err(|e| perr(e.0))?;
         geom_type = gser::get_type(&gs).map_err(|e| perr(e.0))? as i32;
     }
 
