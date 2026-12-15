@@ -5073,14 +5073,18 @@ dependencies = [
 name = "contrib_postgis"
 version = "0.0.0"
 dependencies = [
+ "arrayfuncs",
  "datum",
  "dfmgr",
  "elog",
+ "funcapi",
+ "heaptuple",
  "init_small",
  "mcx",
  "postgres_seams",
  "pqformat",
  "stringinfo",
+ "typcache_seams",
  "types_core",
  "types_error",
  "types_fmgr",
