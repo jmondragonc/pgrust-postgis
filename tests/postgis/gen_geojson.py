@@ -402,3 +402,37 @@ for w in GEOMS:
             out.append("SELECT ST_AsEWKT(ST_GeomFromGeoJSON(%s))" % e)
             out.append("SELECT ST_AsHEXEWKB(ST_GeomFromGeoJSON(%s))" % e)
 write("geojson_roundtrip.sql", out)
+
+# ----------------------------------------------------------------------------
+# ST_NumPatches, ST_PatchN, ST_LineFromMultiPoint
+# ----------------------------------------------------------------------------
+out = []
+for w in GEOMS:
+    for s in (None, 4326):
+        e = g(w, s)
+        out.append("SELECT ST_NumPatches(%s)" % e)
+        out.append("SELECT ST_LineFromMultiPoint(%s)" % e)
+        out.append("SELECT ST_AsHEXEWKB(ST_LineFromMultiPoint(%s))" % e)
+        for i in (-1, 0, 1, 2, 3, 4, 5):
+            out.append("SELECT ST_AsHEXEWKB(ST_PatchN(%s, %d))" % (e, i))
+write("accessors_patches.sql", out)
+
+# ----------------------------------------------------------------------------
+# Sobrecargas con text (compatibilidad): los literales sin tipo se resuelven a ellas
+# ----------------------------------------------------------------------------
+out = []
+for w in ("POINT(1 2)", "SRID=4326;POINT(1 2)", "SRID=3857;LINESTRING(0 0,3 4)",
+          "POLYGON((0 0,10 0,10 10,0 10,0 0))", "MULTIPOINT(1 2,3 4)"):
+    lw = q(w)
+    for f in ("ST_AsText", "ST_AsEWKT", "ST_AsGeoJSON", "ST_Area", "ST_Length", "ST_Centroid"):
+        out.append("SELECT %s(%s)" % (f, lw))
+    out.append("SELECT ST_Distance(%s, 'POINT(5 5)')" % lw)
+    out.append("SELECT ST_Intersects(%s, 'POINT(1 2)')" % lw)
+    out.append("SELECT ST_Covers(%s, 'POINT(1 2)')" % lw)
+    out.append("SELECT ST_CoveredBy('POINT(1 2)', %s)" % lw)
+    out.append("SELECT ST_DWithin(%s, 'POINT(5 5)', 100)" % lw)
+    out.append("SELECT ST_AsText(ST_Buffer(%s, 1, 2))" % lw)
+    out.append("SELECT ST_AsText(ST_Intersection(%s, 'POINT(1 2)'))" % lw)
+    out.append("SELECT ST_AsText(ST_ClosestPoint(%s, 'POINT(5 5)'))" % lw)
+    out.append("SELECT ST_AsText(ST_ShortestLine(%s, 'POINT(5 5)'))" % lw)
+write("text_overloads.sql", out)
