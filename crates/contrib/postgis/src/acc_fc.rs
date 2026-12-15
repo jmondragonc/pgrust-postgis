@@ -95,6 +95,16 @@ fn hasz(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
 }
 gfn!(fc_hasz, hasz);
 
+fn is_collection_fc(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
+    let b = arg_bytes(fcinfo, 0)?;
+    let t = gser::get_type(&b).map_err(lwe)? as u8;
+    Ok(Datum::from_bool(matches!(
+        t,
+        MULTIPOINTTYPE | MULTILINETYPE | MULTIPOLYGONTYPE | COLLECTIONTYPE | MULTICURVETYPE | MULTISURFACETYPE
+    )))
+}
+gfn!(fc_is_collection, is_collection_fc);
+
 fn hasm(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     let b = arg_bytes(fcinfo, 0)?;
     Ok(Datum::from_bool(gser::header(&b).map_err(lwe)?.m()))
@@ -122,6 +132,71 @@ fn geometryn(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     }
 }
 gfn!(fc_geometryn, geometryn);
+
+fn numpatches(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
+    let g = arg_geom(fcinfo, 0)?;
+    if !matches!(g.typ, TINTYPE | POLYHEDRALSURFACETYPE) {
+        return pgerr("ST_NumPatches only supports TIN and PolyhedralSurface geometries");
+    }
+    let n = if g.is_empty() { 0 } else { acc::coll_children(&g).len() as i32 };
+    Ok(Datum::from_i32(n))
+}
+gfn!(fc_numpatches, numpatches);
+
+fn patchn(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
+    let b = arg_bytes(fcinfo, 0)?;
+    let g = gser::deserialize(&b).map_err(lwe)?;
+    if !matches!(g.typ, TINTYPE | POLYHEDRALSURFACETYPE) {
+        return pgerr("ST_PatchN only supports TIN and PolyhedralSurface geometries");
+    }
+    let idx = fcinfo.arg_i32(1) as i64 - 1;
+    if g.is_empty() {
+        return Ok(ret_null(fcinfo));
+    }
+    let c = acc::coll_children(&g);
+    if idx < 0 || idx >= c.len() as i64 {
+        return Ok(ret_null(fcinfo));
+    }
+    let mut s = c[idx as usize].clone();
+    s.srid = g.srid;
+    ret_ex(fcinfo, &s, mem_bbox(&b, &g))
+}
+gfn!(fc_patchn, patchn);
+
+fn line_from_mpoint(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
+    let b = arg_bytes(fcinfo, 0)?;
+    if gser::get_type(&b).map_err(lwe)? as u8 != MULTIPOINTTYPE {
+        return pgerr("makeline: input must be a multipoint");
+    }
+    let g = gser::deserialize(&b).map_err(lwe)?;
+    if g.is_empty() {
+        return ret_g(fcinfo, &Geom::empty(LINETYPE, g.srid, g.z, g.m));
+    }
+    let mut pa = PtArray::new(g.z, g.m);
+    for s in acc::coll_children(&g) {
+        if s.is_empty() {
+            return pgerr("lwgeom_api.c [138] called with n=0 and npoints=0");
+        }
+        let p = acc::pa_point4(pts_of_pub(s), 0);
+        pa.pts.push(p[0]);
+        pa.pts.push(p[1]);
+        if g.z {
+            pa.pts.push(p[2]);
+        }
+        if g.m {
+            pa.pts.push(p[3]);
+        }
+    }
+    ret_g(fcinfo, &acc::line_from_pa(g.srid, pa))
+}
+gfn!(fc_line_from_mpoint, line_from_mpoint);
+
+fn pts_of_pub(g: &Geom) -> &PtArray {
+    match &g.body {
+        Body::Pts(p) => p,
+        _ => unreachable!("punto"),
+    }
+}
 
 fn exteriorring(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     let b = arg_bytes(fcinfo, 0)?;
@@ -173,7 +248,7 @@ gfn!(fc_pointn, pointn);
 
 fn startpoint(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     let g = arg_geom(fcinfo, 0)?;
-    match acc::startpoint(&g) {
+    match acc::startpoint(&g).map_err(lwe)? {
         None => Ok(ret_null(fcinfo)),
         Some(p) => {
             let pt = acc::make_point(g.srid, g.z, g.m, &p);
@@ -571,7 +646,8 @@ fn makepoly(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
         for (i, e) in elems.iter().enumerate() {
             let hb = match e {
                 Some(b) => b,
-                None => return pgerr("Hole is NULL"),
+                // C lee memoria fuera del arreglo (sin bitmap de nulos); su salida habitual es esta.
+                None => return pgerr(format!("Hole {} is not a line", i)),
             };
             if gser::get_type(hb).map_err(lwe)? as u8 != LINETYPE {
                 return pgerr(format!("Hole {} is not a line", i));
@@ -588,6 +664,23 @@ gfn!(fc_makepoly, makepoly);
 // Simplificación y retoques
 // ---------------------------------------------------------------------------
 
+/// Triángulos compactados en sitio: el prefijo reducido sobre la cola original (largo intacto).
+fn pad_tri(orig: &mut Geom, red: &Geom) {
+    match (&mut orig.body, &red.body) {
+        (Body::Pts(o), Body::Pts(r)) if orig.typ == TRIANGLETYPE => {
+            let n = r.pts.len().min(o.pts.len());
+            o.pts[..n].copy_from_slice(&r.pts[..n]);
+        }
+        (Body::Coll(oc), Body::Coll(rc)) => {
+            // Los triángulos descartados por vacíos no cambian el recuento si no hubo `modified`.
+            for (o, r) in oc.iter_mut().zip(rc.iter()) {
+                pad_tri(o, r);
+            }
+        }
+        _ => {}
+    }
+}
+
 fn simplify2d(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     let b = arg_bytes(fcinfo, 0)?;
     let dist = fcinfo.arg_f64(1);
@@ -600,8 +693,18 @@ fn simplify2d(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
         preserve = fcinfo.arg_bool(2);
     }
     let mut g = gser::deserialize(&b).map_err(lwe)?;
+    let tri = matches!(g.typ, TRIANGLETYPE | TINTYPE);
+    let before = if tri { format!("{:?}", g) } else { String::new() };
     let modified = acc::simplify_in_place(&mut g, dist, preserve).map_err(lwe)?;
     if !modified {
+        // C compacta los triángulos sobre el propio datum sin marcar `modified`: la salida
+        // es el datum original con esa mutación (cabecera y largo intactos).
+        if tri && format!("{:?}", g) != before {
+            let hb = gser::header(&b).map_err(lwe)?.has_bbox();
+            let mut padded = gser::deserialize(&b).map_err(lwe)?;
+            pad_tri(&mut padded, &g);
+            return ret_ex(fcinfo, &padded, hb);
+        }
         return ret_varlena(fcinfo, &b);
     }
     if g.is_empty() {
@@ -699,6 +802,10 @@ pub fn lookup(name: &str) -> Option<PGFunction> {
         "LWGEOM_ndims" => fc_ndims,
         "LWGEOM_zmflag" => fc_zmflag,
         "LWGEOM_hasz" => fc_hasz,
+        "ST_IsCollection" => fc_is_collection,
+        "LWGEOM_numpatches" => fc_numpatches,
+        "LWGEOM_patchn" => fc_patchn,
+        "LWGEOM_line_from_mpoint" => fc_line_from_mpoint,
         "LWGEOM_hasm" => fc_hasm,
         "LWGEOM_isclosed" => fc_isclosed,
         "LWGEOM_geometryn_collection" => fc_geometryn,

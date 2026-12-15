@@ -5073,6 +5073,7 @@ dependencies = [
 name = "contrib_postgis"
 version = "0.0.0"
 dependencies = [
+ "adt_jsonb",
  "arrayfuncs",
  "datum",
  "dfmgr",
@@ -5083,6 +5084,7 @@ dependencies = [
  "mcx",
  "postgres_seams",
  "pqformat",
+ "spi",
  "stringinfo",
  "typcache_seams",
  "types_core",

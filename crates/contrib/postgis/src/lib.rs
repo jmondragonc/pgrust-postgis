@@ -11,6 +11,7 @@ pub mod acc_fc;
 pub mod agg;
 pub mod dump;
 pub mod fcutil;
+pub mod geojson;
 pub mod pgutil;
 #[cfg(feature = "geos")]
 pub mod geos;
@@ -128,7 +129,7 @@ fn parse_error(input: &[u8], e: wkt_in::WktErr) -> Box<PgError> {
 }
 
 /// Cuerpo de `LWGEOM_in` sobre bytes del texto ya extraídos (sin NUL).
-pub(crate) fn geometry_in_bytes(input: &[u8], typmod_arg: i32) -> PgResult<Vec<u8>> {
+pub(crate) fn geometry_in_bytes(input: &[u8], typmod_arg: i32, fcinfo: Option<&Fcinfo>) -> PgResult<Vec<u8>> {
     if input.is_empty() {
         return Err(Box::new(PgError::error("parse error - invalid geometry")));
     }
@@ -157,10 +158,12 @@ pub(crate) fn geometry_in_bytes(input: &[u8], typmod_arg: i32) -> PgResult<Vec<u
         }
         gser::serialize(&g).map_err(lwe)?
     } else if !s.is_empty() && s[0] == b'{' {
-        return Err(Box::new(
-            PgError::error("GeoJSON input is not supported in this build")
-                .with_sqlstate(types_error::ERRCODE_FEATURE_NOT_SUPPORTED),
-        ));
+        let text = String::from_utf8_lossy(s).into_owned();
+        let (mut g, srs) = geojson::geojson_in(&text).map_err(lwe)?;
+        if let (Some(srs), Some(f)) = (srs, fcinfo) {
+            g.srid = geojson::srid_by_srs(f, &srs)?;
+        }
+        gser::serialize_ex(&g, true).map_err(lwe)?
     } else {
         let g = wkt_in::parse(s, wkb::CHECK_ALL).map_err(|e| parse_error(s, e))?;
         gser::serialize(&g).map_err(lwe)?
@@ -181,7 +184,7 @@ fn fc_lwgeom_in(_f: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResult<Datu
     // SAFETY: arg 0 es cstring por catálogo.
     let input = unsafe { fcinfo.arg_cstring(0) }.to_bytes().to_vec();
     let tm = if fcinfo.nargs > 2 { fcinfo.arg_i32(2) } else { -1 };
-    let out = geometry_in_bytes(&input, tm)?;
+    let out = geometry_in_bytes(&input, tm, Some(&*fcinfo))?;
     ret_varlena(fcinfo, &out)
 }
 
@@ -274,7 +277,7 @@ fn fc_parse_wkt_lwgeom(_f: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResu
     let t = arg_bytes(fcinfo, 0)?;
     // text_to_cstring: un NUL interno acorta la cadena en C.
     let end = t.iter().position(|&c| c == 0).unwrap_or(t.len());
-    let out = geometry_in_bytes(&t[..end], -1)?;
+    let out = geometry_in_bytes(&t[..end], -1, Some(&*fcinfo))?;
     ret_varlena(fcinfo, &out)
 }
 
@@ -680,6 +683,9 @@ fn lookup(name: &str) -> Option<PGFunction> {
         "LWGEOM_mem_size" => w!(fc_lwgeom_mem_size),
         _ => {
             if let Some(f) = measures_fc::lookup(name) {
+                return Some(f);
+            }
+            if let Some(f) = geojson::lookup(name) {
                 return Some(f);
             }
             if let Some(f) = acc_fc::lookup(name) {

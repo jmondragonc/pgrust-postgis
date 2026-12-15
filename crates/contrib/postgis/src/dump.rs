@@ -27,7 +27,7 @@ fn is_coll(g: &Geom) -> bool {
 fn hex_geom(g: &Geom) -> PgResult<Vec<u8>> {
     // lwgeom_to_hexwkb_buffer(.., WKB_EXTENDED) + geometry_in (typmod -1).
     let hex = wkb::to_hexwkb(g, wkb::WKB_EXTENDED).map_err(lwe)?;
-    crate::geometry_in_bytes(&hex, -1)
+    crate::geometry_in_bytes(&hex, -1, None)
 }
 
 fn ser(g: &Geom) -> PgResult<Vec<u8>> {

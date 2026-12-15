@@ -405,15 +405,21 @@ pub fn is_closed(g: &Geom) -> bool {
 // ---------------------------------------------------------------------------
 
 /// `lwgeom_startpoint`.
-pub fn startpoint(g: &Geom) -> Option<[f64; 4]> {
+pub fn startpoint(g: &Geom) -> LwResult<Option<[f64; 4]>> {
     if g.is_empty() {
-        return None;
+        return Ok(None);
     }
-    match &g.body {
+    if matches!(g.typ, MULTICURVETYPE | MULTISURFACETYPE) {
+        return lwerr(format!("lwgeom_startpoint: unsupported geometry type: {}", lwtype_name(g.typ)));
+    }
+    Ok(match &g.body {
         Body::Pts(p) => (p.npoints() > 0).then(|| pa_point4(p, 0)),
         Body::Rings(r) => r.first().and_then(|p| (p.npoints() > 0).then(|| pa_point4(p, 0))),
-        Body::Coll(c) => c.first().and_then(startpoint),
-    }
+        Body::Coll(c) => match c.first() {
+            Some(f) => startpoint(f)?,
+            None => None,
+        },
+    })
 }
 
 fn line_get_point(g: &Geom, where_: u32) -> Option<Geom> {
@@ -1166,7 +1172,8 @@ pub fn simplify_in_place(g: &mut Geom, eps: f64, preserve: bool) -> LwResult<boo
             }
             if let Body::Pts(pa) = &mut g.body {
                 pa_simplify(pa, eps, 0);
-                if pa.npoints() < 3 {
+                let collapsed = pa.npoints() < 3;
+                if collapsed {
                     pa.pts.clear();
                     modified = true;
                 }

@@ -28,7 +28,7 @@ VERBOSE = "-v" in sys.argv
 BUILTIN_TYPES = {
     "integer", "int", "int4", "bigint", "int8", "smallint", "int2", "float8", "float4",
     "double precision", "real", "text", "boolean", "bool", "bytea", "cstring", "internal",
-    "varchar", "character varying", "oid", "void", "name", "numeric", "regclass",
+    "varchar", "character varying", "oid", "void", "name", "numeric", "regclass", "json", "jsonb",
     "geometry",
 }
 # Tipos de PostGIS que este build no define.
@@ -196,7 +196,7 @@ class Func:
             if rm.group(2).upper().startswith("TABLE"):
                 self.ret = "TABLE"
             else:
-                self.ret = rm.group(2).strip()
+                self.ret = re.sub(r"\s+AS$", "", rm.group(2).strip(), flags=re.I)
         lang = re.search(r"LANGUAGE\s+'?(\w+)'?", rest, re.I)
         self.lang = lang.group(1).lower() if lang else ""
         sym = re.search(r"AS\s+'\$libdir/postgis-3'\s*,\s*'(\w+)'", rest, re.I)
@@ -284,7 +284,7 @@ def main():
         if "geography" in f.name:
             return False, "geography"
         body = f.rest
-        if re.search(r"\b(%s)\b" % "|".join(sorted(MISSING_TYPES - {"point", "path", "polygon"})), body, re.I):
+        if re.search(r"\b(%s)\b" % "|".join(sorted(MISSING_TYPES - {"point", "path", "polygon"})), strip_comments(body), re.I):
             return False, "usa tipos ausentes"
         if any((" " + op + " ") in body for op in NO_OPS):
             return False, "usa operadores no emitidos"
@@ -365,7 +365,7 @@ def main():
         body = strip_comments(s)
         m = re.match(r"CREATE\s+CAST\s*\(\s*([\w\" ]+?)\s+AS\s+([\w\" ]+?)\s*\)\s+WITH\s+FUNCTION\s+([\w\"]+)\s*\(([^)]*)\)", body, re.I)
         if m:
-            src, dst, fname = norm_type(m.group(1)), norm_type(m.group(2)), m.group(3).lower()
+            src, dst, fname = norm_type(m.group(1)), norm_type(m.group(2)), m.group(3).lower().strip('"').strip('"')
             fargs = tuple(norm_type(a) for a in split_args(m.group(4)))
             if (fname, fargs) in emitted_sigs and types_ok([src, dst], EMITTED_TYPES):
                 out.append(body.rstrip(";") + ";\n")

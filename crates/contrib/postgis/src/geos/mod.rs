@@ -465,6 +465,7 @@ pub fn geos_to_lwgeom(geom: *const ffi::Geometry, mut want3d: bool) -> LwResult<
                 let g = unsafe { ffi::GEOSGetGeometryN_r(h, geom, i) };
                 subs.push(geos_to_lwgeom(g, want3d)?);
             }
+            crate::acc::check_zm(&subs)?;
             // lwcollection_construct: banderas Z/M de la primera hija (o `want3d`).
             let z = subs.first().map(|f| f.z).unwrap_or(false);
             Ok(Geom { typ, srid, z, m: false, body: Body::Coll(subs) })
