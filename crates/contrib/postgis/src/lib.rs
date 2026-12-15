@@ -20,6 +20,8 @@ pub mod nofeature;
 pub mod transform;
 pub mod measures;
 pub mod measures_fc;
+pub mod boxes;
+pub mod gist;
 pub mod gser;
 pub mod lw;
 pub mod typmod;
@@ -685,6 +687,9 @@ fn lookup(name: &str) -> Option<PGFunction> {
         "LWGEOM_isempty" => w!(fc_lwgeom_isempty),
         "LWGEOM_mem_size" => w!(fc_lwgeom_mem_size),
         _ => {
+            if let Some(f) = gist::lookup(name) {
+                return Some(f);
+            }
             if let Some(f) = measures_fc::lookup(name) {
                 return Some(f);
             }
@@ -713,6 +718,7 @@ pub fn init_seams() {
         lookup,
         pg_init: None,
     });
+    gist::register_estimators();
 }
 
 #[cfg(test)]

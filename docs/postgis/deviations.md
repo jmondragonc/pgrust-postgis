@@ -68,3 +68,23 @@ El resto del comportamiento implementado se verifica byte a byte con
 - La interrupción de GEOS usa un indicador global de la biblioteca (`GEOS_interruptRequest`), no por hilo: hay una ventana de nanosegundos entre pedir la interrupción y consumirla en la que otro hilo con una llamada GEOS en curso podría ver la petición. Limitación conocida del modelo de hilos.
 - Sin la característica `geos` o `proj`, las funciones afectadas se registran igual y fallan con `feature_not_supported` (0A000) y un mensaje que nombra la característica.
 - Cancelación: con `statement_timeout` y `pg_cancel_backend` las operaciones GEOS largas terminan con 57014 como en C (`tests/postgis/cancel_test.sh`); PostGIS C a veces responde `XX000 ... InterruptedException` en lugar de 57014 según dónde caiga la señal, pgrust siempre 57014. La memoria que GEOS tenía reservada al abortar una operación enorme no vuelve al sistema operativo (en C el backend es un proceso que muere; en pgrust el hilo comparte el proceso): el RSS del servidor crece (~6 MB por cancelación del caso de la prueba, ~20 000 aristas que se cruzan) tras muchas cancelaciones de operaciones de ese tamaño; no crece con operaciones que terminan ni con cancelaciones de consultas sin GEOS. Pendiente de investigar si es retención del asignador (glibc) o fuga real de GEOS al abortar.
+## Índices, operadores bbox y estimadores (rama `f1-gist`)
+
+- `geometry_sortsupport` del opclass btree (`lwgeom_sortsupport`) no está
+  implementado: el btree usa el comparador de orden (`geometry_cmp`); el
+  resultado ordenado es el mismo. El sortsupport de GiST 2D sí está
+  (`geometry_gist_sortsupport_2d`), porque cambia la forma del árbol
+  (construcción ordenada) y con ella los resultados con geometrías vacías.
+- Operadores y funciones no implementados aquí: `<->` (necesita `ST_Distance`,
+  que es del módulo de GEOS/medidas), `<<->>` (`gserialized_distance_nd`),
+  `|=|` (`geometry_distance_cpa`) y las clases BRIN y SP-GiST.
+- `postgis_index_supportfn` (prosupport de `ST_Intersects`, `ST_DWithin`...)
+  no se implementa: esas funciones no existen en esta rama.
+- `box2df_in` y `gidx_in` responden `FEATURE_NOT_SUPPORTED` (en PostGIS
+  también fallan: "function ... not implemented").
+- El bbox de un geometry geodésico sin caja guardada no se calcula en esta
+  rama (depende del tipo `geography`): se trata como sin caja.
+- Las estadísticas ND/2D (`gserialized_analyze_nd`) usan el mismo muestreo
+  que el ANALYZE de pgrust; las estadísticas estándar (MCV, histograma,
+  correlación) se calculan antes con `VacAttrStats::std_typanalyze_then`
+  (cambio genérico en `commands_analyze`).
