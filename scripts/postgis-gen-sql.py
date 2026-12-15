@@ -28,16 +28,25 @@ VERBOSE = "-v" in sys.argv
 BUILTIN_TYPES = {
     "integer", "int", "int4", "bigint", "int8", "smallint", "int2", "float8", "float4",
     "double precision", "real", "text", "boolean", "bool", "bytea", "cstring", "internal",
-    "varchar", "character varying", "oid", "void", "name", "numeric", "regclass",
+    "varchar", "character varying", "oid", "void", "name", "numeric", "regclass", "json", "jsonb",
     "geometry",
 }
 # Tipos de PostGIS que este build no define.
+BUILTIN_ESTIMATORS = {
+    "contsel", "contjoinsel", "positionsel", "positionjoinsel", "eqsel", "neqsel", "scalarltsel",
+    "scalargtsel", "areasel", "areajoinsel", "matchingsel", "matchingjoinsel", "eqjoinsel",
+}
+BOX_TYPES = ["box3d", "box2d", "box2df", "gidx"]
 MISSING_TYPES = {
-    "geography", "box2d", "box3d", "box2df", "gidx", "spheroid", "geometry_dump",
+    "spheroid",
     "valid_detail", "raster", "topogeometry", "point", "path", "polygon",
 }
+# Tipos que el generador emite él mismo.
+EMITTED_TYPES = {"geometry", "geometry_dump", "geography", "box3d", "box2d", "box2df", "gidx"}
+
 # Operadores propios de PostGIS (los que no pisan a los de PostgreSQL).
-NO_OPS = ["&&", "~=", "<->", "<<->>", "|=|", "&<", "&>", "<<|", "|>>", "&<|", "|&>", "@", "~", "&&&"]
+NO_OPS = ["&&", "~=", "<->", "<<->>", "|=|", "&<", "&>", "<<|", "|>>", "&<|", "|&>", "@", "~", "&&&",
+          "<#>", "<<", ">>", "~~", "@@", "~~="]
 
 
 def split_statements(sql):
@@ -198,9 +207,9 @@ class Func:
         self.lang = lang.group(1).lower() if lang else ""
         sym = re.search(r"AS\s+'\$libdir/postgis-3'\s*,\s*'(\w+)'", rest, re.I)
         self.symbol = sym.group(1) if sym else None
-        if self.symbol is None and re.search(r"AS\s+'\$libdir/postgis-3'\s+LANGUAGE", rest, re.I):
-            # `AS '$libdir/postgis-3'` sin símbolo: el símbolo C es el nombre de la función.
-            self.symbol = self.name
+        if not sym and re.search(r"AS\s+'\$libdir/postgis-3'\s+LANGUAGE", rest, re.I):
+            # Sin símbolo explícito, C usa el nombre de la función tal cual.
+            self.symbol = re.match(r"CREATE\s+OR\s+REPLACE\s+FUNCTION\s+([\w\.\"]+)", body, re.I).group(1).strip('"')
         self.rest = rest
         self.sig = (self.name, tuple(norm_type(a) for a in self.args))
 
@@ -209,24 +218,24 @@ class Func:
 
 
 def implemented_symbols():
-    """Símbolos de todos los `fn lookup(` de src/ (lib.rs y submódulos)."""
+    """Símbolos de todos los `fn lookup(` de src/**/*.rs, incluidos los brazos `"a" | "b" =>`."""
     syms = set()
     srcdir = os.path.dirname(LIBRS)
     for root, _dirs, files in os.walk(srcdir):
-        for fn in files:
+        for fn in sorted(files):
             if not fn.endswith(".rs"):
                 continue
             src = open(os.path.join(root, fn)).read()
-            pos = 0
-            while True:
-                i = src.find("fn lookup(", pos)
-                if i < 0:
-                    break
-                j = src.find("_ => ", i)
+            for m in re.finditer(r"fn lookup\(", src):
+                i = m.start()
+                j = src.find("_ =>", i)
                 k = src.find("\n}\n", i)
-                end = j if 0 <= j < k else k
-                syms |= set(re.findall(r'"(\w+)"\s*=>', src[i:end]))
-                pos = i + 10
+                if j < 0 or (0 <= k < j):
+                    j = k
+                if j < 0:
+                    continue
+                for arm in re.findall(r'((?:"\w+"\s*\|\s*)*"\w+")\s*=>', src[i:j]):
+                    syms |= set(re.findall(r'"(\w+)"', arm))
     return syms
 
 
@@ -265,25 +274,38 @@ def main():
 
     # --- Funciones C ---
     for f in funcs:
-        if f.lang == "c" and f.symbol in impl and "geography" not in f.name and types_ok(f.types(), {"geometry"}):
+        if f.lang == "c" and f.symbol in impl and types_ok(f.types(), EMITTED_TYPES):
             emitted.append(f)
             emitted_sigs.add(f.sig)
             emitted_names.add(f.name)
         elif f.lang == "c":
             dropped.append((f.name, "símbolo no implementado o tipo ausente"))
 
+    # Operadores cuyo procedimiento C está emitido: ya no cuentan como "no emitidos".
+    emitted_ops = set()
+    emitted_opsigs = set()
+    for st in others:
+        mo = re.match(r"CREATE\s+OPERATOR\s+(\S+?)\s*\(", strip_comments(st), re.I)
+        mp = re.search(r"(?:FUNCTION|PROCEDURE)\s*=\s*([\w\"]+)", strip_comments(st), re.I)
+        if mo and mp and mp.group(1).lower() in emitted_names:
+            emitted_ops.add(mo.group(1))
+            ol = re.search(r"LEFTARG\s*=\s*([\w\"]+)", strip_comments(st), re.I)
+            orr = re.search(r"RIGHTARG\s*=\s*([\w\"]+)", strip_comments(st), re.I)
+            ots = tuple(norm_type(x.group(1)) for x in (ol, orr) if x)
+            if (mp.group(1).lower(), ots) in emitted_sigs:
+                emitted_opsigs.add((mo.group(1), ots))
+    no_ops = [op for op in NO_OPS if op not in emitted_ops]
+
     # --- Funciones SQL: mayor punto fijo ---
     # Un nombre está disponible si TODAS sus sobrecargas están emitidas (así una
     # llamada por nombre nunca cae en una sobrecarga ausente).
     def body_ok(f):
-        if not types_ok(f.types(), {"geometry"}):
+        if not types_ok(f.types(), EMITTED_TYPES):
             return False, "tipo ausente"
-        if "geography" in f.name:
-            return False, "geography"
         body = f.rest
-        if re.search(r"\b(%s)\b" % "|".join(sorted(MISSING_TYPES - {"point", "path", "polygon"})), body, re.I):
+        if re.search(r"\b(%s)\b" % "|".join(sorted(MISSING_TYPES - {"point", "path", "polygon"})), strip_comments(body), re.I):
             return False, "usa tipos ausentes"
-        if any((" " + op + " ") in body for op in NO_OPS):
+        if any((" " + op + " ") in body for op in no_ops):
             return False, "usa operadores no emitidos"
         return True, ""
 
@@ -303,7 +325,7 @@ def main():
         for f in funcs:
             # Las sobrecargas con tipos ausentes (geography, box2d...) nunca se
             # emitirán: no cuentan para decidir si el nombre está disponible.
-            if types_ok(f.types(), {"geometry"}) and "geography" not in f.name:
+            if types_ok(f.types(), EMITTED_TYPES):
                 by_name.setdefault(f.name, []).append(f.sig)
         avail = {n for n, sigs in by_name.items() if all(sg in have for sg in sigs)}
         for sig, f in list(cand.items()):
@@ -323,12 +345,22 @@ def main():
     out = []
     out.append("-- Generado por scripts/postgis-gen-sql.py a partir de postgis--3.6.4.sql (oficial).")
     out.append("-- No editar a mano.\n")
-    out.append("CREATE TYPE geometry;\n")
+    base_types = ["geometry", "geography"] + BOX_TYPES
+    for bt in base_types:
+        out.append("CREATE TYPE %s;\n" % bt)
 
-    # El orden de emisión: primero las funciones de entrada/salida (tipo), luego CREATE TYPE.
-    type_funcs = {"geometry_in", "geometry_out", "geometry_typmod_in", "geometry_typmod_out", "geometry_recv", "geometry_send"}
-    first = [f for f in emitted if f.name in type_funcs]
-    rest = [f for f in emitted if f.name not in type_funcs]
+    # Funciones de entrada/salida de cada tipo (van antes de su CREATE TYPE).
+    type_stmts = {}
+    for st in others:
+        mt = re.match(r"CREATE\s+TYPE\s+(\w+)\s*\(", strip_comments(st), re.I)
+        if mt and mt.group(1).lower() in base_types:
+            type_stmts[mt.group(1).lower()] = strip_comments(st).rstrip(";")
+    type_func_names = set()
+    for tbody in type_stmts.values():
+        for v in re.findall(r"(?:input|output|receive|send|typmod_in|typmod_out|analyze)\s*=\s*([\w\"]+)", tbody, re.I):
+            type_func_names.add(v.lower())
+    first = [f for f in emitted if f.name in type_func_names]
+    rest = [f for f in emitted if f.name not in type_func_names]
 
     def fn_text(f):
         t = strip_comments(f.stmt).rstrip(";").strip()
@@ -336,47 +368,110 @@ def main():
         t = re.sub(r"\n?\s*SUPPORT\s+(\w+)", lambda m: m.group(0) if m.group(1).lower() in emitted_names else "", t)
         return t + ";\n"
 
+    def type_text(tbody):
+        # Opciones que apuntan a funciones no emitidas (p. ej. analyze) se quitan.
+        def keep(m):
+            return m.group(0) if m.group(2).lower() in emitted_names else ""
+        t = re.sub(r",?\s*\b(analyze)\s*=\s*([\w\"]+)", keep, tbody, flags=re.I)
+        return re.sub(r",(\s*\))\s*$", r"\1", t.strip()) + ";\n"
+
+    for bt in base_types:
+        for f in first:
+            if f.name.startswith(bt + "_") and f.name in type_func_names:
+                out.append(fn_text(f))
+        if bt in type_stmts:
+            out.append(type_text(type_stmts[bt]))
+        if bt == "geometry":
+            out.append("CREATE TYPE geometry_dump AS (\n\tpath integer[],\n\tgeom geometry\n);\n")
     for f in first:
-        out.append(fn_text(f))
-    out.append(
-        "CREATE TYPE geometry (\n"
-        "\tinternallength = variable,\n"
-        "\tinput = geometry_in,\n"
-        "\toutput = geometry_out,\n"
-        "\tsend = geometry_send,\n"
-        "\treceive = geometry_recv,\n"
-        "\ttypmod_in = geometry_typmod_in,\n"
-        "\ttypmod_out = geometry_typmod_out,\n"
-        "\tdelimiter = ':',\n"
-        "\talignment = double,\n"
-        "\tstorage = main\n"
-        ");\n"
-    )
+        if not any(f.name.startswith(bt + "_") for bt in base_types):
+            out.append(fn_text(f))
     for f in rest:
         out.append(fn_text(f))
 
     # --- Casts y operadores ---
     ncasts = nops = 0
+    opclasses = []
     for s in others:
         body = strip_comments(s)
         m = re.match(r"CREATE\s+CAST\s*\(\s*([\w\" ]+?)\s+AS\s+([\w\" ]+?)\s*\)\s+WITH\s+FUNCTION\s+([\w\"]+)\s*\(([^)]*)\)", body, re.I)
         if m:
-            src, dst, fname = norm_type(m.group(1)), norm_type(m.group(2)), m.group(3).lower()
+            src, dst, fname = norm_type(m.group(1)), norm_type(m.group(2)), m.group(3).lower().strip('"').strip('"')
             fargs = tuple(norm_type(a) for a in split_args(m.group(4)))
-            if (fname, fargs) in emitted_sigs and types_ok([src, dst], {"geometry"}):
+            if (fname, fargs) in emitted_sigs and types_ok([src, dst], EMITTED_TYPES):
                 out.append(body.rstrip(";") + ";\n")
                 ncasts += 1
             continue
         m = re.match(r"CREATE\s+CAST\s*\(\s*([\w\" ]+?)\s+AS\s+([\w\" ]+?)\s*\)\s+WITHOUT\s+FUNCTION", body, re.I)
-        if m and types_ok([m.group(1), m.group(2)], {"geometry"}):
+        if m and types_ok([m.group(1), m.group(2)], EMITTED_TYPES):
             out.append(body.rstrip(";") + ";\n")
             ncasts += 1
             continue
         if re.match(r"CREATE\s+OPERATOR\b", body, re.I) and not re.match(r"CREATE\s+OPERATOR\s+CLASS", body, re.I):
             mf = re.search(r"(?:FUNCTION|PROCEDURE)\s*=\s*([\w\"]+)", body, re.I)
-            if mf and mf.group(1).lower() in emitted_names:
+            ml = re.search(r"LEFTARG\s*=\s*([\w\"]+)", body, re.I)
+            mr = re.search(r"RIGHTARG\s*=\s*([\w\"]+)", body, re.I)
+            optypes = [norm_type(m.group(1)) for m in (ml, mr) if m]
+            if mf and mf.group(1).lower() in emitted_names and types_ok(optypes, EMITTED_TYPES) and (
+                    (mf.group(1).lower(), tuple(optypes)) in emitted_sigs):
+                # RESTRICT/JOIN apuntan a estimadores propios: si no existen, se quitan.
+                def drop_missing(mm):
+                    return mm.group(0) if mm.group(2).lower() in BUILTIN_ESTIMATORS or mm.group(2).lower() in emitted_names else ""
+                body = re.sub(r",\s*(RESTRICT|JOIN)\s*=\s*([\w\"]+)", drop_missing, body, flags=re.I)
                 out.append(body.rstrip(";") + ";\n")
                 nops += 1
+        elif re.match(r"CREATE\s+OPERATOR\s+(CLASS|FAMILY)\b", body, re.I):
+            opclasses.append(body)
+
+    # --- Clases de operadores: solo las que tienen tipo y funciones de soporte emitidas ---
+    nopcl = 0
+    for body in opclasses:
+        m = re.match(r"(CREATE\s+OPERATOR\s+CLASS\s+\w+\s+(?:DEFAULT\s+)?FOR\s+TYPE\s+(\w+)\s+USING\s+\w+\s+AS)(.*)$", body, re.I | re.S)
+        if not m:
+            continue
+        head, optype, items = m.group(1), m.group(2), split_args(m.group(3).rstrip(";"))
+        if not types_ok([optype], EMITTED_TYPES):
+            continue
+        keep = []
+        required_ok = True
+        for it in items:
+            mo = re.match(r"OPERATOR\s+(\d+)\s+([^\s(]+)\s*(?:\(([^)]*)\))?", it, re.I)
+            mf = re.match(r"FUNCTION\s+(\d+)\s+(?:\([^)]*\)\s*)?([\w\"]+)", it, re.I)
+            if mo:
+                targs = tuple(norm_type(x) for x in split_args(mo.group(3))) if mo.group(3) else (norm_type(optype), norm_type(optype))
+                if (mo.group(2), targs) in emitted_opsigs:
+                    keep.append(re.sub(r"\s+", " ", it))
+            elif mf:
+                if mf.group(2).lower() in emitted_names:
+                    keep.append(re.sub(r"\s+", " ", it))
+                elif int(mf.group(1)) <= 7:
+                    required_ok = False
+            else:
+                keep.append(re.sub(r"\s+", " ", it))
+        if not required_ok:
+            continue
+        out.append(head + "\n\t" + ",\n\t".join(keep) + ";\n")
+        nopcl += 1
+
+    # --- Agregados: solo si todas sus funciones y tipos están emitidos ---
+    naggs = 0
+    for s in others:
+        body = strip_comments(s)
+        m = re.match(r"CREATE\s+AGGREGATE\s+(\w+)\s*\(([^)]*)\)\s*\((.*)\)\s*;?\s*$", body, re.I | re.S)
+        if not m:
+            continue
+        aargs = [a.strip() for a in split_args(m.group(2))]
+        if not types_ok([arg_type(a) for a in aargs], EMITTED_TYPES):
+            continue
+        opts = dict(
+            (k.lower(), v.strip())
+            for k, v in re.findall(r"(\w+)\s*=\s*([\w\"]+)", m.group(3))
+        )
+        fnames = [opts[k].lower() for k in ("sfunc", "combinefunc", "serialfunc", "deserialfunc", "finalfunc") if k in opts]
+        stype = opts.get("stype", "")
+        if all(n in emitted_names for n in fnames) and types_ok([stype], EMITTED_TYPES):
+            out.append(body.rstrip(";") + ";\n")
+            naggs += 1
 
     # --- spatial_ref_sys ---
     srs = 0
@@ -397,8 +492,8 @@ def main():
     with open(OUT, "w") as fh:
         fh.write(text)
     sys.stderr.write(
-        "emitidas: %d funciones (%d C, %d SQL), %d casts, %d operadores, spatial_ref_sys\n"
-        % (len(emitted), len([f for f in emitted if f.lang == "c"]), len([f for f in emitted if f.lang == "sql"]), ncasts, nops)
+        "emitidas: %d funciones (%d C, %d SQL), %d casts, %d operadores, %d clases de operadores, %d agregados, spatial_ref_sys\n"
+        % (len(emitted), len([f for f in emitted if f.lang == "c"]), len([f for f in emitted if f.lang == "sql"]), ncasts, nops, nopcl, naggs)
     )
     if VERBOSE:
         for n, r in dropped:
