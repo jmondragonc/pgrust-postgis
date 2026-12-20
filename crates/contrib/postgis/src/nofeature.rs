@@ -40,6 +40,8 @@ pub const GEOS_SYMBOLS: &[&str] = &[
     "isvalidreason",
     "issimple",
     "ST_MakeValid",
+    "isring",
+    "pgis_union_geometry_array",
 ];
 
 /// Símbolos C de `transform`.
