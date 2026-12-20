@@ -326,9 +326,14 @@ def main():
             # Las sobrecargas con tipos ausentes (geography, box2d...) nunca se
             # emitirán: no cuentan para decidir si el nombre está disponible.
             if types_ok(f.types(), EMITTED_TYPES):
-                by_name.setdefault(f.name, []).append(f.sig)
-        avail = {n for n, sigs in by_name.items() if all(sg in have for sg in sigs)}
+                by_name.setdefault(f.name, []).append((f.sig, any("geography" in norm_type(t) for t in f.types())))
         for sig, f in list(cand.items()):
+            # Las sobrecargas de geography solo cuentan si quien llama habla de
+            # geography: un cuerpo que convierte a geometry resuelve a la
+            # sobrecarga geometry aunque falte la de geography.
+            body_geog = "geography" in strip_comments(f.stmt).lower()
+            avail = {n for n, sigs in by_name.items()
+                     if all(sg in have for sg, geog in sigs if body_geog or not geog)}
             refs = {r.lower() for r in re.findall(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*\(", f.rest)}
             missing = [r for r in refs if r in all_defined_names and r not in avail]
             if missing:
@@ -426,10 +431,12 @@ def main():
     # --- Clases de operadores: solo las que tienen tipo y funciones de soporte emitidas ---
     nopcl = 0
     for body in opclasses:
-        m = re.match(r"(CREATE\s+OPERATOR\s+CLASS\s+\w+\s+(?:DEFAULT\s+)?FOR\s+TYPE\s+(\w+)\s+USING\s+\w+\s+AS)(.*)$", body, re.I | re.S)
+        m = re.match(r"(CREATE\s+OPERATOR\s+CLASS\s+\w+\s+(?:DEFAULT\s+)?FOR\s+TYPE\s+(\w+)\s+USING\s+(\w+)\s+AS)(.*)$", body, re.I | re.S)
         if not m:
             continue
-        head, optype, items = m.group(1), m.group(2), split_args(m.group(3).rstrip(";"))
+        head, optype, am, items = m.group(1), m.group(2), m.group(3).lower(), split_args(m.group(4).rstrip(";"))
+        # Funciones de soporte obligatorias por método de acceso (el resto es opcional).
+        nreq = 7
         if not types_ok([optype], EMITTED_TYPES):
             continue
         keep = []
@@ -444,7 +451,7 @@ def main():
             elif mf:
                 if mf.group(2).lower() in emitted_names:
                     keep.append(re.sub(r"\s+", " ", it))
-                elif int(mf.group(1)) <= 7:
+                elif int(mf.group(1)) <= nreq:
                     required_ok = False
             else:
                 keep.append(re.sub(r"\s+", " ", it))
