@@ -3083,6 +3083,15 @@ CREATE OPERATOR &&& (
 	COMMUTATOR = &&&
 );
 
+CREATE OPERATOR CLASS btree_geometry_ops
+	DEFAULT FOR TYPE geometry USING btree AS
+	OPERATOR 1 <,
+	OPERATOR 2 <=,
+	OPERATOR 3 =,
+	OPERATOR 4 >=,
+	OPERATOR 5 >,
+	FUNCTION 1 geometry_cmp (geom1 geometry, geom2 geometry);
+
 CREATE OPERATOR CLASS hash_geometry_ops
 	DEFAULT FOR TYPE geometry USING hash AS
 	OPERATOR 1 =,

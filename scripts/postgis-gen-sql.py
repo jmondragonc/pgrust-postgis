@@ -436,7 +436,7 @@ def main():
             continue
         head, optype, am, items = m.group(1), m.group(2), m.group(3).lower(), split_args(m.group(4).rstrip(";"))
         # Funciones de soporte obligatorias por método de acceso (el resto es opcional).
-        nreq = 7
+        nreq = {"gist": 7, "btree": 1, "hash": 1}.get(am, 1)
         if not types_ok([optype], EMITTED_TYPES):
             continue
         keep = []
