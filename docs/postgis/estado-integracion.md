@@ -13,6 +13,6 @@
 
 ## Siguientes pasos
 
-1. Tareas cruzadas: geography `&&` / `gist_geography_ops` / `<->` (el SQL ya los emite, falta probarlos contra el oráculo) / GeoJSON / ST_Centroid; geometry `<->` y KNN; `postgis_index_supportfn` (revisar si el núcleo soporta `prosupport`; si no, implementarlo genérico y documentarlo en `core-hooks.md`); `ST_EstimatedExtent`.
+1. Tareas cruzadas de índices (rama `i2-indice`, hechas): geometry `<->`/`<#>` y KNN, geography `&&`/`gist_geography_ops`/`<->`/KNN, `postgis_index_supportfn` (prosupport ya existía en el núcleo; se añadió `index_relid` a la petición y `SelectivityTarget`, ver `core-hooks.md` §3) y `ST_EstimatedExtent` (3 firmas). Casos: `tests/postgis/cases/index_*.sql` (generador `gen_index.py`). Seis funciones sin portar (ST_3DIntersects, ST_3DDWithin, ST_3DDFullyWithin, ST_DFullyWithin, ST_OrderingEquals, ST_LineCrossingDirection) en `deviations.md`. Pendiente de la lista original: GeoJSON / ST_Centroid.
 2. Memoria al cancelar operaciones grandes de GEOS (~6 MB por cancelación): revisar que cada `GEOSGeometry` se libere por RAII también cuando GEOS devuelve NULL por interrupción; comparar RSS.
 3. Cancelación por hilo: el callback de interrupción solo debe pedir interrupción si el backend del hilo actual tiene un abort pendiente; prueba con dos sesiones concurrentes.
