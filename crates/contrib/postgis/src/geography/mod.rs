@@ -56,6 +56,8 @@ pub fn lookup(name: &str) -> Option<PGFunction> {
         "geography_distance" => gw!(fc_geography_distance),
         "geography_distance_uncached" => gw!(fc_geography_distance_uncached),
         "geography_distance_tree" => gw!(fc_geography_distance_tree),
+        "geography_distance_knn" => gw!(fc_geography_distance_knn),
+        "geography_expand" => gw!(fc_geography_expand),
         "geography_dwithin" => gw!(fc_geography_dwithin),
         "geography_dwithin_uncached" => gw!(fc_geography_dwithin_uncached),
         "geography_intersects" => gw!(fc_geography_intersects),
@@ -396,6 +398,64 @@ fn fc_geography_distance_uncached(_f: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo
         return Ok(ret_null(fcinfo));
     }
     Ok(Datum::from_f64(d))
+}
+
+/// `geography_distance_knn` (`<->`): siempre sobre la esfera, tolerancia FP_TOLERANCE.
+fn fc_geography_distance_knn(_f: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResult<Datum> {
+    let a = load(fcinfo, 0)?;
+    let b = load(fcinfo, 1)?;
+    error_if_srid_mismatch(&a, &b, "geography_distance_knn")?;
+    let mut s = spheroid_for_srid(a.srid);
+    geog_to_sphere(&mut s);
+    if a.g.is_empty() || b.g.is_empty() {
+        return Ok(ret_null(fcinfo));
+    }
+    let d = lwgeom_distance_spheroid(&a.g, &b.g, &s, FP_TOLERANCE, a.stored, b.stored).map_err(gbox_err)?;
+    if d < 0.0 {
+        return Ok(ret_null(fcinfo));
+    }
+    Ok(Datum::from_f64(d))
+}
+
+/// `geography_expand`: no expande la geometría, solo reescribe la caja
+/// geocéntrica guardada con un margen (`unit_distance` en la esfera unitaria);
+/// sirve solo para pasarla al operador `&&`.
+fn fc_geography_expand(_f: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResult<Datum> {
+    const WGS84_RADIUS: f64 = 6371008.7714150598325213;
+    let bytes = arg_bytes(fcinfo, 0)?;
+    let distance = fcinfo.arg_f64(1);
+    let unit_distance = 1.01 * distance / WGS84_RADIUS;
+    let h = gser::header(&bytes).map_err(lwe)?;
+    // gserialized_get_gbox_p: caja guardada, o calculada (con redondeo a float).
+    let mut b: [f64; 6] = if h.has_bbox() {
+        match gser::read_float_box(&bytes).map_err(lwe)? {
+            Some(f) if f.len() == 6 => [f[0], f[1], f[2], f[3], f[4], f[5]].map(|v| v as f64),
+            _ => return ret_varlena(fcinfo, &bytes),
+        }
+    } else {
+        let g = gser::deserialize(&bytes).map_err(lwe)?;
+        let Some(gb) = crate::gist::bbox::geodetic_gbox_rounded(&g) else {
+            return ret_varlena(fcinfo, &bytes);
+        };
+        [gb.xmin, gb.xmax, gb.ymin, gb.ymax, gb.zmin, gb.zmax]
+    };
+    // gbox_expand (geodetic: también z).
+    for i in 0..3 {
+        b[2 * i] -= unit_distance;
+        b[2 * i + 1] += unit_distance;
+    }
+    let floats: Vec<u8> = b.iter().flat_map(|v| (*v as f32).to_le_bytes()).collect();
+    let mut out = bytes.clone();
+    let start = 4 + if h.has_extended() { 8 } else { 0 };
+    if h.has_bbox() {
+        out[start..start + 24].copy_from_slice(&floats);
+    } else {
+        out[3] |= 0x04;
+        for (i, byte) in floats.iter().enumerate() {
+            out.insert(start + i, *byte);
+        }
+    }
+    ret_varlena(fcinfo, &out)
 }
 
 fn fc_geography_distance_tree(_f: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResult<Datum> {
