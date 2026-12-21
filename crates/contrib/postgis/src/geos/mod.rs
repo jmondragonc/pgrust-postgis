@@ -11,7 +11,6 @@ pub mod predicates;
 
 use std::cell::{Cell, RefCell};
 use std::ffi::{c_char, c_void, CStr};
-use std::sync::Once;
 
 use crate::lw::*;
 
@@ -40,8 +39,6 @@ thread_local! {
     static INTERRUPTED: Cell<bool> = const { Cell::new(false) };
 }
 
-static REGISTER_INTERRUPT: Once = Once::new();
-
 /// Mensaje de error de GEOS (`lwgeom_geos_error`): `vsnprintf` en 256 bytes.
 unsafe extern "C" fn on_geos_error(msg: *const c_char, _ud: *mut c_void) {
     if msg.is_null() {
@@ -62,33 +59,35 @@ unsafe extern "C" fn on_geos_notice(msg: *const c_char, _ud: *mut c_void) {
     push_notice(s);
 }
 
-/// Se invoca desde dentro de GEOS en puntos de interrupción posibles: si pgrust
-/// tiene una interrupción pendiente (cancelación, statement_timeout) pide a GEOS
-/// que aborte con `InterruptedException`.
-unsafe extern "C" fn interrupt_cb() {
-    // Clase "abortar" (cancelación, die, timeouts de sentencia): lo que C comprueba con
-    // QueryCancelPending || ProcDiePending. En pgrust las señales entre hilos se publican en
-    // el indicador atómico del hilo, no en las globales, hasta que ProcessInterrupts las procesa.
+/// Se invoca desde dentro de GEOS (en el hilo que ejecuta la operación) en puntos
+/// de interrupción posibles. Devuelve distinto de cero —GEOS lanza
+/// `InterruptedException`— solo si el backend de ESTE hilo tiene un abort
+/// pendiente (cancelación, die, statement_timeout). Se registra por contexto
+/// (`GEOSContext_setInterruptCallback_r`), así que la cancelación de una sesión
+/// nunca corta la operación GEOS de otra.
+unsafe extern "C" fn interrupt_cb(_ud: *mut c_void) -> std::ffi::c_int {
+    // Clase "abortar": lo que C comprueba con QueryCancelPending || ProcDiePending. En pgrust
+    // las señales entre hilos se publican en el indicador atómico del hilo, no en las
+    // globales, hasta que ProcessInterrupts las procesa.
     if init_small::globals::AbortPending()
         || init_small::globals::QueryCancelPending()
         || init_small::globals::ProcDiePending()
     {
         INTERRUPTED.with(|i| i.set(true));
-        ffi::GEOS_interruptRequest();
+        1
+    } else {
+        0
     }
 }
 
 impl Ctx {
     fn new() -> Ctx {
-        REGISTER_INTERRUPT.call_once(|| {
-            // SAFETY: registro global único; la callback no toca estado compartido.
-            unsafe { ffi::GEOS_interruptRegisterCallback(Some(interrupt_cb)) };
-        });
         // SAFETY: crea un contexto nuevo para este hilo.
         let h = unsafe { ffi::GEOS_init_r() };
         unsafe {
             ffi::GEOSContext_setNoticeMessageHandler_r(h, Some(on_geos_notice), std::ptr::null_mut());
             ffi::GEOSContext_setErrorMessageHandler_r(h, Some(on_geos_error), std::ptr::null_mut());
+            ffi::GEOSContext_setInterruptCallback_r(h, Some(interrupt_cb), std::ptr::null_mut());
         }
         Ctx { h }
     }
