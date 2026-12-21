@@ -7,19 +7,36 @@
 #   1. statement_timeout=200ms        -> la consulta termina con error,
 #   2. pg_cancel_backend desde otra sesión -> idem,
 #   3. la MISMA sesión sigue usable tras cancelar (una consulta GEOS responde),
-#   4. tras 15 cancelaciones el servidor sigue vivo y la memoria (RSS) del
-#      servidor de pgrust no crece de forma apreciable.
+#   4. tras 15 cancelaciones el servidor sigue vivo,
+#   5. DOS SESIONES CONCURRENTES (en pgrust son hilos del mismo proceso): la
+#      sesión 1 corre una operación GEOS larga SIN cancelar mientras la sesión 2
+#      cancela otras (statement_timeout y pg_cancel_backend). La sesión 1 debe
+#      terminar con el mismo resultado que sin concurrencia. Con un callback de
+#      interrupción global al proceso, la cancelación de la sesión 2 cortaba la
+#      operación de la sesión 1.
+#   6. memoria: RSS del servidor antes/después de 50 cancelaciones de ST_Buffer y
+#      de 50 de ST_UnaryUnion (ver docs/postgis/deviations.md: GEOS 3.14.1 pierde
+#      el MCIndexNoder de ST_Buffer al abortar; es un fallo de GEOS, también en C,
+#      donde el proceso al salir devuelve la memoria al sistema).
 # Se compara (SQLSTATE: mensaje) entre oráculo y pgrust. PostGIS C a veces
 # responde 57014 y otras (ST_UnaryUnion, según dónde caiga la señal) XX000
 # "GEOS Error: InterruptedException": ambas se normalizan a CANCELADO.
-# La memoria: GEOS pierde memoria al abortar por InterruptedException (pasa
-# igual en PostGIS C, donde el proceso al salir la devuelve al sistema; en
-# pgrust, con hilos, queda en el proceso). Se informa el RSS pero no falla.
 #
 # Uso: tests/postgis/cancel_test.sh [URL_ORACULO] [URL_PGRUST] [CONTENEDOR_PGRUST]
-ORACLE=${1:-postgres://postgres:ref@127.0.0.1:55440/postgres}
-PGRUST=${2:-postgres://postgres@127.0.0.1:55441/postgres}
-CONT=${3:-pgrust-proj}
+# Variables de entorno equivalentes (el argumento posicional manda):
+#   ORACLE_URL (postgres://postgres:ref@127.0.0.1:55440/postgres)
+#   PGRUST_URL (postgres://postgres@127.0.0.1:55441/postgres)
+#   PGRUST_CONT (pgrust-proj)   contenedor del servidor pgrust, para medir RSS
+#   ORACLE_CONT (postgis-ref)   contenedor del oráculo, para medir RSS
+#   RSS_CANCELS (50)            cancelaciones por operación en la medición de RSS
+#   MEDIUM_PTS (1000)           puntos de la operación larga de la sesión 1
+#   CANCEL_ONLY=concurrent      solo la prueba de dos sesiones, solo en pgrust
+ORACLE=${1:-${ORACLE_URL:-postgres://postgres:ref@127.0.0.1:55440/postgres}}
+PGRUST=${2:-${PGRUST_URL:-postgres://postgres@127.0.0.1:55441/postgres}}
+CONT=${3:-${PGRUST_CONT:-pgrust-proj}}
+ORACLE_CONT=${ORACLE_CONT:-postgis-ref}
+RSS_CANCELS=${RSS_CANCELS:-50}
+MEDIUM_PTS=${MEDIUM_PTS:-1000}
 FAIL=0
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
@@ -29,8 +46,11 @@ PSQLV="psql -X -A -t -q -v ON_ERROR_STOP=0 -v VERBOSITY=verbose"
 
 PTS_SEG="(SELECT string_agg('('||(i*7919 % 10007)||' '||(i*104729 % 10007)||','||(i*31 % 10007)||' '||(i*977 % 10007)||')', ',') FROM generate_series(1,20000) i)"
 PTS_LINE="(SELECT string_agg((i*7919 % 10007)||' '||(i*104729 % 10007), ',') FROM generate_series(1,20000) i)"
+PTS_MED="(SELECT string_agg((i*7919 % 10007)||' '||(i*104729 % 10007), ',') FROM generate_series(1,$MEDIUM_PTS) i)"
 BUFFER="SELECT ST_NPoints(ST_Buffer(ST_GeomFromText('LINESTRING(' || $PTS_LINE || ')'), 30, 16))"
 UNION="SELECT ST_NPoints(ST_UnaryUnion(ST_GeomFromText('MULTILINESTRING(' || $PTS_SEG || ')')))"
+# Operación larga que TERMINA (unos segundos): la sesión 1 de la prueba concurrente.
+MEDIUM="SELECT ST_NPoints(ST_Buffer(ST_GeomFromText('LINESTRING(' || $PTS_MED || ')'), 30, 16))"
 LIVE="SELECT ST_AsText(ST_Buffer(ST_GeomFromText('POINT(0 0)'), 1, 1))"
 
 # Primera línea de error, normalizada: "SQLSTATE mensaje".
@@ -38,8 +58,8 @@ verdict() {
   grep -m1 "ERROR" | sed -e 's/^ERROR:  *//' -e 's/^57014: .*/CANCELADO/' -e 's/^XX000: .*InterruptedException.*/CANCELADO/'
 }
 
-run_timeout() { # url sql -> veredicto
-  $PSQLV "$1" -c "SET statement_timeout='200ms'" -c "$2" 2>&1 | verdict
+run_timeout() { # url sql [timeout] -> veredicto
+  $PSQLV "$1" -c "SET statement_timeout='${3:-200ms}'" -c "$2" 2>&1 | verdict
 }
 
 run_live() { # url sql -> veredicto de la consulta cancelada + "|" + resultado de la siguiente
@@ -64,8 +84,32 @@ run_cancel() { # url sql -> veredicto con pg_cancel_backend desde otra sesión
   cat "$TMP/$tag.out"
 }
 
-rss_kb() { # RSS (kB) del proceso del servidor de pgrust en el contenedor
-  docker exec "$CONT" sh -c 'for p in /proc/[0-9]*; do n=$(cat $p/comm 2>/dev/null); case "$n" in main*|postgres*) awk "/VmRSS/ {print \$2}" $p/status;; esac; done' 2>/dev/null | sort -n | tail -1
+rss_kb() { # contenedor -> suma del RSS (kB) de todos los procesos del servidor (postgres/main)
+  docker exec "$1" sh -c 'for p in /proc/[0-9]*; do n=$(cat $p/comm 2>/dev/null); case "$n" in main*|postgres*) awk "/VmRSS/ {print \$2}" $p/status;; esac; done' 2>/dev/null | awk '{s+=$1} END {print s+0}'
+}
+
+# Sesión 1 larga sin cancelar mientras la sesión 2 cancela operaciones GEOS.
+concurrent() { # etiqueta url -> escribe $TMP/etiqueta.conc
+  label=$1; url=$2; cout=$TMP/$label.conc
+  expected=$($PSQL "$url" -c "$MEDIUM")
+  ( $PSQL "$url" -c "$MEDIUM" > "$TMP/$label.s1" 2>&1; date +%s > "$TMP/$label.s1end" ) &
+  s1pid=$!
+  sleep 1
+  c1=$(run_timeout "$url" "$BUFFER")
+  c2=$(run_timeout "$url" "$UNION")
+  c3=$(run_cancel "$url" "$BUFFER")
+  c4=$(run_cancel "$url" "$UNION")
+  tcancels=$(date +%s)
+  wait $s1pid
+  got=$(cat "$TMP/$label.s1")
+  s1end=$(cat "$TMP/$label.s1end")
+  if [ "$got" = "$expected" ] && [ -n "$got" ]; then ok=OK; else ok="FALLA(obtuvo '$got', esperado '$expected')"; fi
+  echo "dos sesiones: sesión1 (operación larga sin cancelar)=$ok; sesión2: timeout buffer=$c1 | timeout union=$c2 | cancel_backend buffer=$c3 | cancel_backend union=$c4" > "$cout"
+  # La prueba solo vale si las cancelaciones ocurrieron mientras la sesión 1 seguía corriendo.
+  if [ "$s1end" -lt "$tcancels" ]; then
+    echo "FAIL $label: la sesión 1 terminó antes que las cancelaciones; sube MEDIUM_PTS (la prueba no es válida)"; FAIL=1
+  fi
+  echo "     $label: sesión 1 resultado=$got, terminó $((s1end-tcancels))s después de la última cancelación"
 }
 
 collect() { # etiqueta url -> escribe $TMP/etiqueta.txt
@@ -86,12 +130,35 @@ collect() { # etiqueta url -> escribe $TMP/etiqueta.txt
     i=$((i+1))
   done
   echo "tras 15 cancelaciones: $($PSQL "$url" -c "$LIVE" 2>&1)" >> "$out"
+  concurrent "$label" "$url"
+  cat "$TMP/$label.conc" >> "$out"
 }
 
+# RSS antes/después de N cancelaciones de una operación (statement_timeout 1s, para
+# que GEOS ya esté dentro del cálculo). Devuelve "antes después crecimiento_kB".
+rss_cancels() { # contenedor url sql
+  r0=$(rss_kb "$1")
+  i=0
+  while [ $i -lt "$RSS_CANCELS" ]; do
+    $PSQL "$2" -c "SET statement_timeout='1s'" -c "$3" >/dev/null 2>&1
+    i=$((i+1))
+  done
+  r1=$(rss_kb "$1")
+  echo "$r0 $r1 $((r1-r0))"
+}
+
+# Modo rápido: solo la prueba de dos sesiones en pgrust (CANCEL_ONLY=concurrent).
+if [ "$CANCEL_ONLY" = concurrent ]; then
+  concurrent pgrust "$PGRUST"
+  cat "$TMP/pgrust.conc"
+  if grep -q "sesión1 (operación larga sin cancelar)=OK" "$TMP/pgrust.conc" && [ $FAIL -eq 0 ]; then
+    echo "ok   dos sesiones"; exit 0
+  fi
+  echo "FAIL dos sesiones"; exit 1
+fi
+
 collect oracle "$ORACLE"
-RSS0=$(rss_kb)
 collect pgrust "$PGRUST"
-RSS1=$(rss_kb)
 
 echo "== oráculo"; cat "$TMP/oracle.txt"
 echo "== pgrust";  cat "$TMP/pgrust.txt"
@@ -101,12 +168,34 @@ if diff "$TMP/oracle.txt" "$TMP/pgrust.txt" >/dev/null; then
 else
   echo "FAIL el comportamiento difiere:"; diff "$TMP/oracle.txt" "$TMP/pgrust.txt"; FAIL=1
 fi
-grep -q "ERROR\|^$" "$TMP/pgrust.txt" && true
 if grep -q "POLYGON((1 0,0 -1,-1 0,0 1,1 0))" "$TMP/pgrust.txt"; then :; else echo "FAIL pgrust no respondió tras cancelar"; FAIL=1; fi
+if grep -q "sesión1 (operación larga sin cancelar)=OK" "$TMP/pgrust.txt"; then
+  echo "ok   dos sesiones: la cancelación de una sesión no corta la operación GEOS de la otra"
+else
+  echo "FAIL dos sesiones: la sesión 1 fue afectada por la cancelación de la sesión 2"; FAIL=1
+fi
 
-if [ -n "$RSS1" ] && [ -n "$RSS0" ]; then
-  echo "RSS máx. del servidor pgrust: antes ${RSS0} kB, después ${RSS1} kB"
-  echo "NOTA: el crecimiento viene de GEOS al abortar (ver docs/postgis/deviations.md); no es fallo."
+# Memoria (RSS total de los procesos del servidor, kB).
+echo "== memoria: RSS del servidor tras $RSS_CANCELS cancelaciones (kB: antes después crecimiento)"
+for op in BUFFER UNION; do
+  eval sql=\$$op
+  set -- $(rss_cancels "$ORACLE_CONT" "$ORACLE" "$sql")
+  echo "oráculo ST_$op: $1 $2 +$3"
+  set -- $(rss_cancels "$CONT" "$PGRUST" "$sql")
+  echo "pgrust  ST_$op: $1 $2 +$3"
+  eval G_$op=$3
+done
+# ST_UnaryUnion no debe retener memoria al cancelarse (límite generoso: 25 MB en total).
+if [ -n "$G_UNION" ] && [ "$G_UNION" -gt 25600 ]; then
+  echo "FAIL ST_UnaryUnion retiene memoria al cancelarse (+${G_UNION} kB)"; FAIL=1
+fi
+# ST_Buffer: fuga conocida de GEOS 3.14.1 (BufferBuilder::computeNodedEdges no libera el
+# MCIndexNoder si el noding lanza InterruptedException). Se informa; falla solo si empeora
+# más allá de lo medido (~6 MB por cancelación del caso de la prueba, límite 12 MB).
+if [ -n "$G_BUFFER" ]; then
+  per=$((G_BUFFER / RSS_CANCELS))
+  echo "     ST_Buffer pgrust: ~${per} kB por cancelación (fuga de GEOS, ver deviations.md)"
+  [ "$per" -gt 12288 ] && { echo "FAIL ST_Buffer retiene más de 12 MB por cancelación"; FAIL=1; }
 fi
 
 [ $FAIL -eq 0 ] && echo "cancel_test: TODO OK" || echo "cancel_test: HAY FALLOS"
