@@ -879,7 +879,12 @@ fn joinsel_internal_raw<'mcx>(
     mode: i32,
 ) -> PgResult<f64> {
     let Some(sjinfo) = req.sjinfo else { return Ok(DEFAULT_ND_JOINSEL) };
-    let (v1, v2, _rev) = get_join_variables(run, req.args, sjinfo)?;
+    // C usa linitial/lsecond sobre los argumentos de la función (pueden ser 3,
+    // p. ej. ST_DWithin): solo los dos primeros.
+    if req.args.len() < 2 {
+        return Ok(DEFAULT_ND_JOINSEL);
+    }
+    let (v1, v2, _rev) = get_join_variables(run, &req.args[..2], sjinfo)?;
     if v1.var.is_none() || v2.var.is_none() {
         return Ok(DEFAULT_ND_JOINSEL);
     }
