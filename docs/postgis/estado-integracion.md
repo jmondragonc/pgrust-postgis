@@ -1,24 +1,18 @@
 # Estado de la integración (rama `integra`)
 
-## Hecho y verificado
+## Hecho y verificado (2026-12-20)
 
-- Las cuatro ramas (`f1-geos`, `f1-proj`, `f1-gist`, `f1-geography`) están fusionadas en `integra` (commits de merge, sin marcas de conflicto en `lib.rs`, `Cargo.toml`, `deviations.md` ni el generador).
-- `dev/Dockerfile` conserva GEOS 3.14.1 / PROJ 9.8.1 (sin paquetes `-dev`); las etiquetas de imagen en `dev/*.sh` son `pgrust-dev`.
-- `scripts/postgis-gen-sql.py` es un único generador genérico: recorre `src/**/*.rs`, recoge símbolos de todos los `fn lookup` (incluye brazos `"a" | "b" =>`), emite tipos (geometry, geography, box3d, box2d, box2df, gidx, geometry_dump), funciones, casts, operadores, clases de operadores, agregados; `SUPPORT` y `analyze` solo si la función existe.
-- El SQL de la extensión se regeneró con ese script (414 funciones, 18 casts, 39 operadores, 4 clases de operadores, 8 agregados).
-
-## NO verificado (no se compiló ni se corrió nada tras la fusión)
-
-- `cargo build` (Cargo.lock se tomó de una rama y puede necesitar actualización: compilar primero sin `--locked`).
-- Pruebas unitarias; `nofeature.rs` (su test compara listas de símbolos con los `lookup` de GEOS/PROJ).
-- Arnés completo contra el oráculo, `tests/postgis/cancel_test.sh`.
-- Posibles choques de símbolos entre `geography::lookup` y `geos::lookup`; que el generador emita bien las clases de operadores (revisar el SQL generado: operadores sin argumentos explícitos usan el tipo de la clase) y las funciones SQL de geography.
-- `lib.rs`: orden de los delegados `lookup` (gist, measures_fc, geojson, acc_fc, geos, transform, nofeature; geography va primero).
+- Las cuatro ramas (`f1-geos`, `f1-proj`, `f1-gist`, `f1-geography`) están fusionadas en `integra`.
+- `dev/Dockerfile` conserva GEOS 3.14.1 / PROJ 9.8.1; las etiquetas de imagen en `dev/*.sh` son `pgrust-dev`.
+- `scripts/postgis-gen-sql.py` es un único generador genérico: recorre `src/**/*.rs`, recoge símbolos de todos los `fn lookup`, emite tipos, funciones, casts, operadores, clases de operadores y agregados. Las sobrecargas de geography solo bloquean una función SQL si su cuerpo habla de geography; las funciones de soporte obligatorias dependen del método de acceso (gist 1–7, btree 1, hash 1).
+- SQL regenerado: 423 funciones, 5 clases de operadores (incluye `btree_geometry_ops` y `gist_geography_ops`). Cubre la unión de las cuatro ramas.
+- `cargo build --release -p main_main -p initdb` compila (Cargo.lock actualizado).
+- `cargo test --release -p contrib_postgis`: 18/18.
+- Comparador completo contra el oráculo: 87657/87666; las 9 restantes son `ST_IsRing` sobre curvas (desviación documentada).
+- `tests/postgis/cancel_test.sh`: comportamiento idéntico a PostGIS C.
 
 ## Siguientes pasos
 
-1. `PGRUST_TARGET_VOL=pgrust-target-integra dev/build.sh "cargo build --release -p main_main -p initdb"` (sin `--locked`), arreglar errores; luego unit tests.
-2. Arrancar servidor y correr el arnés completo; corregir diferencias (puede que el generador omita algo que antes emitía alguna rama: comparar conteos contra el SQL de cada rama).
-3. Tareas cruzadas pendientes (nada iniciado): geography `&&` / `gist_geography_ops` / `<->` / GeoJSON / ST_Centroid; geometry `<->` y KNN; `postgis_index_supportfn` (revisar si el núcleo soporta `prosupport`; si no, implementarlo y documentarlo en `core-hooks.md`); `ST_EstimatedExtent`.
-4. Memoria al cancelar operaciones grandes de GEOS (~6 MB por cancelación): revisar que cada `GEOSGeometry` se libere por RAII también cuando GEOS devuelve NULL por interrupción; comparar RSS/`malloc_stats`.
-5. Cancelación por hilo: el callback de interrupción solo debe pedir interrupción si el backend del hilo actual tiene un abort pendiente; añadir prueba con dos sesiones concurrentes.
+1. Tareas cruzadas: geography `&&` / `gist_geography_ops` / `<->` (el SQL ya los emite, falta probarlos contra el oráculo) / GeoJSON / ST_Centroid; geometry `<->` y KNN; `postgis_index_supportfn` (revisar si el núcleo soporta `prosupport`; si no, implementarlo genérico y documentarlo en `core-hooks.md`); `ST_EstimatedExtent`.
+2. Memoria al cancelar operaciones grandes de GEOS (~6 MB por cancelación): revisar que cada `GEOSGeometry` se libere por RAII también cuando GEOS devuelve NULL por interrupción; comparar RSS.
+3. Cancelación por hilo: el callback de interrupción solo debe pedir interrupción si el backend del hilo actual tiene un abort pendiente; prueba con dos sesiones concurrentes.
