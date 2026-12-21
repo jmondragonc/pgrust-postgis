@@ -1409,6 +1409,13 @@ fn builtin_estimator_alias(procid: Oid, prosrc: Option<&str>) -> Option<Oid> {
     (foid != 0 && foid != procid).then_some(foid)
 }
 
+#[cold]
+fn unregistered_estimator(name: &str) -> Box<types_error::PgError> {
+    Box::new(types_error::PgError::error(format!(
+        "no selectivity estimator registered as \"{name}\""
+    )))
+}
+
 // An estimator procedure the planner cannot invoke: C calls it through
 // fmgr (plancat.c:1999 / :2039); here it is a typed refusal, never a panic.
 #[cold]
@@ -1457,11 +1464,47 @@ pub fn function_selectivity<'mcx>(
         6242 => PatternType::Prefix,
         prosupport => {
             let call_mcx = run.mcx;
-            let mut estimate = |operatorid: Oid| -> PgResult<f64> {
-                if is_join {
-                    join_selectivity(run, operatorid, args, inputcollid, jointype, sjinfo)
-                } else {
-                    restriction_selectivity(run, operatorid, args, inputcollid, varrelid)
+            let mut estimate = |target: types_nodes::supportnodes::SelectivityTarget<'_>| -> PgResult<f64> {
+                use types_nodes::supportnodes::SelectivityTarget;
+                match target {
+                    SelectivityTarget::Operator(operatorid) => {
+                        if is_join {
+                            join_selectivity(run, operatorid, args, inputcollid, jointype, sjinfo)
+                        } else {
+                            restriction_selectivity(run, operatorid, args, inputcollid, varrelid)
+                        }
+                    }
+                    // An extension's own estimator routine, called directly
+                    // with this request's planner context (no operator).
+                    SelectivityTarget::Registered(name) => {
+                        let sel = if is_join {
+                            let f = crate::ext_selfuncs::lookup_join_estimator(name)
+                                .ok_or_else(|| unregistered_estimator(name))?;
+                            f(
+                                run,
+                                &crate::ext_selfuncs::JoinEstimatorArgs {
+                                    operator: 0,
+                                    args,
+                                    inputcollid,
+                                    jointype,
+                                    sjinfo,
+                                },
+                            )?
+                        } else {
+                            let f = crate::ext_selfuncs::lookup_restriction_estimator(name)
+                                .ok_or_else(|| unregistered_estimator(name))?;
+                            f(
+                                run,
+                                &crate::ext_selfuncs::RestrictionEstimatorArgs {
+                                    operator: 0,
+                                    args,
+                                    inputcollid,
+                                    varrelid,
+                                },
+                            )?
+                        };
+                        check_selectivity_range(sel, if is_join { "join" } else { "restriction" })
+                    }
                 }
             };
             let mut req = types_nodes::supportnodes::SupportRequestSelectivity::new(

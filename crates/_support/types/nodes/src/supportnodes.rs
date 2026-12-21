@@ -22,7 +22,20 @@ pub struct SupportRequestRows<'mcx> {
 
 // operator oid -> selectivity; errors propagate through the fmgr call.
 pub type SelectivityEstimator<'a> =
-    dyn FnMut(Oid) -> Result<f64, alloc::boxed::Box<types_error::PgError>> + 'a;
+    dyn for<'n> FnMut(SelectivityTarget<'n>) -> Result<f64, alloc::boxed::Box<types_error::PgError>> + 'a;
+
+/// What the support function asks the planner to estimate with, using the
+/// arguments/context of the request being answered.
+#[derive(Clone, Copy, Debug)]
+pub enum SelectivityTarget<'n> {
+    /// restriction_selectivity / join_selectivity of this operator (C: the
+    /// support function calling `restriction_selectivity(root, opno, ...)`).
+    Operator(Oid),
+    /// The estimator registered under this `prosrc` symbol
+    /// (`planner::ext_selfuncs`), called directly (C: the support function
+    /// calling its own estimator routine with `req->root`, `req->args`, ...).
+    Registered(&'n str),
+}
 
 // C carries root/args/inputcollid/varRelid/jointype/sjinfo so the callee can
 // invoke restriction_selectivity/join_selectivity itself; this port's planner
