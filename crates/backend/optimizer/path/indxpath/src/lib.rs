@@ -1442,7 +1442,8 @@ fn get_index_clause_from_support<'mcx>(
                 indexcol as i32,
                 index.opfamily[indexcol],
                 index.indexcollations[indexcol],
-            );
+            )
+            .with_index_relid(run.root.rel(index.rel.expect("index rel set")).relid as u32);
             let addr = core::ptr::from_mut(&mut req) as usize;
             let result = fmgr_core::oid_function_call1_coll_in(
                 prosupport,
