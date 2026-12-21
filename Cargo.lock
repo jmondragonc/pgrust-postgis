@@ -5074,7 +5074,10 @@ name = "contrib_postgis"
 version = "0.0.0"
 dependencies = [
  "adt_jsonb",
+ "adt_regproc",
  "arrayfuncs",
+ "bufmgr",
+ "clauses",
  "commands_analyze",
  "datum",
  "dfmgr",
@@ -5085,10 +5088,15 @@ dependencies = [
  "init_small",
  "lsyscache",
  "mcx",
+ "nbtree",
+ "nodes_core",
+ "parse_func_seams",
  "pg_qsort",
  "planner",
  "postgres_seams",
  "pqformat",
+ "relation",
+ "relcache_seams",
  "spi",
  "stringinfo",
  "syscache_seams",
@@ -5097,8 +5105,12 @@ dependencies = [
  "types_error",
  "types_fmgr",
  "types_gist",
+ "types_nodes",
  "types_pathnodes",
+ "types_rel",
+ "types_storage",
  "types_tuple",
+ "vars",
 ]
 
 [[package]]

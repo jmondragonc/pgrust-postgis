@@ -47,3 +47,15 @@ lsyscache = { path = "../../backend/utils/cache/lsyscache" }
 syscache_seams = { path = "../../backend/utils/cache/syscache_seams" }
 types_pathnodes = { path = "../../_support/types/pathnodes" }
 guc_tables = { path = "../../backend/utils/misc/guc_tables" }
+types_nodes = { path = "../../_support/types/nodes" }
+nodes_core = { path = "../../backend/nodes/nodes_core" }
+clauses = { path = "../../backend/optimizer/util/clauses" }
+vars = { path = "../../backend/optimizer/util/vars" }
+parse_func_seams = { path = "../../backend/parser/parse_func_seams" }
+relcache_seams = { path = "../../backend/utils/cache/relcache_seams" }
+relation = { path = "../../backend/access/common/relation" }
+bufmgr = { path = "../../backend/storage/buffer/bufmgr" }
+nbtree = { path = "../../backend/access/nbtree/nbtree" }
+types_rel = { path = "../../_support/types/rel" }
+types_storage = { path = "../../_support/types/types_storage" }
+adt_regproc = { path = "../../backend/utils/adt/regproc" }
