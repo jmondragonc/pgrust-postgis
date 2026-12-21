@@ -9,10 +9,10 @@
 - `cargo build --release -p main_main -p initdb` compila (Cargo.lock actualizado).
 - `cargo test --release -p contrib_postgis`: 18/18.
 - Comparador completo contra el oráculo: 87657/87666; las 9 restantes son `ST_IsRing` sobre curvas (desviación documentada).
-- `tests/postgis/cancel_test.sh`: comportamiento idéntico a PostGIS C.
+- `tests/postgis/cancel_test.sh`: comportamiento idéntico a PostGIS C, más prueba de dos sesiones concurrentes (la sesión larga no se ve afectada por cancelaciones de otra) y medición de RSS tras 50 cancelaciones.
 
 ## Siguientes pasos
 
 1. Tareas cruzadas: geography `&&` / `gist_geography_ops` / `<->` (el SQL ya los emite, falta probarlos contra el oráculo) / GeoJSON / ST_Centroid; geometry `<->` y KNN; `postgis_index_supportfn` (revisar si el núcleo soporta `prosupport`; si no, implementarlo genérico y documentarlo en `core-hooks.md`); `ST_EstimatedExtent`.
-2. Memoria al cancelar operaciones grandes de GEOS (~6 MB por cancelación): revisar que cada `GEOSGeometry` se libere por RAII también cuando GEOS devuelve NULL por interrupción; comparar RSS.
-3. Cancelación por hilo: el callback de interrupción solo debe pedir interrupción si el backend del hilo actual tiene un abort pendiente; prueba con dos sesiones concurrentes.
+2. ~~Memoria al cancelar~~ — diagnosticado (rama `i2-cancel`): fuga de `MCIndexNoder` de GEOS 3.14.1 en `ST_Buffer` interrumpido (no es RAII nuestro ni retención de glibc); detalle y medición en `deviations.md`. Sin arreglo posible en el contrib; queda vigilar el RSS y actualizar GEOS cuando lo corrijan.
+3. ~~Cancelación por hilo~~ — hecho (rama `i2-cancel`): callback de interrupción por contexto GEOS (`GEOSContext_setInterruptCallback_r`); prueba de dos sesiones en `tests/postgis/cancel_test.sh`.

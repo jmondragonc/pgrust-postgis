@@ -13,7 +13,8 @@ pub type BufferParams = c_void;
 pub type MakeValidParams = c_void;
 
 pub type MessageHandler = unsafe extern "C" fn(msg: *const c_char, userdata: *mut c_void);
-pub type InterruptCallback = unsafe extern "C" fn();
+/// `GEOSInterruptCallback` (GEOS >= 3.13): devuelve distinto de cero para interrumpir.
+pub type InterruptCallback = unsafe extern "C" fn(userdata: *mut c_void) -> c_int;
 
 pub const GEOS_POINT: c_int = 0;
 pub const GEOS_LINESTRING: c_int = 1;
@@ -37,9 +38,12 @@ extern "C" {
         f: Option<MessageHandler>,
         ud: *mut c_void,
     ) -> Option<MessageHandler>;
-    pub fn GEOS_interruptRegisterCallback(cb: Option<InterruptCallback>) -> Option<InterruptCallback>;
-    pub fn GEOS_interruptRequest();
-    pub fn GEOS_interruptCancel();
+    /// Callback de interrupción POR CONTEXTO (y por tanto por hilo), GEOS >= 3.13.
+    pub fn GEOSContext_setInterruptCallback_r(
+        h: Handle,
+        cb: Option<InterruptCallback>,
+        ud: *mut c_void,
+    ) -> Option<InterruptCallback>;
     pub fn GEOSversion() -> *const c_char;
 
     pub fn GEOSFree_r(h: Handle, p: *mut c_void);
