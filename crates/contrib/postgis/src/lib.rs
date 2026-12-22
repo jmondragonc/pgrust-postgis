@@ -25,12 +25,14 @@ pub mod measures_fc;
 pub mod crossing;
 pub mod crossing_fc;
 pub mod boxes;
+pub mod compact;
 pub mod gist;
 pub mod supportfn;
 pub mod geography;
 pub mod gser;
 pub mod lw;
 pub mod typmod;
+pub mod vtile;
 pub mod wkb;
 pub mod wkt_in;
 pub mod wkt_out;
@@ -653,6 +655,12 @@ macro_rules! w {
 }
 
 fn lookup(name: &str) -> Option<PGFunction> {
+    if let Some(f) = compact::lookup(name) {
+        return Some(f);
+    }
+    if let Some(f) = vtile::lookup(name) {
+        return Some(f);
+    }
     if let Some(f) = supportfn::lookup(name) {
         return Some(f);
     }

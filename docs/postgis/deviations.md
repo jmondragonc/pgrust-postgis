@@ -114,3 +114,13 @@ El resto del comportamiento implementado se verifica byte a byte con
 - El bbox de una geography sin caja guardada (puntos) se calcula como caja
   geocéntrica con `gbox_float_round`; antes se trataba como "sin caja", lo que
   rompía el KNN (`index returned tuples in wrong order`) y las estadísticas.
+
+## Formatos de entrada y salida (rama `f3-formatos`)
+
+- `ST_AsMVTGeom` valida polígonos con el mismo wagyu 0.5.0 que PostGIS, compilado
+  desde sus cabeceras C++ (`crates/contrib/postgis/wagyu/`).
+- `ST_AsMVT` con un punto vacío escribe en C memoria sin inicializar y con una
+  línea vacía escribe fuera del búfer; aquí la línea vacía da geometría vacía y el
+  punto vacío `(0 0)`. No se comparan con el oráculo.
+- `ST_AsMVT` con una columna `cstring`: C falla con `pfree called with invalid
+  pointer`; aquí la columna sale como texto (un caso de `fmt_mvt_agg.sql`).

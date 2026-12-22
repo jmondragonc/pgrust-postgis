@@ -774,6 +774,18 @@ CREATE OR REPLACE FUNCTION ST_AsEWKT(geometry, integer)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 250;
 
+CREATE OR REPLACE FUNCTION ST_AsTWKB(geom geometry, prec integer default NULL, prec_z integer default NULL, prec_m integer default NULL, with_sizes boolean default NULL, with_boxes boolean default NULL)
+	RETURNS bytea
+	AS '$libdir/postgis-3','TWKBFromLWGEOM'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_AsTWKB(geom geometry[], ids bigint[], prec integer default NULL, prec_z integer default NULL, prec_m integer default NULL, with_sizes boolean default NULL, with_boxes boolean default NULL)
+	RETURNS bytea
+	AS '$libdir/postgis-3','TWKBFromLWGEOMArray'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 50;
+
 CREATE OR REPLACE FUNCTION ST_AsEWKB(geometry)
 	RETURNS BYTEA
 	AS '$libdir/postgis-3','WKBFromLWGEOM'
@@ -798,6 +810,12 @@ CREATE OR REPLACE FUNCTION ST_AsEWKB(geometry,text)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
+CREATE OR REPLACE FUNCTION ST_AsLatLonText(geom geometry, tmpl text DEFAULT '')
+	RETURNS text
+	AS '$libdir/postgis-3','LWGEOM_to_latlon'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
 CREATE OR REPLACE FUNCTION GeomFromEWKB(bytea)
 	RETURNS geometry
 	AS '$libdir/postgis-3','LWGEOMFromEWKB'
@@ -807,6 +825,12 @@ CREATE OR REPLACE FUNCTION GeomFromEWKB(bytea)
 CREATE OR REPLACE FUNCTION ST_GeomFromEWKB(bytea)
 	RETURNS geometry
 	AS '$libdir/postgis-3','LWGEOMFromEWKB'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_GeomFromTWKB(bytea)
+	RETURNS geometry
+	AS '$libdir/postgis-3','LWGEOMFromTWKB'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
@@ -1513,6 +1537,18 @@ CREATE OR REPLACE FUNCTION postgis_libjson_version()
 	AS '$libdir/postgis-3','postgis_libjson_version'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
 
+CREATE OR REPLACE FUNCTION ST_LineFromEncodedPolyline(txtin text, nprecision integer DEFAULT 5)
+	RETURNS geometry
+	AS '$libdir/postgis-3','line_from_encoded_polyline'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_AsEncodedPolyline(geom geometry, nprecision integer DEFAULT 5)
+	RETURNS TEXT
+	AS '$libdir/postgis-3','LWGEOM_asEncodedPolyline'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
 CREATE OR REPLACE FUNCTION ST_AsGeoJson(geom geometry, maxdecimaldigits integer DEFAULT 9, options integer DEFAULT 8)
 	RETURNS text
 	AS '$libdir/postgis-3','LWGEOM_asGeoJson'
@@ -1530,6 +1566,84 @@ CREATE OR REPLACE FUNCTION "jsonb"(geometry)
 	AS '$libdir/postgis-3','geometry_to_jsonb'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 250;
+
+CREATE OR REPLACE FUNCTION pgis_asmvt_transfn(internal, anyelement)
+	RETURNS internal
+	AS '$libdir/postgis-3', 'pgis_asmvt_transfn'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION pgis_asmvt_transfn(internal, anyelement, text)
+	RETURNS internal
+	AS '$libdir/postgis-3', 'pgis_asmvt_transfn'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION pgis_asmvt_transfn(internal, anyelement, text, integer)
+	RETURNS internal
+	AS '$libdir/postgis-3', 'pgis_asmvt_transfn'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION pgis_asmvt_transfn(internal, anyelement, text, integer, text)
+	RETURNS internal
+	AS '$libdir/postgis-3', 'pgis_asmvt_transfn'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION pgis_asmvt_transfn(internal, anyelement, text, integer, text, text)
+	RETURNS internal
+	AS '$libdir/postgis-3', 'pgis_asmvt_transfn'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION pgis_asmvt_finalfn(internal)
+	RETURNS bytea
+	AS '$libdir/postgis-3', 'pgis_asmvt_finalfn'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION pgis_asmvt_combinefn(internal, internal)
+	RETURNS internal
+	AS '$libdir/postgis-3', 'pgis_asmvt_combinefn'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION pgis_asmvt_serialfn(internal)
+	RETURNS bytea
+	AS '$libdir/postgis-3', 'pgis_asmvt_serialfn'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION pgis_asmvt_deserialfn(bytea, internal)
+	RETURNS internal
+	AS '$libdir/postgis-3', 'pgis_asmvt_deserialfn'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_AsMVTGeom(geom geometry, bounds box2d, extent integer default 4096, buffer integer default 256, clip_geom bool default true)
+	RETURNS geometry
+	AS '$libdir/postgis-3','ST_AsMVTGeom'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_GeoHash(geom geometry, maxchars integer DEFAULT 0)
+	RETURNS TEXT
+	AS '$libdir/postgis-3', 'ST_GeoHash'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_Box2dFromGeoHash(text, integer DEFAULT NULL)
+	RETURNS box2d
+	AS '$libdir/postgis-3','box2d_from_geohash'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_PointFromGeoHash(text, integer DEFAULT NULL)
+	RETURNS geometry
+	AS '$libdir/postgis-3','point_from_geohash'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 50;
 
 CREATE OR REPLACE FUNCTION ST_NumPoints(geometry)
 	RETURNS integer
@@ -1955,6 +2069,12 @@ CREATE OR REPLACE FUNCTION GeometryType(geography)
 	AS '$libdir/postgis-3', 'LWGEOM_getTYPE'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
 
+CREATE OR REPLACE FUNCTION ST_GeoHash(geog geography, maxchars integer DEFAULT 0)
+	RETURNS TEXT
+	AS '$libdir/postgis-3', 'ST_GeoHash'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
 CREATE OR REPLACE FUNCTION ST_SRID(geog geography)
 	RETURNS integer
 	AS '$libdir/postgis-3', 'LWGEOM_get_srid'
@@ -2191,6 +2311,12 @@ CREATE OR REPLACE FUNCTION ST_GeomFromGeoJson(jsonb)
 	AS 'SELECT @extschema@.ST_GeomFromGeoJson($1::text)'
 	LANGUAGE 'sql' IMMUTABLE STRICT PARALLEL SAFE
 	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_GeomFromGeoHash(text, integer DEFAULT NULL)
+	RETURNS geometry
+	AS $$ SELECT CAST(@extschema@.ST_Box2dFromGeoHash($1, $2) AS @extschema@.geometry); $$
+	LANGUAGE 'sql' IMMUTABLE PARALLEL SAFE
+	COST 50;
 
 CREATE OR REPLACE FUNCTION ST_PointFromText(text)
 	RETURNS geometry
@@ -3348,6 +3474,66 @@ CREATE AGGREGATE ST_MakeLine (geometry) (
 	parallel = safe,
 	FINALFUNC = pgis_geometry_makeline_finalfn
 	);
+
+CREATE AGGREGATE ST_AsMVT(anyelement)
+(
+	sfunc = pgis_asmvt_transfn,
+	stype = internal,
+	parallel = safe,
+	serialfunc = pgis_asmvt_serialfn,
+	deserialfunc = pgis_asmvt_deserialfn,
+	combinefunc = pgis_asmvt_combinefn,
+	finalfunc = pgis_asmvt_finalfn,
+	finalfunc_modify = read_write
+);
+
+CREATE AGGREGATE ST_AsMVT(anyelement, text)
+(
+	sfunc = pgis_asmvt_transfn,
+	stype = internal,
+	parallel = safe,
+	serialfunc = pgis_asmvt_serialfn,
+	deserialfunc = pgis_asmvt_deserialfn,
+	combinefunc = pgis_asmvt_combinefn,
+	finalfunc = pgis_asmvt_finalfn
+	,finalfunc_modify = read_write
+);
+
+CREATE AGGREGATE ST_AsMVT(anyelement, text, integer)
+(
+	sfunc = pgis_asmvt_transfn,
+	stype = internal,
+	parallel = safe,
+	serialfunc = pgis_asmvt_serialfn,
+	deserialfunc = pgis_asmvt_deserialfn,
+	combinefunc = pgis_asmvt_combinefn,
+	finalfunc = pgis_asmvt_finalfn,
+	finalfunc_modify = read_write
+);
+
+CREATE AGGREGATE ST_AsMVT(anyelement, text, integer, text)
+(
+	sfunc = pgis_asmvt_transfn,
+	stype = internal,
+	parallel = safe,
+	serialfunc = pgis_asmvt_serialfn,
+	deserialfunc = pgis_asmvt_deserialfn,
+	combinefunc = pgis_asmvt_combinefn,
+	finalfunc = pgis_asmvt_finalfn,
+	finalfunc_modify = read_write
+);
+
+CREATE AGGREGATE ST_AsMVT(anyelement, text, integer, text, text)
+(
+	sfunc = pgis_asmvt_transfn,
+	stype = internal,
+	parallel = safe,
+	serialfunc = pgis_asmvt_serialfn,
+	deserialfunc = pgis_asmvt_deserialfn,
+	combinefunc = pgis_asmvt_combinefn,
+	finalfunc = pgis_asmvt_finalfn,
+	finalfunc_modify = read_write
+);
 
 CREATE TABLE spatial_ref_sys (
 	 srid integer not null primary key
