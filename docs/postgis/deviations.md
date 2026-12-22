@@ -97,13 +97,16 @@ El resto del comportamiento implementado se verifica byte a byte con
   `ST_CoveredBy`, `ST_Covers`, `ST_Overlaps`, `ST_Crosses` y `ST_Equals` (geometry y,
   donde C lo permite, geography), con índices GiST 2D y ND, y la selectividad
   (`SupportRequestSelectivity`).
-- Las funciones `ST_3DIntersects`, `ST_3DDWithin`, `ST_3DDFullyWithin`,
-  `ST_DFullyWithin`, `ST_OrderingEquals` y `ST_LineCrossingDirection` no existen
-  todavía en pgrust (sus símbolos C no están portados), así que no tienen soporte
-  de índice ni casos de prueba; el generador de SQL no las emite y por eso
-  `pg_proc.prosupport <> 0` cuenta 6 funciones menos que en el oráculo.
-  `postgis_index_supportfn` ya incluye sus entradas (`INDEXABLE`), de modo que
-  funcionarán en cuanto se porten.
+- `ST_3DIntersects`, `ST_3DDWithin`, `ST_3DDFullyWithin` y `ST_DFullyWithin` dan
+  error con geometrías curvas cuando el cálculo pasa por 2D o por GEOS (misma
+  limitación de curvas de la sección "GEOS y medidas"); en 3D con Z responden como C.
+- `ST_3DIntersects`/`ST_3DDWithin`: si el punto coincide con el centroide de los
+  vértices de una cara, C lee una variable sin inicializar (`projp` en
+  `project_point_on_plane`); aquí vale (0 0 0) o el valor anterior del recorrido,
+  y el resultado puede diferir de C.
+- Punto en el borde de un sólido (`box3d::geometry`): C sesga el rayo al azar y su
+  respuesta varía entre llamadas; aquí la semilla es fija. Sólido contra geometría
+  vacía: C desreferencia una caja NULL; aquí devuelve falso.
 - `ST_EstimatedExtent` (las 3 firmas) lee la raíz del índice GiST con el mismo
   procedimiento que C (`spatial_index_read_extent`) o, sin índice, el extent de
   `gserialized_analyze_nd`; para geography convierte la caja geocéntrica

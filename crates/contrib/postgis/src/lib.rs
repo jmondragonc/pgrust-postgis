@@ -22,6 +22,8 @@ pub mod measures;
 pub mod measures3d;
 pub mod measures3d_fc;
 pub mod measures_fc;
+pub mod crossing;
+pub mod crossing_fc;
 pub mod boxes;
 pub mod gist;
 pub mod supportfn;
@@ -701,6 +703,9 @@ fn lookup(name: &str) -> Option<PGFunction> {
                 return Some(f);
             }
             if let Some(f) = measures3d_fc::lookup(name) {
+                return Some(f);
+            }
+            if let Some(f) = crossing_fc::lookup(name) {
                 return Some(f);
             }
             if let Some(f) = measures_fc::lookup(name) {

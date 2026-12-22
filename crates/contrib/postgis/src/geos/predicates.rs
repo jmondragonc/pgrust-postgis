@@ -430,6 +430,50 @@ fn equals_impl(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
 gfn!(fc_equals, equals_impl);
 
 // ---------------------------------------------------------------------------
+// ST_DFullyWithin: el segundo argumento cubierto por el buffer del primero
+// ---------------------------------------------------------------------------
+
+fn dfullywithin_impl(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
+    let (b1, b2) = two_geoms(fcinfo)?;
+    let lwg1 = arg_geom_from(&b1)?;
+    let lwg2 = arg_geom_from(&b2)?;
+    let radius = fcinfo.arg_f64(2);
+    if radius < 0.0 {
+        return Err(Box::new(PgError::error("Tolerance cannot be less than zero\n")));
+    }
+    srid_mismatch(&b1, &b2, "LWGEOM_dfullywithin")?;
+    if lwg1.is_empty() || lwg2.is_empty() {
+        return bool_ret(false);
+    }
+    if !(super::ops::isfinite(&lwg1) && super::ops::isfinite(&lwg2)) {
+        return bool_ret(false);
+    }
+    let geos1 = lwgeom_to_geos(&lwg1, true).map_err(lwe)?;
+    let geos2 = lwgeom_to_geos(&lwg2, true).map_err(lwe)?;
+    let (geos1, geos2) = match (geos1, geos2) {
+        (Some(a), Some(b)) => (a, b),
+        _ => return handle_geos_error("Geometry could not be converted to GEOS"),
+    };
+    // SAFETY: geometría válida; el resultado es propiedad de `G`.
+    let buffer = G::from_raw(unsafe { ffi::GEOSBuffer_r(handle(), geos1.ptr(), radius, 16) });
+    drop(geos1);
+    let buffer = match buffer {
+        Some(g) => g,
+        None => return handle_geos_error("Buffer operation failed"),
+    };
+    // SAFETY: ambas geometrías son válidas.
+    let r = unsafe { ffi::GEOSCovers_r(handle(), buffer.ptr(), geos2.ptr()) };
+    drop(buffer);
+    drop(geos2);
+    if r == 2 {
+        return handle_geos_error("GEOSContains");
+    }
+    bool_ret(r == 1)
+}
+
+gfn!(fc_dfullywithin, dfullywithin_impl);
+
+// ---------------------------------------------------------------------------
 // ST_Relate
 // ---------------------------------------------------------------------------
 
@@ -512,6 +556,7 @@ pub fn lookup(name: &str) -> Option<PGFunction> {
         "covers" => fc_covers,
         "coveredby" => fc_coveredby,
         "containsproperly" => fc_containsproperly,
+        "LWGEOM_dfullywithin" => fc_dfullywithin,
         "ST_Equals" => fc_equals,
         "relate_pattern" => fc_relate_pattern,
         "relate_full" => fc_relate_full,
