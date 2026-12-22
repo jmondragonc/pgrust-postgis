@@ -43,6 +43,8 @@ pub const GEOS_SYMBOLS: &[&str] = &[
     "ST_MakeValid",
     "isring",
     "pgis_union_geometry_array",
+    // editing
+    "ST_WrapX",
 ];
 
 /// Símbolos C de `transform`.
@@ -113,6 +115,7 @@ mod tests {
     fn listas_al_dia() {
         let mut geos = symbols(include_str!("geos/predicates.rs"));
         geos.extend(symbols(include_str!("geos/ops.rs")));
+        geos.extend(symbols(include_str!("editing/wrapx.rs")));
         let proj = symbols(include_str!("transform/mod.rs"));
         let mut a: Vec<_> = geos.iter().map(|s| s.as_str()).collect();
         let mut b: Vec<_> = GEOS_SYMBOLS.to_vec();
@@ -125,7 +128,7 @@ mod tests {
         b.sort();
         assert_eq!(a, b, "PROJ_SYMBOLS desactualizada");
         for s in GEOS_SYMBOLS {
-            assert!(crate::geos::lookup(s).is_some(), "{s}");
+            assert!(crate::geos::lookup(s).or_else(|| crate::editing::lookup(s)).is_some(), "{s}");
         }
         for s in PROJ_SYMBOLS {
             assert!(crate::transform::lookup(s).is_some(), "{s}");

@@ -7,7 +7,8 @@ emite solo lo que pgrust puede cumplir:
 
   * el tipo `geometry` (con su shell type) sin `analyze`,
   * funciones C cuyo símbolo está implementado y cuyos tipos existen,
-  * funciones SQL cuyas dependencias están todas emitidas,
+  * funciones SQL y plpgsql cuyas dependencias están todas emitidas,
+  * vistas cuyas funciones están emitidas,
   * casts y operadores cuyas funciones existen,
   * la tabla spatial_ref_sys y sus filas.
 
@@ -29,7 +30,7 @@ BUILTIN_TYPES = {
     "integer", "int", "int4", "bigint", "int8", "smallint", "int2", "float8", "float4",
     "double precision", "real", "text", "boolean", "bool", "bytea", "cstring", "internal",
     "varchar", "character varying", "oid", "void", "name", "numeric", "regclass", "json", "jsonb",
-    "geometry",
+    "geometry", "point", "path", "polygon", "box", "trigger",
 }
 # Tipos de PostGIS que este build no define.
 BUILTIN_ESTIMATORS = {
@@ -39,7 +40,7 @@ BUILTIN_ESTIMATORS = {
 BOX_TYPES = ["box3d", "box2d", "box2df", "gidx"]
 MISSING_TYPES = {
     "spheroid",
-    "valid_detail", "raster", "topogeometry", "point", "path", "polygon",
+    "valid_detail", "raster", "topogeometry",
 }
 # Tipos que el generador emite él mismo.
 EMITTED_TYPES = {"geometry", "geometry_dump", "geography", "box3d", "box2d", "box2df", "gidx"}
@@ -303,7 +304,8 @@ def main():
         if not types_ok(f.types(), EMITTED_TYPES):
             return False, "tipo ausente"
         body = f.rest
-        if re.search(r"\b(%s)\b" % "|".join(sorted(MISSING_TYPES - {"point", "path", "polygon"})), strip_comments(body), re.I):
+        # plpgsql nombra tipos ausentes en literales sin usarlos (postgis_full_version).
+        if f.lang == "sql" and re.search(r"\b(%s)\b" % "|".join(sorted(MISSING_TYPES)), strip_comments(body), re.I):
             return False, "usa tipos ausentes"
         if any((" " + op + " ") in body for op in no_ops):
             return False, "usa operadores no emitidos"
@@ -311,7 +313,7 @@ def main():
 
     cand = {}
     for f in funcs:
-        if f.lang == "sql":
+        if f.lang in ("sql", "plpgsql"):
             ok, why = body_ok(f)
             if ok:
                 cand[f.sig] = f
@@ -341,7 +343,7 @@ def main():
                 del cand[sig]
                 changed = True
     for f in funcs:
-        if f.lang == "sql" and f.sig in cand:
+        if f.lang in ("sql", "plpgsql") and f.sig in cand:
             emitted.append(f)
             emitted_sigs.add(f.sig)
             emitted_names.add(f.name)
@@ -494,13 +496,21 @@ def main():
             out.append(body.rstrip(";") + ";\n")
             srs += body.count("),\n(") + 1 if "),\n(" in body else 1
 
+    # --- Vistas: solo si las funciones de PostGIS que usan están emitidas ---
+    for s in others:
+        body = strip_comments(s)
+        if re.match(r"CREATE\s+(OR\s+REPLACE\s+)?VIEW\b", body, re.I):
+            refs = {r.lower() for r in re.findall(r"\b([A-Za-z_]\w*)\s*\(", body)}
+            if all(r in emitted_names for r in refs if r in all_defined_names):
+                out.append(body.rstrip(";") + ";\n")
+
     text = "\n".join(out)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as fh:
         fh.write(text)
     sys.stderr.write(
-        "emitidas: %d funciones (%d C, %d SQL), %d casts, %d operadores, %d clases de operadores, %d agregados, spatial_ref_sys\n"
-        % (len(emitted), len([f for f in emitted if f.lang == "c"]), len([f for f in emitted if f.lang == "sql"]), ncasts, nops, nopcl, naggs)
+        "emitidas: %d funciones (%d C, %d SQL/plpgsql), %d casts, %d operadores, %d clases de operadores, %d agregados, spatial_ref_sys\n"
+        % (len(emitted), len([f for f in emitted if f.lang == "c"]), len([f for f in emitted if f.lang != "c"]), ncasts, nops, nopcl, naggs)
     )
     if VERBOSE:
         for n, r in dropped:
