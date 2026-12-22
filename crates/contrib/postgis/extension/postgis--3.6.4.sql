@@ -1018,6 +1018,12 @@ CREATE OR REPLACE FUNCTION ST_Simplify(geometry, float8, boolean)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
+CREATE OR REPLACE FUNCTION ST_FilterByM(geometry, double precision, double precision default null, boolean default false)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_FilterByM'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 50;
+
 CREATE OR REPLACE FUNCTION ST_SnapToGrid(geometry, float8, float8, float8, float8)
 	RETURNS geometry
 	AS '$libdir/postgis-3', 'LWGEOM_snaptogrid'
@@ -1029,6 +1035,36 @@ CREATE OR REPLACE FUNCTION ST_SnapToGrid(geom1 geometry, geom2 geometry, float8,
 	AS '$libdir/postgis-3', 'LWGEOM_snaptogrid_pointoff'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_LineInterpolatePoint(geometry, float8)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_line_interpolate_point'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_LineInterpolatePoints(geometry, float8, repeat boolean DEFAULT true)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_line_interpolate_point'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_LineSubstring(geometry, float8, float8)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_line_substring'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_LineLocatePoint(geom1 geometry, geom2 geometry)
+	RETURNS float8
+	AS '$libdir/postgis-3', 'LWGEOM_line_locate_point'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_AddMeasure(geometry, float8, float8)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'ST_AddMeasure'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
 
 CREATE OR REPLACE FUNCTION ST_Intersection(geom1 geometry, geom2 geometry, gridSize float8 DEFAULT -1)
 	RETURNS geometry
@@ -2013,6 +2049,61 @@ CREATE OR REPLACE FUNCTION ST_Intersects(geog1 geography, geog2 geography)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 5000;
 
+CREATE OR REPLACE FUNCTION ST_ClosestPoint(geography, geography, use_spheroid boolean DEFAULT true)
+ 	RETURNS geography
+	AS '$libdir/postgis-3', 'geography_closestpoint'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION ST_ShortestLine(geography, geography, use_spheroid boolean DEFAULT true)
+	RETURNS geography
+	AS '$libdir/postgis-3', 'geography_shortestline'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION ST_LineSubstring(geography, float8, float8)
+	RETURNS geography
+	AS '$libdir/postgis-3', 'geography_line_substring'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION ST_LineInterpolatePoints(geography, float8, use_spheroid boolean DEFAULT true, repeat boolean DEFAULT true)
+	RETURNS geography
+	AS '$libdir/postgis-3', 'geography_line_interpolate_point'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION ST_LineInterpolatePoint(geography, float8, use_spheroid boolean DEFAULT true)
+	RETURNS geography
+	AS '$libdir/postgis-3', 'geography_line_interpolate_point'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION ST_3DDistance(geom1 geometry, geom2 geometry)
+	RETURNS float8
+	AS '$libdir/postgis-3', 'ST_3DDistance'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_3DMaxDistance(geom1 geometry, geom2 geometry)
+	RETURNS float8
+	AS '$libdir/postgis-3', 'LWGEOM_maxdistance3d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_3DClosestPoint(geom1 geometry, geom2 geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_closestpoint3d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_3DShortestLine(geom1 geometry, geom2 geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_shortestline3d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_3DLongestLine(geom1 geometry, geom2 geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_longestline3d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
 CREATE OR REPLACE FUNCTION ST_CoordDim(Geometry geometry)
 	RETURNS smallint
 	AS '$libdir/postgis-3', 'LWGEOM_ndims'
@@ -2055,6 +2146,30 @@ CREATE OR REPLACE FUNCTION ST_WKBToSQL(WKB bytea)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
+CREATE OR REPLACE FUNCTION ST_LocateBetween(Geometry geometry, FromMeasure float8, ToMeasure float8, LeftRightOffset float8 default 0.0)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'ST_LocateBetween'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_LocateAlong(Geometry geometry, Measure float8, LeftRightOffset float8 default 0.0)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'ST_LocateAlong'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_LocateBetweenElevations(Geometry geometry, FromElevation float8, ToElevation float8)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'ST_LocateBetweenElevations'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_InterpolatePoint(Line geometry, Point geometry)
+	RETURNS float8
+	AS '$libdir/postgis-3', 'ST_InterpolatePoint'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
 CREATE OR REPLACE FUNCTION contains_2d(box2df, geometry)
 RETURNS boolean
 AS '$libdir/postgis-3','gserialized_contains_box2df_geom_2d'
@@ -2094,6 +2209,12 @@ CREATE OR REPLACE FUNCTION overlaps_nd(gidx, gidx)
 RETURNS boolean
 AS '$libdir/postgis-3','gserialized_gidx_gidx_overlaps'
 LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE COST 1;
+
+CREATE OR REPLACE FUNCTION ST_3DLineInterpolatePoint(geometry, float8)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'ST_3DLineInterpolatePoint'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
 
 CREATE OR REPLACE FUNCTION ST_Force3D(geom geometry, zvalue float8 default 0.0)
 	RETURNS geometry
@@ -2739,6 +2860,21 @@ CREATE OR REPLACE FUNCTION ST_ClosestPoint(text, text)
 CREATE OR REPLACE FUNCTION ST_ShortestLine(text, text)
 	RETURNS geometry AS
 	$$ SELECT @extschema@.ST_ShortestLine($1::@extschema@.geometry, $2::@extschema@.geometry);  $$
+	LANGUAGE 'sql' IMMUTABLE PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION ST_LineSubstring(text, float8, float8)
+	RETURNS geometry AS
+	$$ SELECT @extschema@.ST_LineSubstring($1::@extschema@.geometry, $2, $3);  $$
+	LANGUAGE 'sql' IMMUTABLE PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION ST_LineInterpolatePoints(text, float8)
+	RETURNS geometry AS
+	$$ SELECT @extschema@.ST_LineInterpolatePoints($1::@extschema@.geometry, $2);  $$
+	LANGUAGE 'sql' IMMUTABLE PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION ST_LineInterpolatePoint(text, float8)
+	RETURNS geometry AS
+	$$ SELECT @extschema@.ST_LineInterpolatePoint($1::@extschema@.geometry, $2);  $$
 	LANGUAGE 'sql' IMMUTABLE PARALLEL SAFE;
 
 CREATE OR REPLACE FUNCTION ST_DistanceSphere(geom1 geometry, geom2 geometry)

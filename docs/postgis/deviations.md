@@ -114,3 +114,16 @@ El resto del comportamiento implementado se verifica byte a byte con
 - El bbox de una geography sin caja guardada (puntos) se calcula como caja
   geocéntrica con `gbox_float_round`; antes se trataba como "sin caja", lo que
   rompía el KNN (`index returned tuples in wrong order`) y las estadísticas.
+
+## Medidas y LRS (rama `f3-medidas`)
+
+- Las líneas y puntos 3D (`ST_3DClosestPoint`, `ST_3DShortestLine`, `ST_3DLongestLine`)
+  con una sola geometría con Z y alguna vacía: C se cae o devuelve memoria sin
+  inicializar; aquí NULL. El generador no manda esas llamadas al oráculo.
+- `ST_ClosestPoint`/`ST_ShortestLine` de geography con un miembro vacío dentro de
+  una colección (`MULTIPOINT((1 1),EMPTY)`): C devuelve coordenadas sin
+  inicializar (p. ej. `2.66e-308`) y aquí `POINT(0 0)`. Son las diferencias que
+  quedan en `medidas_geography.sql` (72).
+- `medidas_cercanos.sql`: 291 diferencias, 290 por geometrías curvas (C mide los
+  arcos; aquí el error de curvas de siempre) y 1 por el punto en el centroide de
+  una cara (variable sin inicializar en C, ver "Tareas cruzadas de índices").

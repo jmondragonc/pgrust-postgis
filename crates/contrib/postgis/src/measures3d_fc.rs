@@ -12,12 +12,12 @@ use crate::measures::{ptarray_contains_point, LW_BOUNDARY, LW_INSIDE, LW_OUTSIDE
 use crate::pgutil::srid_mismatch;
 use crate::{arg_bytes, arg_geom, lwe};
 
-struct Arg {
-    g: Geom,
-    bytes: Vec<u8>,
+pub(crate) struct Arg {
+    pub(crate) g: Geom,
+    pub(crate) bytes: Vec<u8>,
 }
 
-fn two(fcinfo: &Fcinfo) -> PgResult<(Arg, Arg)> {
+pub(crate) fn two(fcinfo: &Fcinfo) -> PgResult<(Arg, Arg)> {
     let a = Arg { bytes: arg_bytes(fcinfo, 0)?, g: arg_geom(fcinfo, 0)? };
     let b = Arg { bytes: arg_bytes(fcinfo, 1)?, g: arg_geom(fcinfo, 1)? };
     Ok((a, b))
@@ -215,7 +215,7 @@ fn solid_contains(solid: &Arg, other: &Arg) -> PgResult<bool> {
 }
 
 /// `lwgeom_mindistance3d_tolerance` completo.
-fn mindistance(a: &Arg, b: &Arg, tolerance: f64) -> PgResult<f64> {
+pub(crate) fn mindistance(a: &Arg, b: &Arg, tolerance: f64) -> PgResult<f64> {
     let (d, flat) = crate::measures3d::mindistance3d_tolerance(&a.g, &b.g, tolerance)?;
     if flat || d <= tolerance {
         return Ok(d);

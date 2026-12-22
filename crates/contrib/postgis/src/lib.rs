@@ -21,6 +21,9 @@ pub mod transform;
 pub mod measures;
 pub mod measures3d;
 pub mod measures3d_fc;
+mod medidas3d_fc;
+mod lrs;
+mod lrs_fc;
 pub mod measures_fc;
 pub mod crossing;
 pub mod crossing_fc;
@@ -700,6 +703,18 @@ fn lookup(name: &str) -> Option<PGFunction> {
         "LWGEOM_mem_size" => w!(fc_lwgeom_mem_size),
         _ => {
             if let Some(f) = gist::lookup(name) {
+                return Some(f);
+            }
+            if let Some(f) = lrs_fc::lookup(name) {
+                return Some(f);
+            }
+            if let Some(f) = geography::lrs::lookup(name) {
+                return Some(f);
+            }
+            if let Some(f) = medidas3d_fc::lookup(name) {
+                return Some(f);
+            }
+            if let Some(f) = geography::medidas::lookup(name) {
                 return Some(f);
             }
             if let Some(f) = measures3d_fc::lookup(name) {

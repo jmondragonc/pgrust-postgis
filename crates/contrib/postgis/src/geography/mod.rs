@@ -6,6 +6,8 @@
 
 pub mod geodesic;
 pub mod geodetic;
+pub mod lrs;
+pub mod medidas;
 pub mod ops;
 pub mod srids;
 #[cfg(test)]

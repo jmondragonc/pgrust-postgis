@@ -132,7 +132,7 @@ pub fn lwgeom_area_sphere(g: &Geom) -> LwResult<f64> {
 // Longitudes / medidas
 // ---------------------------------------------------------------------------
 
-fn ptarray_length_spheroid(pa: &PtArray, s: &Spheroid) -> f64 {
+pub fn ptarray_length_spheroid(pa: &PtArray, s: &Spheroid) -> f64 {
     if pa.npoints() < 2 {
         return 0.0;
     }
