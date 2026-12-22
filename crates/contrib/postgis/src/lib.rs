@@ -19,6 +19,8 @@ pub mod nofeature;
 #[cfg(feature = "proj")]
 pub mod transform;
 pub mod measures;
+pub mod measures3d;
+pub mod measures3d_fc;
 pub mod measures_fc;
 pub mod boxes;
 pub mod gist;
@@ -696,6 +698,9 @@ fn lookup(name: &str) -> Option<PGFunction> {
         "LWGEOM_mem_size" => w!(fc_lwgeom_mem_size),
         _ => {
             if let Some(f) = gist::lookup(name) {
+                return Some(f);
+            }
+            if let Some(f) = measures3d_fc::lookup(name) {
                 return Some(f);
             }
             if let Some(f) = measures_fc::lookup(name) {
