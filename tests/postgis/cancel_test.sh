@@ -14,8 +14,8 @@
 #      terminar con el mismo resultado que sin concurrencia. Con un callback de
 #      interrupción global al proceso, la cancelación de la sesión 2 cortaba la
 #      operación de la sesión 1.
-#   6. memoria: RSS del servidor antes/después de 50 cancelaciones de ST_Buffer y
-#      de 50 de ST_UnaryUnion (ver docs/postgis/deviations.md: GEOS 3.14.1 pierde
+#   6. memoria: tendencia del RSS durante 50 cancelaciones de ST_Buffer y 50 de
+#      ST_UnaryUnion, tras un calentamiento (ver docs/postgis/deviations.md: GEOS 3.14.1 pierde
 #      el MCIndexNoder de ST_Buffer al abortar; es un fallo de GEOS, también en C,
 #      donde el proceso al salir devuelve la memoria al sistema).
 # Se compara (SQLSTATE: mensaje) entre oráculo y pgrust. PostGIS C a veces
@@ -29,6 +29,7 @@
 #   PGRUST_CONT (pgrust-proj)   contenedor del servidor pgrust, para medir RSS
 #   ORACLE_CONT (postgis-ref)   contenedor del oráculo, para medir RSS
 #   RSS_CANCELS (50)            cancelaciones por operación en la medición de RSS
+#   RSS_WARMUP (10)             cancelaciones previas que no cuentan en el RSS
 #   MEDIUM_PTS (1000)           puntos de la operación larga de la sesión 1
 #   CANCEL_ONLY=concurrent      solo la prueba de dos sesiones, solo en pgrust
 ORACLE=${1:-${ORACLE_URL:-postgres://postgres:ref@127.0.0.1:55440/postgres}}
@@ -36,6 +37,7 @@ PGRUST=${2:-${PGRUST_URL:-postgres://postgres@127.0.0.1:55441/postgres}}
 CONT=${3:-${PGRUST_CONT:-pgrust-proj}}
 ORACLE_CONT=${ORACLE_CONT:-postgis-ref}
 RSS_CANCELS=${RSS_CANCELS:-50}
+RSS_WARMUP=${RSS_WARMUP:-10}
 MEDIUM_PTS=${MEDIUM_PTS:-1000}
 FAIL=0
 TMP=$(mktemp -d)
@@ -134,17 +136,25 @@ collect() { # etiqueta url -> escribe $TMP/etiqueta.txt
   cat "$TMP/$label.conc" >> "$out"
 }
 
-# RSS antes/después de N cancelaciones de una operación (statement_timeout 1s, para
-# que GEOS ya esté dentro del cálculo). Devuelve "antes después crecimiento_kB".
+# Tendencia del RSS durante N cancelaciones de una operación (statement_timeout 1s,
+# para que GEOS ya esté dentro del cálculo). Antes hace RSS_WARMUP cancelaciones que no
+# cuentan: el asignador llena sus arenas y el RSS sube una vez aunque no haya fuga.
+# Después toma una muestra cada 5 y compara la mediana de la primera mitad con la de la
+# segunda. Devuelve "mediana1 mediana2 crecimiento_kB canceladas".
 rss_cancels() { # contenedor url sql
-  r0=$(rss_kb "$1")
-  i=0
-  while [ $i -lt "$RSS_CANCELS" ]; do
-    $PSQL "$2" -c "SET statement_timeout='1s'" -c "$3" >/dev/null 2>&1
+  i=0; done_=0; samples=""
+  while [ $i -lt $((RSS_WARMUP + RSS_CANCELS)) ]; do
+    $PSQLV "$2" -c "SET statement_timeout='1s'" -c "$3" 2>&1 | verdict | grep -q CANCELADO && done_=$((done_+1))
     i=$((i+1))
+    [ $i -gt "$RSS_WARMUP" ] && [ $(((i - RSS_WARMUP) % 5)) -eq 0 ] && samples="$samples $(rss_kb "$1")"
   done
-  r1=$(rss_kb "$1")
-  echo "$r0 $r1 $((r1-r0))"
+  echo "$samples" | awk -v c="$done_" '
+    function med(lo, hi,   k, j, t, n, v) {
+      n = 0; for (k = lo; k <= hi; k++) v[++n] = $k + 0
+      for (k = 2; k <= n; k++) for (j = k; j > 1 && v[j-1] > v[j]; j--) { t = v[j]; v[j] = v[j-1]; v[j-1] = t }
+      return n % 2 ? v[(n+1)/2] : int((v[n/2] + v[n/2+1]) / 2)
+    }
+    { h = int(NF / 2); m1 = med(1, h); m2 = med(NF - h + 1, NF); print m1, m2, m2 - m1, c }'
 }
 
 # Modo rápido: solo la prueba de dos sesiones en pgrust (CANCEL_ONLY=concurrent).
@@ -175,28 +185,34 @@ else
   echo "FAIL dos sesiones: la sesión 1 fue afectada por la cancelación de la sesión 2"; FAIL=1
 fi
 
-# Memoria (RSS total de los procesos del servidor, kB).
-echo "== memoria: RSS del servidor tras $RSS_CANCELS cancelaciones (kB: antes después crecimiento)"
+# Memoria (RSS total de los procesos del servidor, kB). Los dos servidores se miden a la
+# vez; en cada uno las operaciones van una tras otra.
+echo "== memoria: tendencia del RSS en $RSS_CANCELS cancelaciones tras $RSS_WARMUP de calentamiento (kB: mediana 1.ª mitad, mediana 2.ª mitad, crecimiento)"
 for op in BUFFER UNION; do
   eval sql=\$$op
-  set -- $(rss_cancels "$ORACLE_CONT" "$ORACLE" "$sql")
-  echo "oráculo ST_$op: $1 $2 +$3"
-  set -- $(rss_cancels "$CONT" "$PGRUST" "$sql")
-  echo "pgrust  ST_$op: $1 $2 +$3"
-  eval G_$op=$3
+  rss_cancels "$ORACLE_CONT" "$ORACLE" "$sql" > "$TMP/rss.oracle" &
+  rss_cancels "$CONT" "$PGRUST" "$sql" > "$TMP/rss.pgrust"
+  wait $!
+  read -r m1 m2 g n < "$TMP/rss.oracle"; echo "oráculo ST_$op: $m1 $m2 $g"
+  read -r m1 m2 g n < "$TMP/rss.pgrust"; echo "pgrust  ST_$op: $m1 $m2 $g"
+  # Sin cancelaciones reales o sin lectura del RSS la medición no vale nada.
+  if [ "$n" != $((RSS_WARMUP + RSS_CANCELS)) ] || [ "${m1:-0}" -le 0 ]; then
+    echo "FAIL ST_$op: medición no válida (canceladas: $n, RSS: $m1 kB)"; FAIL=1
+  fi
+  eval G_$op=$g
 done
-# ST_UnaryUnion no debe retener memoria al cancelarse (límite generoso: 25 MB en total).
-if [ -n "$G_UNION" ] && [ "$G_UNION" -gt 25600 ]; then
-  echo "FAIL ST_UnaryUnion retiene memoria al cancelarse (+${G_UNION} kB)"; FAIL=1
+# Entre las medianas de las dos mitades hay RSS_CANCELS/2 cancelaciones.
+HALF=$((RSS_CANCELS / 2))
+# ST_UnaryUnion no debe retener memoria: límite 400 kB por cancelación (10 MB con 50).
+if [ "$G_UNION" -gt $((HALF * 400)) ]; then
+  echo "FAIL ST_UnaryUnion retiene memoria al cancelarse (+${G_UNION} kB en $HALF cancelaciones)"; FAIL=1
 fi
 # ST_Buffer: fuga conocida de GEOS 3.14.1 (BufferBuilder::computeNodedEdges no libera el
 # MCIndexNoder si el noding lanza InterruptedException). Se informa; falla solo si empeora
 # más allá de lo medido (~6 MB por cancelación del caso de la prueba, límite 12 MB).
-if [ -n "$G_BUFFER" ]; then
-  per=$((G_BUFFER / RSS_CANCELS))
-  echo "     ST_Buffer pgrust: ~${per} kB por cancelación (fuga de GEOS, ver deviations.md)"
-  [ "$per" -gt 12288 ] && { echo "FAIL ST_Buffer retiene más de 12 MB por cancelación"; FAIL=1; }
-fi
+per=$((G_BUFFER / HALF))
+echo "     ST_Buffer pgrust: ~${per} kB por cancelación (fuga de GEOS, ver deviations.md)"
+[ "$per" -gt 12288 ] && { echo "FAIL ST_Buffer retiene más de 12 MB por cancelación"; FAIL=1; }
 
 [ $FAIL -eq 0 ] && echo "cancel_test: TODO OK" || echo "cancel_test: HAY FALLOS"
 exit $FAIL

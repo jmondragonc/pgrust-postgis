@@ -9,7 +9,10 @@
 - `cargo build --release -p main_main -p initdb` compila (Cargo.lock actualizado).
 - `cargo test --release -p contrib_postgis`: 18/18.
 - Comparador completo contra el oráculo, con `i2-cancel` e `i2-indice` ya fusionadas (2026-12-21): 88462/88471, sin caídas del servidor; las 9 restantes son `ST_IsRing` sobre curvas (desviación documentada).
-- `tests/postgis/cancel_test.sh`: comportamiento idéntico a PostGIS C, más prueba de dos sesiones concurrentes (la sesión larga no se ve afectada por cancelaciones de otra) y medición de RSS tras 50 cancelaciones. El control de RSS de `ST_UnaryUnion` (límite 25 MB) es ruidoso con la máquina cargada: una corrida en paralelo con el comparador dio +31,5 MB y falló; en servidor recién arrancado y sin carga da +10,5 MB y pasa. Una medición aparte de 60 cancelaciones seguidas no mostró crecimiento (246 a 233 MB).
+- `tests/postgis/cancel_test.sh`: comportamiento idéntico a PostGIS C, más prueba de dos sesiones concurrentes (la sesión larga no se ve afectada por cancelaciones de otra) y tendencia del RSS: 10 cancelaciones de calentamiento y, en las 50 siguientes, mediana de la primera mitad contra la de la segunda. Antes comparaba solo inicio y fin, y contaba como fuga la subida única con que el asignador llena sus arenas. Corrida del 2026-12-22: `ST_UnaryUnion` +268 kB (límite 10 MB); `ST_Buffer` 5,6 MB por cancelación, la fuga conocida de GEOS, que confirma que la medición detecta fugas.
+- Comparador con las seis funciones nuevas (2026-12-22): 103112/104875; las 1763 restantes son geometrías curvas.
+- Imagen Docker (`docker/build-image.sh`): reemplazo de `postgis/postgis:18-3.6` con el mismo entrypoint. Probada con roles y scripts de inicio propios, `pg_trgm`, `unaccent`, `pg_stat_statements`, `vector`, reinicio con datos y rechazo de clave incorrecta. No trae `postgis_topology` ni `postgis_tiger_geocoder`.
+- Migración con `pg_dump` desde PostgreSQL 17 + PostGIS 3.7 (93 tablas, 309 747 filas, 250 índices): 92 tablas idénticas; en la otra cambian 14 filas de una columna `tsvector` generada con `unaccent`, porque las reglas de `unaccent` de PostgreSQL 18 son más amplias que las de 17 (PostgreSQL 18 en C da lo mismo que pgrust). Si el origen tiene `postgis_topology`, hay que excluirla de la lista de `pg_restore`.
 
 ## Siguientes pasos
 
