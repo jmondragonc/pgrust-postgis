@@ -5077,6 +5077,7 @@ dependencies = [
  "adt_regproc",
  "arrayfuncs",
  "bufmgr",
+ "cc",
  "clauses",
  "commands_analyze",
  "datum",

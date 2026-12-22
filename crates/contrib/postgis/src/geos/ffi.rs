@@ -201,3 +201,95 @@ extern "C" {
     pub fn GEOSTopologyPreserveSimplify_r(h: Handle, g: *const Geometry, tol: c_double) -> *mut Geometry;
     pub fn GEOSNormalize_r(h: Handle, g: *mut Geometry) -> c_int;
 }
+
+/// `GEOSQueryCallback` de STRtree.
+pub type QueryCallback = unsafe extern "C" fn(item: *mut c_void, userdata: *mut c_void);
+pub type STRtree = c_void;
+
+// Operaciones de `rest.rs` y `cluster.rs`.
+extern "C" {
+    pub fn GEOSLineMerge_r(h: Handle, g: *const Geometry) -> *mut Geometry;
+    pub fn GEOSLineMergeDirected_r(h: Handle, g: *const Geometry) -> *mut Geometry;
+    pub fn GEOSPolygonize_r(h: Handle, geoms: *const *const Geometry, n: c_uint) -> *mut Geometry;
+    pub fn GEOSBuildArea_r(h: Handle, g: *const Geometry) -> *mut Geometry;
+    pub fn GEOSNode_r(h: Handle, g: *const Geometry) -> *mut Geometry;
+    pub fn GEOSSnap_r(h: Handle, a: *const Geometry, b: *const Geometry, tol: c_double) -> *mut Geometry;
+    pub fn GEOSSharedPaths_r(h: Handle, a: *const Geometry, b: *const Geometry) -> *mut Geometry;
+    pub fn GEOSClipByRect_r(
+        h: Handle,
+        g: *const Geometry,
+        xmin: c_double,
+        ymin: c_double,
+        xmax: c_double,
+        ymax: c_double,
+    ) -> *mut Geometry;
+    pub fn GEOSOffsetCurve_r(
+        h: Handle,
+        g: *const Geometry,
+        width: c_double,
+        quadsegs: c_int,
+        join: c_int,
+        mitre: c_double,
+    ) -> *mut Geometry;
+    pub fn GEOSGeom_setPrecision_r(h: Handle, g: *const Geometry, grid: c_double, flags: c_int) -> *mut Geometry;
+    pub fn GEOSRelatePatternMatch_r(h: Handle, mat: *const c_char, pat: *const c_char) -> c_char;
+    pub fn GEOSConcaveHull_r(h: Handle, g: *const Geometry, ratio: c_double, holes: c_uint) -> *mut Geometry;
+    pub fn GEOSConcaveHullOfPolygons_r(
+        h: Handle,
+        g: *const Geometry,
+        ratio: c_double,
+        tight: c_uint,
+        holes: c_uint,
+    ) -> *mut Geometry;
+    pub fn GEOSPolygonHullSimplify_r(h: Handle, g: *const Geometry, outer: c_uint, param: c_double) -> *mut Geometry;
+    pub fn GEOSDelaunayTriangulation_r(h: Handle, g: *const Geometry, tol: c_double, only_edges: c_int) -> *mut Geometry;
+    pub fn GEOSConstrainedDelaunayTriangulation_r(h: Handle, g: *const Geometry) -> *mut Geometry;
+    pub fn GEOSVoronoiDiagram_r(
+        h: Handle,
+        g: *const Geometry,
+        env: *const Geometry,
+        tol: c_double,
+        only_edges: c_int,
+    ) -> *mut Geometry;
+    pub fn GEOSMinimumRotatedRectangle_r(h: Handle, g: *const Geometry) -> *mut Geometry;
+    pub fn GEOSMaximumInscribedCircle_r(h: Handle, g: *const Geometry, tol: c_double) -> *mut Geometry;
+    pub fn GEOSLargestEmptyCircle_r(
+        h: Handle,
+        g: *const Geometry,
+        boundary: *const Geometry,
+        tol: c_double,
+    ) -> *mut Geometry;
+    pub fn GEOSGeomGetStartPoint_r(h: Handle, g: *const Geometry) -> *mut Geometry;
+    pub fn GEOSGeomGetEndPoint_r(h: Handle, g: *const Geometry) -> *mut Geometry;
+    pub fn GEOSDistance_r(h: Handle, a: *const Geometry, b: *const Geometry, d: *mut c_double) -> c_int;
+    pub fn GEOSMinimumClearance_r(h: Handle, g: *const Geometry, d: *mut c_double) -> c_int;
+    pub fn GEOSMinimumClearanceLine_r(h: Handle, g: *const Geometry) -> *mut Geometry;
+    pub fn GEOSHausdorffDistance_r(h: Handle, a: *const Geometry, b: *const Geometry, d: *mut c_double) -> c_int;
+    pub fn GEOSHausdorffDistanceDensify_r(
+        h: Handle,
+        a: *const Geometry,
+        b: *const Geometry,
+        frac: c_double,
+        d: *mut c_double,
+    ) -> c_int;
+    pub fn GEOSFrechetDistance_r(h: Handle, a: *const Geometry, b: *const Geometry, d: *mut c_double) -> c_int;
+    pub fn GEOSFrechetDistanceDensify_r(
+        h: Handle,
+        a: *const Geometry,
+        b: *const Geometry,
+        frac: c_double,
+        d: *mut c_double,
+    ) -> c_int;
+    pub fn GEOSPreparedIntersectsXY_r(h: Handle, p: *const Prepared, x: c_double, y: c_double) -> c_char;
+    pub fn GEOSCoverageUnion_r(h: Handle, g: *const Geometry) -> *mut Geometry;
+    pub fn GEOSSTRtree_create_r(h: Handle, capacity: usize) -> *mut STRtree;
+    pub fn GEOSSTRtree_insert_r(h: Handle, t: *mut STRtree, g: *const Geometry, item: *mut c_void);
+    pub fn GEOSSTRtree_query_r(
+        h: Handle,
+        t: *mut STRtree,
+        g: *const Geometry,
+        cb: QueryCallback,
+        userdata: *mut c_void,
+    );
+    pub fn GEOSSTRtree_destroy_r(h: Handle, t: *mut STRtree);
+}

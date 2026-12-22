@@ -5,9 +5,11 @@
 //! Los backends de pgrust son hilos de un mismo proceso: el contexto GEOS
 //! (`GEOS_init_r`) es uno por hilo, en un `thread_local!`.
 
+pub mod cluster;
 pub mod ffi;
 pub mod ops;
 pub mod predicates;
+pub mod rest;
 
 use std::cell::{Cell, RefCell};
 use std::ffi::{c_char, c_void, CStr};
@@ -510,5 +512,5 @@ pub fn lookup(name: &str) -> Option<types_fmgr::PGFunction> {
     if let Some(f) = predicates::lookup(name) {
         return Some(f);
     }
-    ops::lookup(name)
+    ops::lookup(name).or_else(|| rest::lookup(name)).or_else(|| cluster::lookup(name))
 }
