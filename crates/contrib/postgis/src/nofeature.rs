@@ -24,6 +24,7 @@ pub const GEOS_SYMBOLS: &[&str] = &[
     "coveredby",
     "containsproperly",
     "ST_Equals",
+    "LWGEOM_dfullywithin",
     "relate_pattern",
     "relate_full",
     "ST_Intersection",

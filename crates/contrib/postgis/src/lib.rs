@@ -20,6 +20,8 @@ pub mod nofeature;
 pub mod transform;
 pub mod measures;
 pub mod measures_fc;
+pub mod crossing;
+pub mod crossing_fc;
 pub mod boxes;
 pub mod gist;
 pub mod supportfn;
@@ -696,6 +698,9 @@ fn lookup(name: &str) -> Option<PGFunction> {
         "LWGEOM_mem_size" => w!(fc_lwgeom_mem_size),
         _ => {
             if let Some(f) = gist::lookup(name) {
+                return Some(f);
+            }
+            if let Some(f) = crossing_fc::lookup(name) {
                 return Some(f);
             }
             if let Some(f) = measures_fc::lookup(name) {
