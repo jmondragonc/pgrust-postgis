@@ -75,16 +75,39 @@ El resto del comportamiento implementado se verifica byte a byte con
   resultado ordenado es el mismo. El sortsupport de GiST 2D sí está
   (`geometry_gist_sortsupport_2d`), porque cambia la forma del árbol
   (construcción ordenada) y con ella los resultados con geometrías vacías.
-- Operadores y funciones no implementados aquí: `<->` (necesita `ST_Distance`,
-  que es del módulo de GEOS/medidas), `<<->>` (`gserialized_distance_nd`),
-  `|=|` (`geometry_distance_cpa`) y las clases BRIN y SP-GiST.
-- `postgis_index_supportfn` (prosupport de `ST_Intersects`, `ST_DWithin`...)
-  no se implementa: esas funciones no existen en esta rama.
+- Operadores y funciones no implementados: `<<->>` (`gserialized_distance_nd`),
+  `|=|` (`geometry_distance_cpa`) y las clases BRIN y SP-GiST. (`<->` y `<#>`
+  de geometry y geography, el KNN y `postgis_index_supportfn` sí están, ver
+  "Tareas cruzadas de índices".)
 - `box2df_in` y `gidx_in` responden `FEATURE_NOT_SUPPORTED` (en PostGIS
   también fallan: "function ... not implemented").
-- El bbox de un geometry geodésico sin caja guardada no se calcula en esta
-  rama (depende del tipo `geography`): se trata como sin caja.
+- El bbox de una geography sin caja guardada (p. ej. un punto) se calcula
+  como la caja geocéntrica (ver "Tareas cruzadas de índices").
 - Las estadísticas ND/2D (`gserialized_analyze_nd`) usan el mismo muestreo
   que el ANALYZE de pgrust; las estadísticas estándar (MCV, histograma,
   correlación) se calculan antes con `VacAttrStats::std_typanalyze_then`
   (cambio genérico en `commands_analyze`).
+
+## Tareas cruzadas de índices (rama `i2-indice`)
+
+- `postgis_index_supportfn` está implementada (`src/supportfn.rs`) sobre el
+  soporte de `prosupport` que el núcleo ya tenía; el núcleo solo ganó dos
+  extensiones genéricas (ver `core-hooks.md` §3). Reproduce `ST_Intersects`,
+  `ST_DWithin`, `ST_Contains`, `ST_Within`, `ST_Touches`, `ST_ContainsProperly`,
+  `ST_CoveredBy`, `ST_Covers`, `ST_Overlaps`, `ST_Crosses` y `ST_Equals` (geometry y,
+  donde C lo permite, geography), con índices GiST 2D y ND, y la selectividad
+  (`SupportRequestSelectivity`).
+- Las funciones `ST_3DIntersects`, `ST_3DDWithin`, `ST_3DDFullyWithin`,
+  `ST_DFullyWithin`, `ST_OrderingEquals` y `ST_LineCrossingDirection` no existen
+  todavía en pgrust (sus símbolos C no están portados), así que no tienen soporte
+  de índice ni casos de prueba; el generador de SQL no las emite y por eso
+  `pg_proc.prosupport <> 0` cuenta 6 funciones menos que en el oráculo.
+  `postgis_index_supportfn` ya incluye sus entradas (`INDEXABLE`), de modo que
+  funcionarán en cuanto se porten.
+- `ST_EstimatedExtent` (las 3 firmas) lee la raíz del índice GiST con el mismo
+  procedimiento que C (`spatial_index_read_extent`) o, sin índice, el extent de
+  `gserialized_analyze_nd`; para geography convierte la caja geocéntrica
+  (`gbox_geocentric_get_gbox_cartesian`).
+- El bbox de una geography sin caja guardada (puntos) se calcula como caja
+  geocéntrica con `gbox_float_round`; antes se trataba como "sin caja", lo que
+  rompía el KNN (`index returned tuples in wrong order`) y las estadísticas.

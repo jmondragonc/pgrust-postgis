@@ -45,9 +45,9 @@ const O_HCELLS: usize = 17;
 const O_COVERED: usize = 18;
 
 #[derive(Clone, Copy, Default, Debug)]
-struct NdBox {
-    min: [f32; ND_DIMS],
-    max: [f32; ND_DIMS],
+pub(super) struct NdBox {
+    pub(super) min: [f32; ND_DIMS],
+    pub(super) max: [f32; ND_DIMS],
 }
 
 #[derive(Clone, Copy, Default)]
@@ -56,7 +56,7 @@ struct NdIBox {
     max: [i32; ND_DIMS],
 }
 
-struct NdStats(Vec<f32>);
+pub(super) struct NdStats(Vec<f32>);
 
 impl NdStats {
     fn ndims_f(&self) -> f32 {
@@ -67,6 +67,9 @@ impl NdStats {
     }
     fn size(&self, d: usize) -> f32 {
         self.0[O_SIZE + d]
+    }
+    pub(super) fn extent_pub(&self) -> NdBox {
+        self.extent()
     }
     fn extent(&self) -> NdBox {
         let mut b = NdBox::default();
@@ -191,6 +194,14 @@ fn gbox_ndims(g: &GBox) -> usize {
         d += 1;
     }
     d
+}
+
+/// geography: la caja es siempre geocéntrica X/Y/Z (`FLAGS_GET_GEODETIC` en C).
+fn geodetic_dims(payload: &[u8], gbox: &mut GBox) {
+    if crate::gser::header(payload).map(|h| h.is_geodetic()).unwrap_or(false) {
+        gbox.z = true;
+        gbox.m = false;
+    }
 }
 
 fn nd_box_from_gbox(g: &GBox) -> NdBox {
@@ -474,6 +485,7 @@ fn compute_stats_mode(
         let pv = unsafe { types_fmgr::datum_varlena_packed(d, mcx)? };
         let payload = pv.data();
         let Some(mut gbox) = get_gbox(payload) else { continue };
+        geodetic_dims(payload, &mut gbox);
         if mode == 2 {
             gbox.z = false;
             gbox.m = false;
@@ -839,9 +851,10 @@ fn sel_internal<'mcx>(
     }
     // SAFETY: constante geometry no nula.
     let pv = unsafe { types_fmgr::datum_varlena_packed(c.constvalue, run.mcx)? };
-    let Some(search_box) = get_gbox(pv.data()) else {
+    let Some(mut search_box) = get_gbox(pv.data()) else {
         return Ok(0.0);
     };
+    geodetic_dims(pv.data(), &mut search_box);
     if vardata.stats.is_none() {
         return Ok(DEFAULT_ND_SEL);
     }
@@ -856,6 +869,32 @@ fn sel_nd<'mcx>(run: &mut PlannerRun<'mcx>, r: &RestrictionEstimatorArgs<'_>) ->
     sel_internal(run, r, 0)
 }
 
+/// `gserialized_joinsel_internal` de C: sin las comprobaciones de nº de
+/// argumentos ni de tipo de join que hace `gserialized_gist_joinsel`. Es el
+/// camino de `postgis_index_supportfn` (la función tiene 2 o 3 argumentos y el
+/// join puede ser de cualquier tipo).
+fn joinsel_internal_raw<'mcx>(
+    run: &mut PlannerRun<'mcx>,
+    req: &JoinEstimatorArgs<'_, 'mcx>,
+    mode: i32,
+) -> PgResult<f64> {
+    let Some(sjinfo) = req.sjinfo else { return Ok(DEFAULT_ND_JOINSEL) };
+    // C usa linitial/lsecond sobre los argumentos de la función (pueden ser 3,
+    // p. ej. ST_DWithin): solo los dos primeros.
+    if req.args.len() < 2 {
+        return Ok(DEFAULT_ND_JOINSEL);
+    }
+    let (v1, v2, _rev) = get_join_variables(run, &req.args[..2], sjinfo)?;
+    if v1.var.is_none() || v2.var.is_none() {
+        return Ok(DEFAULT_ND_JOINSEL);
+    }
+    let (Some(s1), Some(s2)) = (slot_stats(&v1, mode)?, slot_stats(&v2, mode)?) else {
+        return Ok(DEFAULT_ND_JOINSEL);
+    };
+    Ok(estimate_join_selectivity(&s1, &s2))
+}
+
+/// `gserialized_gist_joinsel`: valida y delega.
 fn joinsel_internal<'mcx>(
     run: &mut PlannerRun<'mcx>,
     req: &JoinEstimatorArgs<'_, 'mcx>,
@@ -867,15 +906,11 @@ fn joinsel_internal<'mcx>(
     if req.jointype != types_pathnodes::JOIN_INNER {
         return Ok(DEFAULT_ND_JOINSEL);
     }
-    let Some(sjinfo) = req.sjinfo else { return Ok(DEFAULT_ND_JOINSEL) };
-    let (v1, v2, _rev) = get_join_variables(run, req.args, sjinfo)?;
-    if v1.var.is_none() || v2.var.is_none() {
-        return Ok(DEFAULT_ND_JOINSEL);
-    }
-    let (Some(s1), Some(s2)) = (slot_stats(&v1, mode)?, slot_stats(&v2, mode)?) else {
-        return Ok(DEFAULT_ND_JOINSEL);
-    };
-    Ok(estimate_join_selectivity(&s1, &s2))
+    joinsel_internal_raw(run, req, mode)
+}
+
+fn joinsel_internal_2d<'mcx>(run: &mut PlannerRun<'mcx>, r: &JoinEstimatorArgs<'_, 'mcx>) -> PgResult<f64> {
+    joinsel_internal_raw(run, r, 2)
 }
 
 fn joinsel_2d<'mcx>(run: &mut PlannerRun<'mcx>, r: &JoinEstimatorArgs<'_, 'mcx>) -> PgResult<f64> {
@@ -940,7 +975,7 @@ fn get_nd_stats(
     Ok(None)
 }
 
-fn get_nd_stats_by_name(
+pub(super) fn get_nd_stats_by_name(
     fcinfo: &Fcinfo,
     relid: types_core::Oid,
     att: &str,
@@ -1025,6 +1060,7 @@ fn unused(fcinfo: &Fcinfo) -> PgResult<Datum> {
 pub fn lookup(name: &str) -> Option<PGFunction> {
     Some(match name {
         "gserialized_analyze_nd" => fc_analyze_nd,
+        "gserialized_estimated_extent" => super::extent::fc_estimated_extent,
         "gserialized_gist_sel_2d" | "gserialized_gist_sel_nd" => fc_sel_stub,
         "gserialized_gist_joinsel_2d" | "gserialized_gist_joinsel_nd" => fc_joinsel_stub,
         "_postgis_gserialized_stats" => fc_postgis_stats,
@@ -1037,6 +1073,8 @@ pub fn lookup(name: &str) -> Option<PGFunction> {
 pub fn register() {
     planner::ext_selfuncs::register_restriction_estimator("gserialized_gist_sel_2d", sel_2d);
     planner::ext_selfuncs::register_restriction_estimator("gserialized_gist_sel_nd", sel_nd);
+    // Para `postgis_index_supportfn` (C llama a gserialized_joinsel_internal).
+    planner::ext_selfuncs::register_join_estimator("gserialized_joinsel_internal_2d", joinsel_internal_2d);
     planner::ext_selfuncs::register_join_estimator("gserialized_gist_joinsel_2d", joinsel_2d);
     planner::ext_selfuncs::register_join_estimator("gserialized_gist_joinsel_nd", joinsel_nd);
 }

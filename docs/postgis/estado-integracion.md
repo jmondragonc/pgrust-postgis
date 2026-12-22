@@ -13,6 +13,13 @@
 
 ## Siguientes pasos
 
-1. Tareas cruzadas: geography `&&` / `gist_geography_ops` / `<->` (el SQL ya los emite, falta probarlos contra el oráculo) / GeoJSON / ST_Centroid; geometry `<->` y KNN; `postgis_index_supportfn` (revisar si el núcleo soporta `prosupport`; si no, implementarlo genérico y documentarlo en `core-hooks.md`); `ST_EstimatedExtent`.
+1. Tareas cruzadas de índices (rama `i2-indice`, hechas): geometry `<->`/`<#>` y KNN, geography `&&`/`gist_geography_ops`/`<->`/KNN, `postgis_index_supportfn` (prosupport ya existía en el núcleo; se añadió `index_relid` a la petición y `SelectivityTarget`, ver `core-hooks.md` §3) y `ST_EstimatedExtent` (3 firmas). Casos: `tests/postgis/cases/index_*.sql` (generador `gen_index.py`). Seis funciones sin portar (ST_3DIntersects, ST_3DDWithin, ST_3DDFullyWithin, ST_DFullyWithin, ST_OrderingEquals, ST_LineCrossingDirection) en `deviations.md`. Pendiente de la lista original: GeoJSON / ST_Centroid.
 2. ~~Memoria al cancelar~~ — diagnosticado (rama `i2-cancel`): fuga de `MCIndexNoder` de GEOS 3.14.1 en `ST_Buffer` interrumpido (no es RAII nuestro ni retención de glibc); detalle y medición en `deviations.md`. Sin arreglo posible en el contrib; queda vigilar el RSS y actualizar GEOS cuando lo corrijan.
 3. ~~Cancelación por hilo~~ — hecho (rama `i2-cancel`): callback de interrupción por contexto GEOS (`GEOSContext_setInterruptCallback_r`); prueba de dos sesiones en `tests/postgis/cancel_test.sh`.
+
+## Estado de la rama `i2-indice` (tareas cruzadas de índices)
+
+- Hecho y verificado: KNN geometry, geography (`&&`, `<->`, KNN), `postgis_index_supportfn`, `ST_EstimatedExtent`. Comparador de los casos nuevos `index_*`: 805/805 coinciden (extent 49, geography 146, knn_geometry 161, support 449). `measures_basic` 3926/3926.
+- Última corrida completa (88471 casos): 88378 coinciden; los 89 `error-vs-valor` y 4 `difieren` salvo los 9 ST_IsRing en curvas (documentados) vinieron de un aborto del servidor (ST_DWithin en JOIN, ya corregido en el último commit) y de cortes de conexión externos; los archivos afectados (`index_support`, `measures_basic`) se repitieron después en limpio con 0 diferencias. No se repitió la corrida completa tras el último arreglo.
+- En curso: nada sin commitear.
+- Siguiente paso exacto: repetir la corrida completa (`diff.py --setup -j 8 --pgrust ...:55442`, ~2 h), correr `cargo test -p contrib_postgis` (línea base 18/18) y portar las 6 funciones pendientes (ver `deviations.md`); luego GeoJSON / ST_Centroid.

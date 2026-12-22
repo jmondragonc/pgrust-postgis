@@ -165,6 +165,27 @@ fn peek_gbox(p: &[u8]) -> Option<GBox> {
     None
 }
 
+/// `lwgeom_calculate_gbox_geodetic` + `gbox_float_round`.
+pub fn geodetic_gbox_rounded(g: &crate::lw::Geom) -> Option<GBox> {
+    if g.is_empty() {
+        return None;
+    }
+    let gb = crate::geography::ops::gbox_geodetic(g).ok()??;
+    let mut b = GBox {
+        z: g.z,
+        m: g.m,
+        xmin: gb.xmin,
+        xmax: gb.xmax,
+        ymin: gb.ymin,
+        ymax: gb.ymax,
+        zmin: gb.zmin,
+        zmax: gb.zmax,
+        ..Default::default()
+    };
+    gbox_float_round(&mut b);
+    Some(b)
+}
+
 /// `gserialized_get_gbox_p`: caja flotante almacenada, o la deducida; `None`
 /// si no hay caja (vacía o no calculable).
 pub fn get_gbox(p: &[u8]) -> Option<GBox> {
@@ -176,8 +197,10 @@ pub fn get_gbox(p: &[u8]) -> Option<GBox> {
     }
     let h = gser::header(p).ok()?;
     if h.is_geodetic() {
-        // La caja geocéntrica de geography la calcula el módulo de geography.
-        return None;
+        // geography sin caja guardada: caja geocéntrica con `gbox_float_round`
+        // (x/y siempre; z solo si la geometría tiene Z).
+        let g = gser::deserialize(p).ok()?;
+        return geodetic_gbox_rounded(&g);
     }
     let g = gser::deserialize(p).ok()?;
     if g.is_empty() {
@@ -703,6 +726,25 @@ pub fn get_gidx(p: &[u8]) -> Option<Gidx> {
         return Some(g);
     }
     let gm = gser::deserialize(p).ok()?;
+    if h.is_geodetic() {
+        // geography sin caja guardada (p. ej. un punto): caja geocéntrica
+        // (`lwgeom_calculate_gbox_geodetic`).
+        if gm.is_empty() {
+            return None;
+        }
+        let gb = crate::geography::ops::gbox_geodetic(&gm).ok()??;
+        let b = GBox {
+            z: true,
+            xmin: gb.xmin,
+            xmax: gb.xmax,
+            ymin: gb.ymin,
+            ymax: gb.ymax,
+            zmin: gb.zmin,
+            zmax: gb.zmax,
+            ..Default::default()
+        };
+        return Some(gidx_from_gbox(&b, true));
+    }
     let mut b = lw::calc_gbox(&gm)?;
     if gm.is_empty() {
         return None;

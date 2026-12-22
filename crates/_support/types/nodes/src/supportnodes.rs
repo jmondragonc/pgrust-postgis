@@ -22,7 +22,20 @@ pub struct SupportRequestRows<'mcx> {
 
 // operator oid -> selectivity; errors propagate through the fmgr call.
 pub type SelectivityEstimator<'a> =
-    dyn FnMut(Oid) -> Result<f64, alloc::boxed::Box<types_error::PgError>> + 'a;
+    dyn for<'n> FnMut(SelectivityTarget<'n>) -> Result<f64, alloc::boxed::Box<types_error::PgError>> + 'a;
+
+/// What the support function asks the planner to estimate with, using the
+/// arguments/context of the request being answered.
+#[derive(Clone, Copy, Debug)]
+pub enum SelectivityTarget<'n> {
+    /// restriction_selectivity / join_selectivity of this operator (C: the
+    /// support function calling `restriction_selectivity(root, opno, ...)`).
+    Operator(Oid),
+    /// The estimator registered under this `prosrc` symbol
+    /// (`planner::ext_selfuncs`), called directly (C: the support function
+    /// calling its own estimator routine with `req->root`, `req->args`, ...).
+    Registered(&'n str),
+}
 
 // C carries root/args/inputcollid/varRelid/jointype/sjinfo so the callee can
 // invoke restriction_selectivity/join_selectivity itself; this port's planner
@@ -102,6 +115,11 @@ pub struct SupportRequestIndexCondition<'mcx> {
     pub opfamily: Oid,
     pub indexcollation: Oid,
     pub lossy: bool,
+    // Range-table index of the relation the index belongs to (C reaches it
+    // through `req->index->rel->relid`); lets a support function decide
+    // whether an expression is a pseudo-constant for that index
+    // (is_pseudo_constant_for_index).
+    pub index_relid: u32,
 }
 
 /// C SupportRequestModifyInPlace: may `funcid` modify the PARAM_EXTERN
@@ -161,7 +179,29 @@ impl<'mcx> SupportRequestIndexCondition<'mcx> {
             opfamily,
             indexcollation,
             lossy: true,
+            index_relid: 0,
         }
+    }
+
+    pub fn with_index_relid(mut self, index_relid: u32) -> Self {
+        self.index_relid = index_relid;
+        self
+    }
+}
+
+/// Demux a prosupport request pointer by its leading tag.
+///
+/// # Safety
+/// Same contract as [`support_request_rows_mut`].
+pub unsafe fn support_request_index_condition_mut<'a, 'mcx>(
+    p: *mut (),
+) -> Option<&'a mut SupportRequestIndexCondition<'mcx>> {
+    // SAFETY: caller contract — tag-first node, live and exclusive.
+    unsafe {
+        if *p.cast::<NodeTag>() != NodeTag::T_SupportRequestIndexCondition {
+            return None;
+        }
+        Some(&mut *p.cast::<SupportRequestIndexCondition<'mcx>>())
     }
 }
 

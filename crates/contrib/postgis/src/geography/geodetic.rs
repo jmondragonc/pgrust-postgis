@@ -924,3 +924,59 @@ pub fn gbox_pt_outside(gbox: &GB) -> Option<(f64, f64)> {
     }
     None
 }
+
+/// `gbox_geocentric_get_gbox_cartesian`: caja plana (lon/lat en grados) que
+/// contiene el volumen geocéntrico `g`. Devuelve (xmin, ymin, xmax, ymax).
+pub fn gbox_geocentric_get_gbox_cartesian(g: &GB) -> (f64, f64, f64, f64) {
+    let corners_raw = [
+        (g.xmin, g.ymin, g.zmin),
+        (g.xmax, g.ymin, g.zmin),
+        (g.xmin, g.ymax, g.zmin),
+        (g.xmax, g.ymax, g.zmin),
+        (g.xmin, g.ymin, g.zmax),
+        (g.xmax, g.ymin, g.zmax),
+        (g.xmin, g.ymax, g.zmax),
+        (g.xmax, g.ymax, g.zmax),
+    ];
+    let mut corners = [P3::default(); 8];
+    let mut cap_center = P3::default();
+    for (i, c) in corners_raw.iter().enumerate() {
+        corners[i] = P3 { x: c.0, y: c.1, z: c.2 };
+        normalize(&mut corners[i]);
+        cap_center.x += corners[i].x;
+        cap_center.y += corners[i].y;
+        cap_center.z += corners[i].z;
+    }
+    normalize(&mut cap_center);
+    let mut furthest_angle = 0.0f64;
+    for c in corners.iter() {
+        let angle = vector_angle(&cap_center, c);
+        if angle > furthest_angle {
+            furthest_angle = angle;
+        }
+    }
+    let cap_angle = furthest_angle;
+    let cap_center_g = cart2geog(&cap_center);
+    let mut all_longitudes = false;
+    let (mut lon0, mut lon1) = (-PI, PI);
+    let mut lat0 = cap_center_g.lat - cap_angle;
+    if lat0 <= -FRAC_PI_2 {
+        lat0 = -FRAC_PI_2;
+        all_longitudes = true;
+    }
+    let mut lat1 = cap_center_g.lat + cap_angle;
+    if lat1 >= FRAC_PI_2 {
+        lat1 = FRAC_PI_2;
+        all_longitudes = true;
+    }
+    if !all_longitudes {
+        let sin_a = cap_angle.sin();
+        let sin_c = cap_center_g.lat.cos();
+        if sin_a <= sin_c {
+            let angle_a = (sin_a / sin_c).asin();
+            lon0 = rem(cap_center_g.lon - angle_a, 2.0 * PI);
+            lon1 = rem(cap_center_g.lon + angle_a, 2.0 * PI);
+        }
+    }
+    (rad2deg(lon0), rad2deg(lat0), rad2deg(lon1), rad2deg(lat1))
+}

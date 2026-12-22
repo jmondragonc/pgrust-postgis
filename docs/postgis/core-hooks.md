@@ -97,6 +97,35 @@ fn compute_gserialized_stats(s: &mut VacAttrStats<'_>, src: &FetchSource<'_, '_>
 }
 ```
 
+## 3. Planner support functions (`prosupport`)
+
+pgrust already delivers `prosupport` requests through fmgr (a pointer to a
+tag-first `types_nodes::supportnodes` node in `arg 0`), as C does. The
+PostGIS port (`postgis_index_supportfn`, `crates/contrib/postgis/src/supportfn.rs`)
+needed two generic additions; nothing here is PostGIS specific.
+
+* `SupportRequestIndexCondition` gained `index_relid: u32` (range-table index of
+  the relation the index belongs to; C reaches it as `req->index->rel->relid`).
+  A support function needs it to implement `is_pseudo_constant_for_index`
+  (no volatile functions, no Vars of that relation). The planner fills it in
+  `indxpath::get_index_clause_from_support`. New demux helper
+  `supportnodes::support_request_index_condition_mut(ptr)` (same contract as the
+  existing `support_request_*_mut`).
+* `SupportRequestSelectivity::estimate` now takes a `SelectivityTarget`:
+  `Operator(oid)` (the previous behaviour: `restriction_selectivity` /
+  `join_selectivity` of that operator over the request's arguments) or
+  `Registered(name)`, which calls the estimator registered under that `prosrc`
+  symbol (`planner::ext_selfuncs`) directly with the request's planner context.
+  The second form is how a support function reproduces C code that calls its own
+  estimator routine with `req->root`/`req->args` without going through an
+  operator (and without the argument-count / join-type guards of the operator
+  entry point). The only other caller (`test_regress`) was updated.
+
+Returning the index clause: the support function builds the bare index qual
+(`OpExpr`, or `OpExpr` over a `FuncExpr` for `ST_DWithin`) in the call's result
+memory context (the planner context) and returns the `List` node pointer; `lossy`
+is set on the request. `indxpath` wraps each expression in a `RestrictInfo`.
+
 ## Tests
 
 * `planner`: `ext_selfuncs::tests` (registry), compile-time signature checks.

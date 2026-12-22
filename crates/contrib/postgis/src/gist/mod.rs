@@ -5,6 +5,7 @@
 pub mod bbox;
 pub mod btree;
 pub mod estimate;
+pub mod extent;
 pub mod gist2d;
 pub mod gistnd;
 pub mod ops;

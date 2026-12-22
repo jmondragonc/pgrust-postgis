@@ -558,6 +558,18 @@ CREATE OR REPLACE FUNCTION ST_MakeBox2d(geom1 geometry, geom2 geometry)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 1;
 
+CREATE OR REPLACE FUNCTION ST_EstimatedExtent(text,text,text,boolean) RETURNS box2d AS
+	'$libdir/postgis-3', 'gserialized_estimated_extent'
+	LANGUAGE 'c' STABLE STRICT;
+
+CREATE OR REPLACE FUNCTION ST_EstimatedExtent(text,text,text) RETURNS box2d AS
+	'$libdir/postgis-3', 'gserialized_estimated_extent'
+	LANGUAGE 'c' STABLE STRICT;
+
+CREATE OR REPLACE FUNCTION ST_EstimatedExtent(text,text) RETURNS box2d AS
+	'$libdir/postgis-3', 'gserialized_estimated_extent'
+	LANGUAGE 'c' STABLE STRICT;
+
 CREATE OR REPLACE FUNCTION ST_MemSize(geometry)
 	RETURNS integer
 	AS '$libdir/postgis-3', 'LWGEOM_mem_size'
@@ -1288,69 +1300,85 @@ CREATE OR REPLACE FUNCTION _ST_Equals(geom1 geometry, geom2 geometry)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 5000;
 
+CREATE OR REPLACE FUNCTION postgis_index_supportfn (internal)
+	RETURNS internal
+	AS '$libdir/postgis-3', 'postgis_index_supportfn'
+	LANGUAGE 'c';
+
 CREATE OR REPLACE FUNCTION ST_DWithin(geom1 geometry, geom2 geometry, float8)
 	RETURNS boolean
 	AS '$libdir/postgis-3', 'LWGEOM_dwithin'
+	SUPPORT postgis_index_supportfn
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 5000;
 
 CREATE OR REPLACE FUNCTION ST_Touches(geom1 geometry, geom2 geometry)
 	RETURNS boolean
 	AS '$libdir/postgis-3','touches'
+	SUPPORT postgis_index_supportfn
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 5000;
 
 CREATE OR REPLACE FUNCTION ST_Intersects(geom1 geometry, geom2 geometry)
 	RETURNS boolean
 	AS '$libdir/postgis-3','ST_Intersects'
+	SUPPORT postgis_index_supportfn
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 5000;
 
 CREATE OR REPLACE FUNCTION ST_Crosses(geom1 geometry, geom2 geometry)
 	RETURNS boolean
 	AS '$libdir/postgis-3','crosses'
+	SUPPORT postgis_index_supportfn
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 5000;
 
 CREATE OR REPLACE FUNCTION ST_Contains(geom1 geometry, geom2 geometry)
 	RETURNS boolean
 	AS '$libdir/postgis-3','contains'
+	SUPPORT postgis_index_supportfn
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 5000;
 
 CREATE OR REPLACE FUNCTION ST_ContainsProperly(geom1 geometry, geom2 geometry)
 	RETURNS boolean
 	AS '$libdir/postgis-3','containsproperly'
+	SUPPORT postgis_index_supportfn
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 5000;
 
 CREATE OR REPLACE FUNCTION ST_Within(geom1 geometry, geom2 geometry)
 	RETURNS boolean
 	AS '$libdir/postgis-3','within'
+	SUPPORT postgis_index_supportfn
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 5000;
 
 CREATE OR REPLACE FUNCTION ST_Covers(geom1 geometry, geom2 geometry)
 	RETURNS boolean
 	AS '$libdir/postgis-3', 'covers'
+	SUPPORT postgis_index_supportfn
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 5000;
 
 CREATE OR REPLACE FUNCTION ST_CoveredBy(geom1 geometry, geom2 geometry)
 	RETURNS boolean
 	AS '$libdir/postgis-3', 'coveredby'
+	SUPPORT postgis_index_supportfn
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 5000;
 
 CREATE OR REPLACE FUNCTION ST_Overlaps(geom1 geometry, geom2 geometry)
 	RETURNS boolean
 	AS '$libdir/postgis-3','overlaps'
+	SUPPORT postgis_index_supportfn
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 5000;
 
 CREATE OR REPLACE FUNCTION ST_Equals(geom1 geometry, geom2 geometry)
 	RETURNS boolean
 	AS '$libdir/postgis-3','ST_Equals'
+	SUPPORT postgis_index_supportfn
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 5000;
 
@@ -1726,6 +1754,12 @@ CREATE OR REPLACE FUNCTION geography_overlaps(geography, geography)
 	AS '$libdir/postgis-3' ,'gserialized_overlaps'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
 
+CREATE OR REPLACE FUNCTION geography_distance_knn(geography, geography)
+  RETURNS float8
+  AS '$libdir/postgis-3','geography_distance_knn'
+  LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+  COST 100;
+
 CREATE OR REPLACE FUNCTION geography_gist_distance(internal, geography, integer)
 	RETURNS float8
 	AS '$libdir/postgis-3' ,'gserialized_gist_geog_distance'
@@ -1741,6 +1775,12 @@ CREATE OR REPLACE FUNCTION ST_Distance(geog1 geography, geog2 geography, use_sph
 	AS '$libdir/postgis-3','geography_distance'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 5000;
+
+CREATE OR REPLACE FUNCTION _ST_Expand(geography, float8)
+	RETURNS geography
+	AS '$libdir/postgis-3','geography_expand'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
 
 CREATE OR REPLACE FUNCTION _ST_DistanceUnCached(geography, geography, float8, boolean)
 	RETURNS float8
@@ -1870,24 +1910,28 @@ CREATE OR REPLACE FUNCTION _ST_CoveredBy(geog1 geography, geog2 geography)
 CREATE OR REPLACE FUNCTION ST_Covers(geog1 geography, geog2 geography)
 	RETURNS boolean
 	AS '$libdir/postgis-3','geography_covers'
+	SUPPORT postgis_index_supportfn
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 5000;
 
 CREATE OR REPLACE FUNCTION ST_DWithin(geog1 geography, geog2 geography, tolerance float8, use_spheroid boolean DEFAULT true)
 	RETURNS boolean
 	AS '$libdir/postgis-3','geography_dwithin'
+	SUPPORT postgis_index_supportfn
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 5000;
 
 CREATE OR REPLACE FUNCTION ST_CoveredBy(geog1 geography, geog2 geography)
 	RETURNS boolean
 	AS '$libdir/postgis-3','geography_coveredby'
+	SUPPORT postgis_index_supportfn
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 5000;
 
 CREATE OR REPLACE FUNCTION ST_Intersects(geog1 geography, geog2 geography)
 	RETURNS boolean
 	AS '$libdir/postgis-3','geography_intersects'
+	SUPPORT postgis_index_supportfn
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 5000;
 
@@ -2542,6 +2586,11 @@ CREATE OR REPLACE FUNCTION _ST_DistanceTree(geography, geography)
 	AS 'SELECT @extschema@._ST_DistanceTree($1, $2, 0.0, true)'
 	LANGUAGE 'sql' IMMUTABLE STRICT;
 
+CREATE OR REPLACE FUNCTION _ST_DWithinUnCached(geography, geography, float8)
+	RETURNS boolean
+	AS 'SELECT $1 OPERATOR(@extschema@.&&) @extschema@._ST_Expand($2,$3) AND $2 OPERATOR(@extschema@.&&) @extschema@._ST_Expand($1,$3) AND @extschema@._ST_DWithinUnCached($1, $2, $3, true)'
+	LANGUAGE 'sql' IMMUTABLE;
+
 CREATE OR REPLACE FUNCTION ST_Area(text)
 	RETURNS float8 AS
 	$$ SELECT @extschema@.ST_Area($1::@extschema@.geometry);  $$
@@ -2985,6 +3034,11 @@ CREATE OPERATOR && (
 	JOIN = gserialized_gist_joinsel_nd
 );
 
+CREATE OPERATOR <-> (
+  LEFTARG = geography, RIGHTARG = geography, PROCEDURE = geography_distance_knn,
+  COMMUTATOR = '<->'
+);
+
 CREATE OPERATOR && (
   LEFTARG    = geography,
   RIGHTARG   = gidx,
@@ -3144,6 +3198,7 @@ CREATE OPERATOR CLASS gist_geography_ops
 	DEFAULT FOR TYPE geography USING GIST AS
 	STORAGE gidx,
 	OPERATOR 3 &&,
+	OPERATOR 13 <-> FOR ORDER BY pg_catalog.float_ops,
 	FUNCTION 8 geography_gist_distance (internal, geography, integer),
 	FUNCTION 1 geography_gist_consistent (internal, geography, integer),
 	FUNCTION 2 geography_gist_union (bytea, internal),

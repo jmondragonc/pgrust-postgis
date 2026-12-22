@@ -836,7 +836,7 @@ fn fc_test_support_func(_f: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgRes
     // SAFETY (each demux): prosupport contract — arg 0 is a live tag-first
     // support-request node owned by the planner for this call's duration.
     if let Some(req) = unsafe { supportnodes::support_request_selectivity_mut(raw) } {
-        req.selectivity = (req.estimate)(Int4EqualOperator)?;
+        req.selectivity = (req.estimate)(supportnodes::SelectivityTarget::Operator(Int4EqualOperator))?;
         ret = raw as usize;
     }
     if let Some(req) = unsafe { supportnodes::support_request_cost_mut(raw) } {

@@ -22,6 +22,7 @@ pub mod measures;
 pub mod measures_fc;
 pub mod boxes;
 pub mod gist;
+pub mod supportfn;
 pub mod geography;
 pub mod gser;
 pub mod lw;
@@ -648,6 +649,9 @@ macro_rules! w {
 }
 
 fn lookup(name: &str) -> Option<PGFunction> {
+    if let Some(f) = supportfn::lookup(name) {
+        return Some(f);
+    }
     if let Some(f) = geography::lookup(name) {
         return Some(f);
     }
