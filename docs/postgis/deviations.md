@@ -123,9 +123,10 @@ El resto del comportamiento implementado se verifica byte a byte con
   una colección (`MULTIPOINT((1 1),EMPTY)`): C devuelve coordenadas sin
   inicializar (p. ej. `2.66e-308`) y aquí `POINT(0 0)`. Son las diferencias que
   quedan en `medidas_geography.sql` (72).
-- `medidas_cercanos.sql`: 291 diferencias, 290 por geometrías curvas (C mide los
-  arcos; aquí el error de curvas de siempre) y 1 por el punto en el centroide de
-  una cara (variable sin inicializar en C, ver "Tareas cruzadas de índices").
+- `medidas_cercanos.sql`: 1427 diferencias, 1424 por geometrías curvas (C mide
+  los arcos; aquí el error de curvas de siempre) y 3 por el punto en el
+  centroide de una cara (variable sin inicializar en C, ver "Tareas cruzadas de
+  índices").
 - Curvas en `<<->>`, `ST_3DDistance` y compañía: C mide los arcos; aquí el error
   de curvas de siempre (`medidas_tray.sql`, 2 casos).
 - `ST_LocateBetween`/`ST_LocateBetweenElevations` con `offset` distinto de 0 sobre

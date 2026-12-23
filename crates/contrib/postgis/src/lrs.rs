@@ -312,6 +312,10 @@ pub fn measured_line(pa: &PtArray, srid: i32, m_start: f64, m_end: f64) -> Geom 
     let range = m_end - m_start;
     let length = ptarray_length_2d(pa);
     let mut so_far = 0.0;
+    if np == 0 {
+        // Aviso de `getPoint3dz_p` de C sobre una línea vacía.
+        crate::lw::push_notice("lwgeom_api.c [228] called with n=0 and npoints=0".to_string());
+    }
     let mut p1 = p4(pa, 0);
     let mut out = PtArray::new(pa.z, true);
     for i in 0..np {
