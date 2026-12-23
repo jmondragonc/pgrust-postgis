@@ -133,3 +133,10 @@ El resto del comportamiento implementado se verifica byte a byte con
 - `ST_AsGeoJson(record)` con `geom_column` apuntando a una columna que no es
   geometría ni geografía: C la interpreta como geometría y lee basura; aquí es un
   error. No se compara.
+- `ST_AsGeobuf` con geometrías ZM: C escribe x, y, m y deja sin escribir el resto
+  del arreglo de coordenadas (memoria sin inicializar); aquí esos huecos valen 0.
+  Con `geom_name` apuntando a una columna no espacial C lee basura; aquí es un
+  error. No se comparan.
+- Sin portar de este encargo: `ST_GeomFromKML`, `ST_GeomFromGML`,
+  `ST_GMLToSQL` (requieren un analizador XML) ni, fuera de alcance, FlatGeobuf y
+  MARC21.
