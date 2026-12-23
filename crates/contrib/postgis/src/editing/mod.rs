@@ -1,6 +1,7 @@
 //! Edición, transformaciones afines e información (familia «edición»).
 
 mod affine;
+mod casts;
 mod edit;
 mod grid;
 mod simplify;
@@ -20,6 +21,9 @@ pub fn lookup(name: &str) -> Option<PGFunction> {
         return Some(f);
     }
     if let Some(f) = grid::lookup(name) {
+        return Some(f);
+    }
+    if let Some(f) = casts::lookup(name) {
         return Some(f);
     }
     #[cfg(feature = "geos")]

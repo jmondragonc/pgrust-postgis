@@ -191,6 +191,36 @@ CREATE OR REPLACE FUNCTION geometry(geometry, integer, boolean)
 	AS '$libdir/postgis-3','geometry_enforce_typmod'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
 
+CREATE OR REPLACE FUNCTION geometry(point)
+	RETURNS geometry
+	AS '$libdir/postgis-3','point_to_geometry'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION point(geometry)
+	RETURNS point
+	AS '$libdir/postgis-3','geometry_to_point'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry(path)
+	RETURNS geometry
+	AS '$libdir/postgis-3','path_to_geometry'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION path(geometry)
+	RETURNS path
+	AS '$libdir/postgis-3','geometry_to_path'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry(polygon)
+	RETURNS geometry
+	AS '$libdir/postgis-3','polygon_to_geometry'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION polygon(geometry)
+	RETURNS polygon
+	AS '$libdir/postgis-3','geometry_to_polygon'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
 CREATE OR REPLACE FUNCTION ST_X(geometry)
 	RETURNS float8
 	AS '$libdir/postgis-3','LWGEOM_x_point'
@@ -321,6 +351,11 @@ CREATE OR REPLACE FUNCTION _postgis_stats(tbl regclass, att_name text, text defa
 	RETURNS text
 	AS '$libdir/postgis-3', '_postgis_gserialized_stats'
 	LANGUAGE 'c' STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION _postgis_index_extent(tbl regclass, col text)
+	RETURNS box2d
+	AS '$libdir/postgis-3','_postgis_gserialized_index_extent'
+	LANGUAGE 'c' STABLE STRICT;
 
 CREATE OR REPLACE FUNCTION gserialized_gist_sel_2d (internal, oid, internal, integer)
 	RETURNS float8
@@ -581,6 +616,24 @@ CREATE OR REPLACE FUNCTION ST_EstimatedExtent(text,text,text) RETURNS box2d AS
 CREATE OR REPLACE FUNCTION ST_EstimatedExtent(text,text) RETURNS box2d AS
 	'$libdir/postgis-3', 'gserialized_estimated_extent'
 	LANGUAGE 'c' STABLE STRICT;
+
+CREATE OR REPLACE FUNCTION postgis_addbbox(geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3','LWGEOM_addBBOX'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION postgis_dropbbox(geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3','LWGEOM_dropBBOX'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION postgis_hasbbox(geometry)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'LWGEOM_hasBBOX'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
 
 CREATE OR REPLACE FUNCTION ST_QuantizeCoordinates(g geometry, prec_x int, prec_y int DEFAULT NULL, prec_z int DEFAULT NULL, prec_m int DEFAULT NULL)
 	RETURNS geometry
@@ -882,6 +935,11 @@ CREATE OR REPLACE FUNCTION ST_GeomFromEWKT(text)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
+CREATE OR REPLACE FUNCTION postgis_cache_bbox()
+	RETURNS trigger
+	AS '$libdir/postgis-3', 'cache_bbox'
+	LANGUAGE 'c';
+
 CREATE OR REPLACE FUNCTION ST_MakePoint(float8, float8)
 	RETURNS geometry
 	AS '$libdir/postgis-3', 'LWGEOM_makepoint'
@@ -1072,6 +1130,12 @@ CREATE OR REPLACE FUNCTION box3d(geometry)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
+CREATE OR REPLACE FUNCTION box(geometry)
+	RETURNS box
+	AS '$libdir/postgis-3','LWGEOM_to_BOX'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
 CREATE OR REPLACE FUNCTION box2d(box3d)
 	RETURNS box2d
 	AS '$libdir/postgis-3','BOX3D_to_BOX2D'
@@ -1084,9 +1148,21 @@ CREATE OR REPLACE FUNCTION box3d(box2d)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
+CREATE OR REPLACE FUNCTION box(box3d)
+	RETURNS box
+	AS '$libdir/postgis-3','BOX3D_to_BOX'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
 CREATE OR REPLACE FUNCTION text(geometry)
 	RETURNS text
 	AS '$libdir/postgis-3','LWGEOM_to_text'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION box3dtobox(box3d)
+	RETURNS box
+	AS '$libdir/postgis-3','BOX3D_to_BOX'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
@@ -2016,6 +2092,36 @@ RETURNS boolean
 AS '$libdir/postgis-3','gserialized_gidx_gidx_overlaps'
 LANGUAGE 'c' IMMUTABLE STRICT;
 
+CREATE OR REPLACE FUNCTION geography_lt(geography, geography)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'geography_lt'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geography_le(geography, geography)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'geography_le'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geography_gt(geography, geography)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'geography_gt'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geography_ge(geography, geography)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'geography_ge'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geography_eq(geography, geography)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'geography_eq'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geography_cmp(geography, geography)
+	RETURNS integer
+	AS '$libdir/postgis-3', 'geography_cmp'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
 CREATE OR REPLACE FUNCTION ST_Distance(geog1 geography, geog2 geography, use_spheroid boolean DEFAULT true)
 	RETURNS float8
 	AS '$libdir/postgis-3','geography_distance'
@@ -2315,6 +2421,26 @@ RETURNS boolean
 AS '$libdir/postgis-3','gserialized_gidx_gidx_overlaps'
 LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE COST 1;
 
+CREATE OR REPLACE FUNCTION geometry_overlaps_3d(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3' ,'gserialized_overlaps_3d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_contains_3d(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3' ,'gserialized_contains_3d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_contained_3d(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3' ,'gserialized_contained_3d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_same_3d(geom1 geometry, geom2 geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3' ,'gserialized_same_3d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
 CREATE OR REPLACE FUNCTION ST_RemoveIrrelevantPointsForView(geometry, box2d, boolean default false)
 RETURNS geometry
 AS '$libdir/postgis-3','ST_RemoveIrrelevantPointsForView'
@@ -2459,6 +2585,373 @@ CREATE OR REPLACE FUNCTION ST_Transscale(geometry,float8,float8,float8,float8)
 	LANGUAGE 'sql' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
+CREATE OR REPLACE FUNCTION populate_geometry_columns(use_typmod boolean DEFAULT true)
+	RETURNS text AS
+$$
+DECLARE
+	inserted	integer;
+	oldcount	integer;
+	probed	  integer;
+	stale	   integer;
+	gcs		 RECORD;
+	gc		  RECORD;
+	gsrid	   integer;
+	gndims	  integer;
+	gtype	   text;
+	query	   text;
+	gc_is_valid boolean;
+
+BEGIN
+	SELECT count(*) INTO oldcount FROM @extschema@.geometry_columns;
+	inserted := 0;
+
+	-- Count the number of geometry columns in all tables and views
+	SELECT count(DISTINCT c.oid) INTO probed
+	FROM pg_class c,
+		 pg_attribute a,
+		 pg_type t,
+		 pg_namespace n
+	WHERE c.relkind IN('r','v','f', 'p')
+		AND t.typname = 'geometry'
+		AND a.attisdropped = false
+		AND a.atttypid = t.oid
+		AND a.attrelid = c.oid
+		AND c.relnamespace = n.oid
+		AND n.nspname NOT ILIKE 'pg_temp%' AND c.relname != 'raster_columns' ;
+
+	-- Iterate through all non-dropped geometry columns
+	RAISE DEBUG 'Processing Tables.....';
+
+	FOR gcs IN
+	SELECT DISTINCT ON (c.oid) c.oid, n.nspname, c.relname
+		FROM pg_class c,
+			 pg_attribute a,
+			 pg_type t,
+			 pg_namespace n
+		WHERE c.relkind IN( 'r', 'f', 'p')
+		AND t.typname = 'geometry'
+		AND a.attisdropped = false
+		AND a.atttypid = t.oid
+		AND a.attrelid = c.oid
+		AND c.relnamespace = n.oid
+		AND n.nspname NOT ILIKE 'pg_temp%' AND c.relname != 'raster_columns'
+	LOOP
+
+		inserted := inserted + @extschema@.populate_geometry_columns(gcs.oid, use_typmod);
+	END LOOP;
+
+	IF oldcount > inserted THEN
+		stale = oldcount-inserted;
+	ELSE
+		stale = 0;
+	END IF;
+
+	RETURN 'probed:' ||probed|| ' inserted:'||inserted;
+END
+
+$$
+LANGUAGE 'plpgsql' VOLATILE;
+
+CREATE OR REPLACE FUNCTION populate_geometry_columns(tbl_oid oid, use_typmod boolean DEFAULT true)
+	RETURNS integer AS
+$$
+DECLARE
+	gcs		 RECORD;
+	gc		  RECORD;
+	gc_old	  RECORD;
+	gsrid	   integer;
+	gndims	  integer;
+	gtype	   text;
+	query	   text;
+	gc_is_valid boolean;
+	inserted	integer;
+	constraint_successful boolean := false;
+
+BEGIN
+	inserted := 0;
+
+	-- Iterate through all geometry columns in this table
+	FOR gcs IN
+	SELECT n.nspname, c.relname, a.attname, c.relkind
+		FROM pg_class c,
+			 pg_attribute a,
+			 pg_type t,
+			 pg_namespace n
+		WHERE c.relkind IN('r', 'f', 'p')
+		AND t.typname = 'geometry'
+		AND a.attisdropped = false
+		AND a.atttypid = t.oid
+		AND a.attrelid = c.oid
+		AND c.relnamespace = n.oid
+		AND n.nspname NOT ILIKE 'pg_temp%'
+		AND c.oid = tbl_oid
+	LOOP
+
+		RAISE DEBUG 'Processing column %.%.%', gcs.nspname, gcs.relname, gcs.attname;
+
+		gc_is_valid := true;
+		-- Find the srid, coord_dimension, and type of current geometry
+		-- in geometry_columns -- which is now a view
+
+		SELECT type, srid, coord_dimension, gcs.relkind INTO gc_old
+			FROM geometry_columns
+			WHERE f_table_schema = gcs.nspname AND f_table_name = gcs.relname AND f_geometry_column = gcs.attname;
+
+		IF upper(gc_old.type) = 'GEOMETRY' THEN
+		-- This is an unconstrained geometry we need to do something
+		-- We need to figure out what to set the type by inspecting the data
+			EXECUTE 'SELECT @extschema@.ST_srid(' || quote_ident(gcs.attname) || ') As srid, @extschema@.GeometryType(' || quote_ident(gcs.attname) || ') As type, @extschema@.ST_NDims(' || quote_ident(gcs.attname) || ') As dims ' ||
+					 ' FROM ONLY ' || quote_ident(gcs.nspname) || '.' || quote_ident(gcs.relname) ||
+					 ' WHERE ' || quote_ident(gcs.attname) || ' IS NOT NULL LIMIT 1;'
+				INTO gc;
+			IF gc IS NULL THEN -- there is no data so we can not determine geometry type
+				RAISE WARNING 'No data in table %.%, so no information to determine geometry type and srid', gcs.nspname, gcs.relname;
+				RETURN 0;
+			END IF;
+			gsrid := gc.srid; gtype := gc.type; gndims := gc.dims;
+
+			IF use_typmod THEN
+				BEGIN
+					EXECUTE 'ALTER TABLE ' || quote_ident(gcs.nspname) || '.' || quote_ident(gcs.relname) || ' ALTER COLUMN ' || quote_ident(gcs.attname) ||
+						' TYPE geometry(' || @extschema@.postgis_type_name(gtype, gndims, true) || ', ' || gsrid::text  || ') ';
+					inserted := inserted + 1;
+				EXCEPTION
+						WHEN invalid_parameter_value OR feature_not_supported THEN
+						RAISE WARNING 'Could not convert ''%'' in ''%.%'' to use typmod with srid %, type %: %', quote_ident(gcs.attname), quote_ident(gcs.nspname), quote_ident(gcs.relname), gsrid, @extschema@.postgis_type_name(gtype, gndims, true), SQLERRM;
+							gc_is_valid := false;
+				END;
+
+			ELSE
+				-- Try to apply srid check to column
+				constraint_successful = false;
+				IF (gsrid > 0 AND @extschema@.postgis_constraint_srid(gcs.nspname, gcs.relname,gcs.attname) IS NULL ) THEN
+					BEGIN
+						EXECUTE 'ALTER TABLE ONLY ' || quote_ident(gcs.nspname) || '.' || quote_ident(gcs.relname) ||
+								 ' ADD CONSTRAINT ' || quote_ident('enforce_srid_' || gcs.attname) ||
+								 ' CHECK (ST_srid(' || quote_ident(gcs.attname) || ') = ' || gsrid || ')';
+						constraint_successful := true;
+					EXCEPTION
+						WHEN check_violation THEN
+							RAISE WARNING 'Not inserting ''%'' in ''%.%'' into geometry_columns: could not apply constraint CHECK (st_srid(%) = %)', quote_ident(gcs.attname), quote_ident(gcs.nspname), quote_ident(gcs.relname), quote_ident(gcs.attname), gsrid;
+							gc_is_valid := false;
+					END;
+				END IF;
+
+				-- Try to apply ndims check to column
+				IF (gndims IS NOT NULL AND @extschema@.postgis_constraint_dims(gcs.nspname, gcs.relname,gcs.attname) IS NULL ) THEN
+					BEGIN
+						EXECUTE 'ALTER TABLE ONLY ' || quote_ident(gcs.nspname) || '.' || quote_ident(gcs.relname) || '
+								 ADD CONSTRAINT ' || quote_ident('enforce_dims_' || gcs.attname) || '
+								 CHECK (st_ndims(' || quote_ident(gcs.attname) || ') = '||gndims||')';
+						constraint_successful := true;
+					EXCEPTION
+						WHEN check_violation THEN
+							RAISE WARNING 'Not inserting ''%'' in ''%.%'' into geometry_columns: could not apply constraint CHECK (st_ndims(%) = %)', quote_ident(gcs.attname), quote_ident(gcs.nspname), quote_ident(gcs.relname), quote_ident(gcs.attname), gndims;
+							gc_is_valid := false;
+					END;
+				END IF;
+
+				-- Try to apply geometrytype check to column
+				IF (gtype IS NOT NULL AND @extschema@.postgis_constraint_type(gcs.nspname, gcs.relname,gcs.attname) IS NULL ) THEN
+					BEGIN
+						EXECUTE 'ALTER TABLE ONLY ' || quote_ident(gcs.nspname) || '.' || quote_ident(gcs.relname) || '
+						ADD CONSTRAINT ' || quote_ident('enforce_geotype_' || gcs.attname) || '
+						CHECK (geometrytype(' || quote_ident(gcs.attname) || ') = ' || quote_literal(gtype) || ')';
+						constraint_successful := true;
+					EXCEPTION
+						WHEN check_violation THEN
+							-- No geometry check can be applied. This column contains a number of geometry types.
+							RAISE WARNING 'Could not add geometry type check (%) to table column: %.%.%', gtype, quote_ident(gcs.nspname),quote_ident(gcs.relname),quote_ident(gcs.attname);
+					END;
+				END IF;
+				 --only count if we were successful in applying at least one constraint
+				IF constraint_successful THEN
+					inserted := inserted + 1;
+				END IF;
+			END IF;
+		END IF;
+
+	END LOOP;
+
+	RETURN inserted;
+END
+
+$$
+LANGUAGE 'plpgsql' VOLATILE;
+
+CREATE OR REPLACE FUNCTION AddGeometryColumn(catalog_name varchar,schema_name varchar,table_name varchar,column_name varchar,new_srid_in integer,new_type varchar,new_dim integer, use_typmod boolean DEFAULT true)
+	RETURNS text
+	AS
+$$
+DECLARE
+	rec RECORD;
+	sr varchar;
+	real_schema name;
+	sql text;
+	new_srid integer;
+
+BEGIN
+
+	-- Verify geometry type
+	IF (@extschema@.postgis_type_name(new_type,new_dim) IS NULL )
+	THEN
+		RAISE EXCEPTION 'Invalid type name "%(%)" - valid ones are:
+	POINT, MULTIPOINT,
+	LINESTRING, MULTILINESTRING,
+	POLYGON, MULTIPOLYGON,
+	CIRCULARSTRING, COMPOUNDCURVE, MULTICURVE,
+	CURVEPOLYGON, MULTISURFACE,
+	GEOMETRY, GEOMETRYCOLLECTION,
+	POINTM, MULTIPOINTM,
+	LINESTRINGM, MULTILINESTRINGM,
+	POLYGONM, MULTIPOLYGONM,
+	CIRCULARSTRINGM, COMPOUNDCURVEM, MULTICURVEM
+	CURVEPOLYGONM, MULTISURFACEM, TRIANGLE, TRIANGLEM,
+	POLYHEDRALSURFACE, POLYHEDRALSURFACEM, TIN, TINM
+	or GEOMETRYCOLLECTIONM', new_type, new_dim;
+		RETURN 'fail';
+	END IF;
+
+	-- Verify dimension
+	IF ( (new_dim >4) OR (new_dim <2) ) THEN
+		RAISE EXCEPTION 'invalid dimension';
+		RETURN 'fail';
+	END IF;
+
+	IF ( (new_type LIKE '%M') AND (new_dim!=3) ) THEN
+		RAISE EXCEPTION 'TypeM needs 3 dimensions';
+		RETURN 'fail';
+	END IF;
+
+	-- Verify SRID
+	IF ( new_srid_in > 0 ) THEN
+		IF new_srid_in > 998999 THEN
+			RAISE EXCEPTION 'AddGeometryColumn() - SRID must be <= %', 998999;
+		END IF;
+		new_srid := new_srid_in;
+		SELECT SRID INTO sr FROM @extschema@.spatial_ref_sys WHERE SRID = new_srid;
+		IF NOT FOUND THEN
+			RAISE EXCEPTION 'AddGeometryColumn() - invalid SRID';
+			RETURN 'fail';
+		END IF;
+	ELSE
+		new_srid := @extschema@.ST_SRID('POINT EMPTY'::@extschema@.geometry);
+		IF ( new_srid_in != new_srid ) THEN
+			RAISE NOTICE 'SRID value % converted to the officially unknown SRID value %', new_srid_in, new_srid;
+		END IF;
+	END IF;
+
+	-- Verify schema
+	IF ( schema_name IS NOT NULL AND schema_name != '' ) THEN
+		sql := 'SELECT nspname FROM pg_namespace ' ||
+			'WHERE text(nspname) = ' || quote_literal(schema_name) ||
+			'LIMIT 1';
+		RAISE DEBUG '%', sql;
+		EXECUTE sql INTO real_schema;
+
+		IF ( real_schema IS NULL ) THEN
+			RAISE EXCEPTION 'Schema % is not a valid schemaname', quote_literal(schema_name);
+			RETURN 'fail';
+		END IF;
+	END IF;
+
+	IF ( real_schema IS NULL ) THEN
+		RAISE DEBUG 'Detecting schema';
+		sql := 'SELECT n.nspname AS schemaname ' ||
+			'FROM pg_catalog.pg_class c ' ||
+			  'JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace ' ||
+			'WHERE c.relkind = ' || quote_literal('r') ||
+			' AND n.nspname NOT IN (' || quote_literal('pg_catalog') || ', ' || quote_literal('pg_toast') || ')' ||
+			' AND pg_catalog.pg_table_is_visible(c.oid)' ||
+			' AND c.relname = ' || quote_literal(table_name);
+		RAISE DEBUG '%', sql;
+		EXECUTE sql INTO real_schema;
+
+		IF ( real_schema IS NULL ) THEN
+			RAISE EXCEPTION 'Table % does not occur in the search_path', quote_literal(table_name);
+			RETURN 'fail';
+		END IF;
+	END IF;
+
+	-- Add geometry column to table
+	IF use_typmod THEN
+		 sql := 'ALTER TABLE ' ||
+			quote_ident(real_schema) || '.' || quote_ident(table_name)
+			|| ' ADD COLUMN ' || quote_ident(column_name) ||
+			' geometry(' || @extschema@.postgis_type_name(new_type, new_dim) || ', ' || new_srid::text || ')';
+		RAISE DEBUG '%', sql;
+	ELSE
+		sql := 'ALTER TABLE ' ||
+			quote_ident(real_schema) || '.' || quote_ident(table_name)
+			|| ' ADD COLUMN ' || quote_ident(column_name) ||
+			' geometry ';
+		RAISE DEBUG '%', sql;
+	END IF;
+	EXECUTE sql;
+
+	IF NOT use_typmod THEN
+		-- Add table CHECKs
+		sql := 'ALTER TABLE ' ||
+			quote_ident(real_schema) || '.' || quote_ident(table_name)
+			|| ' ADD CONSTRAINT '
+			|| quote_ident('enforce_srid_' || column_name)
+			|| ' CHECK (st_srid(' || quote_ident(column_name) ||
+			') = ' || new_srid::text || ')' ;
+		RAISE DEBUG '%', sql;
+		EXECUTE sql;
+
+		sql := 'ALTER TABLE ' ||
+			quote_ident(real_schema) || '.' || quote_ident(table_name)
+			|| ' ADD CONSTRAINT '
+			|| quote_ident('enforce_dims_' || column_name)
+			|| ' CHECK (st_ndims(' || quote_ident(column_name) ||
+			') = ' || new_dim::text || ')' ;
+		RAISE DEBUG '%', sql;
+		EXECUTE sql;
+
+		IF ( NOT (new_type = 'GEOMETRY')) THEN
+			sql := 'ALTER TABLE ' ||
+				quote_ident(real_schema) || '.' || quote_ident(table_name) || ' ADD CONSTRAINT ' ||
+				quote_ident('enforce_geotype_' || column_name) ||
+				' CHECK (GeometryType(' ||
+				quote_ident(column_name) || ')=' ||
+				quote_literal(new_type) || ' OR (' ||
+				quote_ident(column_name) || ') is null)';
+			RAISE DEBUG '%', sql;
+			EXECUTE sql;
+		END IF;
+	END IF;
+
+	RETURN
+		real_schema || '.' ||
+		table_name || '.' || column_name ||
+		' SRID:' || new_srid::text ||
+		' TYPE:' || new_type ||
+		' DIMS:' || new_dim::text || ' ';
+END;
+$$
+LANGUAGE 'plpgsql' VOLATILE STRICT;
+
+CREATE OR REPLACE FUNCTION AddGeometryColumn(schema_name varchar,table_name varchar,column_name varchar,new_srid integer,new_type varchar,new_dim integer, use_typmod boolean DEFAULT true) RETURNS text AS $$
+DECLARE
+	ret  text;
+BEGIN
+	SELECT @extschema@.AddGeometryColumn('',$1,$2,$3,$4,$5,$6,$7) into ret;
+	RETURN ret;
+END;
+$$
+LANGUAGE 'plpgsql' STABLE STRICT;
+
+CREATE OR REPLACE FUNCTION AddGeometryColumn(table_name varchar,column_name varchar,new_srid integer,new_type varchar,new_dim integer, use_typmod boolean DEFAULT true) RETURNS text AS $$
+DECLARE
+	ret  text;
+BEGIN
+	SELECT @extschema@.AddGeometryColumn('','',$1,$2,$3,$4,$5, $6) into ret;
+	RETURN ret;
+END;
+$$
+LANGUAGE 'plpgsql' VOLATILE STRICT;
+
 CREATE OR REPLACE FUNCTION DropGeometryColumn(catalog_name varchar, schema_name varchar,table_name varchar,column_name varchar)
 	RETURNS text
 	AS
@@ -2571,6 +3064,122 @@ LANGUAGE 'sql' VOLATILE STRICT;
 CREATE OR REPLACE FUNCTION DropGeometryTable(table_name varchar) RETURNS text AS
 $$ SELECT @extschema@.DropGeometryTable('','',$1) $$
 LANGUAGE 'sql' VOLATILE STRICT;
+
+CREATE OR REPLACE FUNCTION UpdateGeometrySRID(catalogn_name varchar,schema_name varchar,table_name varchar,column_name varchar,new_srid_in integer)
+	RETURNS text
+	AS
+$$
+DECLARE
+	myrec RECORD;
+	okay boolean;
+	cname varchar;
+	real_schema name;
+	unknown_srid integer;
+	new_srid integer := new_srid_in;
+
+BEGIN
+
+	-- Find, check or fix schema_name
+	IF ( schema_name != '' ) THEN
+		okay = false;
+
+		FOR myrec IN SELECT nspname FROM pg_namespace WHERE text(nspname) = schema_name LOOP
+			okay := true;
+		END LOOP;
+
+		IF ( okay <> true ) THEN
+			RAISE EXCEPTION 'Invalid schema name';
+		ELSE
+			real_schema = schema_name;
+		END IF;
+	ELSE
+		SELECT INTO real_schema current_schema()::text;
+	END IF;
+
+	-- Ensure that column_name is in geometry_columns
+	okay = false;
+	FOR myrec IN SELECT type, coord_dimension FROM @extschema@.geometry_columns WHERE f_table_schema = text(real_schema) and f_table_name = table_name and f_geometry_column = column_name LOOP
+		okay := true;
+	END LOOP;
+	IF (NOT okay) THEN
+		RAISE EXCEPTION 'column not found in geometry_columns table';
+		RETURN false;
+	END IF;
+
+	-- Ensure that new_srid is valid
+	IF ( new_srid > 0 ) THEN
+		IF ( SELECT count(*) = 0 from @extschema@.spatial_ref_sys where srid = new_srid ) THEN
+			RAISE EXCEPTION 'invalid SRID: % not found in spatial_ref_sys', new_srid;
+			RETURN false;
+		END IF;
+	ELSE
+		unknown_srid := @extschema@.ST_SRID('POINT EMPTY'::@extschema@.geometry);
+		IF ( new_srid != unknown_srid ) THEN
+			new_srid := unknown_srid;
+			RAISE NOTICE 'SRID value % converted to the officially unknown SRID value %', new_srid_in, new_srid;
+		END IF;
+	END IF;
+
+	IF @extschema@.postgis_constraint_srid(real_schema, table_name, column_name) IS NOT NULL THEN
+	-- srid was enforced with constraints before, keep it that way.
+		-- Make up constraint name
+		cname = 'enforce_srid_'  || column_name;
+
+		-- Drop enforce_srid constraint
+		EXECUTE 'ALTER TABLE ' || quote_ident(real_schema) ||
+			'.' || quote_ident(table_name) ||
+			' DROP constraint ' || quote_ident(cname);
+
+		-- Update geometries SRID
+		EXECUTE 'UPDATE ' || quote_ident(real_schema) ||
+			'.' || quote_ident(table_name) ||
+			' SET ' || quote_ident(column_name) ||
+			' = @extschema@.ST_SetSRID(' || quote_ident(column_name) ||
+			', ' || new_srid::text || ')';
+
+		-- Reset enforce_srid constraint
+		EXECUTE 'ALTER TABLE ' || quote_ident(real_schema) ||
+			'.' || quote_ident(table_name) ||
+			' ADD constraint ' || quote_ident(cname) ||
+			' CHECK (st_srid(' || quote_ident(column_name) ||
+			') = ' || new_srid::text || ')';
+	ELSE
+		-- We will use typmod to enforce if no srid constraints
+		-- We are using postgis_type_name to lookup the new name
+		-- (in case Paul changes his mind and flips geometry_columns to return old upper case name)
+		EXECUTE 'ALTER TABLE ' || quote_ident(real_schema) || '.' || quote_ident(table_name) ||
+		' ALTER COLUMN ' || quote_ident(column_name) || ' TYPE  geometry(' || @extschema@.postgis_type_name(myrec.type, myrec.coord_dimension, true) || ', ' || new_srid::text || ') USING @extschema@.ST_SetSRID(' || quote_ident(column_name) || ',' || new_srid::text || ');' ;
+	END IF;
+
+	RETURN real_schema || '.' || table_name || '.' || column_name ||' SRID changed to ' || new_srid::text;
+
+END;
+$$
+LANGUAGE 'plpgsql' VOLATILE STRICT;
+
+CREATE OR REPLACE FUNCTION UpdateGeometrySRID(varchar,varchar,varchar,integer)
+	RETURNS text
+	AS $$
+DECLARE
+	ret  text;
+BEGIN
+	SELECT @extschema@.UpdateGeometrySRID('',$1,$2,$3,$4) into ret;
+	RETURN ret;
+END;
+$$
+LANGUAGE 'plpgsql' VOLATILE STRICT;
+
+CREATE OR REPLACE FUNCTION UpdateGeometrySRID(varchar,varchar,integer)
+	RETURNS text
+	AS $$
+DECLARE
+	ret  text;
+BEGIN
+	SELECT @extschema@.UpdateGeometrySRID('','',$1,$2,$3) into ret;
+	RETURN ret;
+END;
+$$
+LANGUAGE 'plpgsql' VOLATILE STRICT;
 
 CREATE OR REPLACE FUNCTION find_srid(varchar,varchar,varchar) RETURNS integer AS
 $$
@@ -3435,6 +4044,18 @@ LANGUAGE SQL IMMUTABLE STRICT PARALLEL SAFE COST 1;
 
 CREATE CAST (geometry AS geometry) WITH FUNCTION geometry(geometry, integer, boolean) AS IMPLICIT;
 
+CREATE CAST (geometry AS point) WITH FUNCTION point(geometry);
+
+CREATE CAST (point AS geometry) WITH FUNCTION geometry(point);
+
+CREATE CAST (geometry AS path) WITH FUNCTION path(geometry);
+
+CREATE CAST (path AS geometry) WITH FUNCTION geometry(path);
+
+CREATE CAST (geometry AS polygon) WITH FUNCTION polygon(geometry);
+
+CREATE CAST (polygon AS geometry) WITH FUNCTION geometry(polygon);
+
 CREATE OPERATOR < (
 	LEFTARG = geometry, RIGHTARG = geometry, PROCEDURE = geometry_lt,
 	COMMUTATOR = '>', NEGATOR = '>=',
@@ -3587,11 +4208,15 @@ CREATE CAST (geometry AS box2d) WITH FUNCTION box2d(geometry) AS IMPLICIT;
 
 CREATE CAST (geometry AS box3d) WITH FUNCTION box3d(geometry) AS IMPLICIT;
 
+CREATE CAST (geometry AS box) WITH FUNCTION box(geometry) AS ASSIGNMENT;
+
 CREATE CAST (box3d AS box2d) WITH FUNCTION box2d(box3d) AS IMPLICIT;
 
 CREATE CAST (box2d AS box3d) WITH FUNCTION box3d(box2d) AS IMPLICIT;
 
 CREATE CAST (box2d AS geometry) WITH FUNCTION geometry(box2d) AS IMPLICIT;
+
+CREATE CAST (box3d AS box) WITH FUNCTION box(box3d) AS IMPLICIT;
 
 CREATE CAST (box3d AS geometry) WITH FUNCTION geometry(box3d) AS IMPLICIT;
 
@@ -3641,6 +4266,36 @@ CREATE OPERATOR && (
   RIGHTARG  = gidx,
   PROCEDURE = overlaps_geog,
   COMMUTATOR = &&
+);
+
+CREATE OPERATOR < (
+	LEFTARG = geography, RIGHTARG = geography, PROCEDURE = geography_lt,
+	COMMUTATOR = '>', NEGATOR = '>=',
+	RESTRICT = contsel, JOIN = contjoinsel
+);
+
+CREATE OPERATOR <= (
+	LEFTARG = geography, RIGHTARG = geography, PROCEDURE = geography_le,
+	COMMUTATOR = '>=', NEGATOR = '>',
+	RESTRICT = contsel, JOIN = contjoinsel
+);
+
+CREATE OPERATOR = (
+	LEFTARG = geography, RIGHTARG = geography, PROCEDURE = geography_eq,
+	COMMUTATOR = '=', 
+	RESTRICT = contsel, JOIN = contjoinsel
+);
+
+CREATE OPERATOR >= (
+	LEFTARG = geography, RIGHTARG = geography, PROCEDURE = geography_ge,
+	COMMUTATOR = '<=', NEGATOR = '<',
+	RESTRICT = contsel, JOIN = contjoinsel
+);
+
+CREATE OPERATOR > (
+	LEFTARG = geography, RIGHTARG = geography, PROCEDURE = geography_gt,
+	COMMUTATOR = '<', NEGATOR = '<=',
+	RESTRICT = contsel, JOIN = contjoinsel
 );
 
 CREATE OPERATOR ~ (
@@ -3727,6 +4382,34 @@ CREATE OPERATOR &&& (
 	COMMUTATOR = &&&
 );
 
+CREATE OPERATOR &/& (
+	PROCEDURE = geometry_overlaps_3d,
+	LEFTARG = geometry, RIGHTARG = geometry,
+	COMMUTATOR = &/&,
+	RESTRICT = gserialized_gist_sel_nd, JOIN = gserialized_gist_joinsel_nd
+);
+
+CREATE OPERATOR @>> (
+	PROCEDURE = geometry_contains_3d,
+	LEFTARG = geometry, RIGHTARG = geometry,
+	COMMUTATOR = <<@,
+	RESTRICT = gserialized_gist_sel_nd, JOIN = gserialized_gist_joinsel_nd
+);
+
+CREATE OPERATOR <<@ (
+	PROCEDURE = geometry_contained_3d,
+	LEFTARG = geometry, RIGHTARG = geometry,
+	COMMUTATOR = @>>,
+	RESTRICT = gserialized_gist_sel_nd, JOIN = gserialized_gist_joinsel_nd
+);
+
+CREATE OPERATOR ~== (
+	PROCEDURE = geometry_same_3d,
+	LEFTARG = geometry, RIGHTARG = geometry,
+	COMMUTATOR = ~==,
+	RESTRICT = gserialized_gist_sel_nd, JOIN = gserialized_gist_joinsel_nd
+);
+
 CREATE OPERATOR CLASS btree_geometry_ops
 	DEFAULT FOR TYPE geometry USING btree AS
 	OPERATOR 1 <,
@@ -3797,6 +4480,15 @@ CREATE OPERATOR CLASS gist_geography_ops
 	FUNCTION 5 geography_gist_penalty (internal, internal, internal),
 	FUNCTION 6 geography_gist_picksplit (internal, internal),
 	FUNCTION 7 geography_gist_same (box2d, box2d, internal);
+
+CREATE OPERATOR CLASS btree_geography_ops
+	DEFAULT FOR TYPE geography USING btree AS
+	OPERATOR 1 <,
+	OPERATOR 2 <=,
+	OPERATOR 3 =,
+	OPERATOR 4 >=,
+	OPERATOR 5 >,
+	FUNCTION 1 geography_cmp (geography, geography);
 
 CREATE AGGREGATE ST_Extent(geometry) (
 	sfunc = ST_CombineBBox,

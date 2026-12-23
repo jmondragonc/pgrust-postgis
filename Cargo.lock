@@ -5080,6 +5080,7 @@ dependencies = [
  "clauses",
  "commands_analyze",
  "datum",
+ "detoast",
  "dfmgr",
  "elog",
  "funcapi",
@@ -5109,6 +5110,8 @@ dependencies = [
  "types_pathnodes",
  "types_rel",
  "types_storage",
+ "types_trigger",
+ "types_trigger_call",
  "types_tuple",
  "vars",
 ]

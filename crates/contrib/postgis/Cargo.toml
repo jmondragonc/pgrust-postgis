@@ -34,6 +34,9 @@ heaptuple = { path = "../../backend/access/common/heaptuple" }
 typcache_seams = { path = "../../backend/utils/cache/typcache_seams" }
 adt_jsonb = { path = "../../backend/utils/adt/jsonb" }
 spi = { path = "../../backend/executor/spi" }
+types_trigger = { path = "../../_support/types/types_trigger" }
+types_trigger_call = { path = "../../_support/types/types_trigger_call" }
+detoast = { path = "../../backend/access/common/detoast" }
 dfmgr = { path = "../../backend/utils/fmgr/dfmgr" }
 pqformat = { path = "../../backend/libpq/pqformat" }
 elog = { path = "../../backend/utils/error/elog" }

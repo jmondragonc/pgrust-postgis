@@ -87,6 +87,18 @@ pub fn gbox_sortable_hash(g: &GBox, srid: i32) -> u64 {
     uint32_hilbert(y.to_bits(), x.to_bits())
 }
 
+/// `gbox_get_sortable_hash` de una caja geodésica (geocéntrica, o la de
+/// lon/lat que C "asoma" de un punto sin caja, con z = 0).
+fn geodetic_sortable_hash(g: &GBox) -> u64 {
+    use crate::geography::geodetic::{cart2geog, normalize, P3};
+    let mut p = P3 { x: (g.xmax + g.xmin) / 2.0, y: (g.ymax + g.ymin) / 2.0, z: (g.zmax + g.zmin) / 2.0 };
+    normalize(&mut p);
+    let gpt = cart2geog(&p);
+    let x = (1.5 + gpt.lon / 512.0) as f32;
+    let y = (1.5 + gpt.lat / 256.0) as f32;
+    uint32_hilbert(y.to_bits(), x.to_bits())
+}
+
 // ---------------------------------------------------------------------------
 // gserialized_cmp
 // ---------------------------------------------------------------------------
@@ -129,8 +141,15 @@ pub fn gserialized_cmp(g1: &[u8], g2: &[u8]) -> i32 {
         return 1;
     }
     if let (Some(a), Some(b)) = (&box1, &box2) {
-        let hash1 = gbox_sortable_hash(a, srid1);
-        let hash2 = gbox_sortable_hash(b, srid2);
+        let hash = |g: &GBox, srid: i32, geodetic: bool| {
+            if geodetic {
+                geodetic_sortable_hash(g)
+            } else {
+                gbox_sortable_hash(g, srid)
+            }
+        };
+        let hash1 = hash(a, srid1, h1.is_geodetic());
+        let hash2 = hash(b, srid2, h2.is_geodetic());
         if hash1 > hash2 {
             return 1;
         }

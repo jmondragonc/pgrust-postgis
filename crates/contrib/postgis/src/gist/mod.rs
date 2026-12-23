@@ -17,6 +17,10 @@ use types_gist::GISTENTRY;
 
 /// Busca un símbolo implementado por este módulo.
 pub fn lookup(name: &str) -> Option<PGFunction> {
+    match name {
+        "_postgis_gserialized_index_extent" => return Some(extent::fc_index_extent),
+        _ => {}
+    }
     if let Some(f) = crate::boxes::lookup(name) {
         return Some(f);
     }
