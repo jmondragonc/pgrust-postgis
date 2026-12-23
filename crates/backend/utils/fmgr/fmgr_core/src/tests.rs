@@ -387,6 +387,7 @@ fn error_save_context_tag_matches_nodetags() {
 #[test]
 fn agg_state_tag_matches_nodetags() {
     assert_eq!(::fmgr::T_AGG_STATE, ::nodes::NodeTag::T_AggState as u32);
+    assert_eq!(::fmgr::T_WINDOW_OBJECT_DATA, ::nodes::NodeTag::T_WindowObjectData as u32);
 }
 
 #[test]

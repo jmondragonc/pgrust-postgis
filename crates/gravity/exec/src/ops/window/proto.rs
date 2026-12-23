@@ -324,7 +324,11 @@ fn spec(p: &Proto, cx: &mut Prepare<'_>, pstmt: &'static PlannedStmt<'static>, p
         // D1233: a user internal WINDOW function runs as the windowfuncs.c builtin fmgr resolves it to (lowering admitted it)
         let builtin = match f.winagg || (3100..=3114).contains(&f.winfnoid) {
             true => f.winfnoid,
-            false => <gravity_expr::PgCatalog as gravity_expr::Catalog<'_>>::func(&gravity_expr::PgCatalog, f.winfnoid)?.body,
+            false => {
+                let facts = <gravity_expr::PgCatalog as gravity_expr::Catalog<'_>>::func(&gravity_expr::PgCatalog, f.winfnoid)?;
+                // 0: a `LANGUAGE c` function, called with its window object (hosts window funcs.rs)
+                if facts.prolang == Some(13) { 0 } else { facts.body }
+            }
         };
         builtins.with_vec(|v| v.push(builtin)); // alloc: Exec charged cx.owner
         funcs.with_vec(|v| v.push(f)); // alloc: Exec charged cx.owner

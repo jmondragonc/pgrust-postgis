@@ -17,6 +17,7 @@ pub mod overlaps;
 pub mod result;
 pub mod rsinfo;
 pub mod soft;
+pub mod winobj;
 pub mod wire;
 
 pub use agg::*;
@@ -27,6 +28,7 @@ pub use overlaps::*;
 pub use result::*;
 pub use rsinfo::*;
 pub use soft::*;
+pub use winobj::*;
 pub use wire::*;
 
 #[cfg(test)]

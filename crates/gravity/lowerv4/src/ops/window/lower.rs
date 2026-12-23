@@ -387,9 +387,12 @@ const WINDOW_BUILTINS: [(u8, u8, u32); 15] = [(0, u8::MAX, 20), (0, u8::MAX, 20)
 /// (`as_i32`): a by-value argument of 4 or 8 bytes reads the same in both; a 1- or 2-byte one's bits 16..31 are its
 /// GetDatum's extension, refused.
 fn user_window(px: &Px<'_, '_>, f: &WindowFunc<'_>) -> Result<(), &'static str> {
+    if extension(px, f) {
+        return Ok(());
+    }
     let facts = px.gx.catalog.func(f.winfnoid).ok();
     if f.winagg || facts.and_then(|x| x.prolang) != Some(12) {
-        return Err("a window function outside windowfuncs.c (a C or PL window function's WindowObject is not built)");
+        return Err("a window function outside windowfuncs.c that is neither internal nor LANGUAGE c (a PL window function's WindowObject is not built)");
     }
     let body = facts.map_or(0, |x| x.body);
     let Some(&(nargs, int_at, result)) = body.checked_sub(3100).and_then(|i| WINDOW_BUILTINS.get(i as usize)) else {
@@ -405,6 +408,12 @@ fn user_window(px: &Px<'_, '_>, f: &WindowFunc<'_>) -> Result<(), &'static str> 
         return Err("an internal WINDOW function whose arguments or result are not its windowfuncs.c function's");
     }
     Ok(())
+}
+
+/// A `LANGUAGE c` window function: the object calls it through fmgr with itself as the window object (hosts window
+/// funcs.rs), on the leader (its library's state is the session's).
+pub(crate) fn extension(px: &Px<'_, '_>, f: &WindowFunc<'_>) -> bool {
+    !f.winagg && !(3100..=3114).contains(&f.winfnoid) && px.gx.catalog.func(f.winfnoid).ok().and_then(|x| x.prolang) == Some(13)
 }
 
 /// A type windowfuncs.c's `DatumGetInt32` reads as the object reads its stored word: by value, 4 or 8 bytes.
@@ -547,7 +556,7 @@ fn make<'g>(px: &mut Px<'g, '_>, k: usize, j: usize) -> PgBox<'g, dyn StepMech +
         }
     }
     // D3584: a deferred cell may be evaluated by the object, on the leader, as D1232's
-    let lazy = d.volatile_args || f > 0 || pulled(px, node) || lazy_cells(px.gx, d).contains(&true);
+    let lazy = d.volatile_args || f > 0 || pulled(px, node) || lazy_cells(px.gx, d).contains(&true) || d.functions.iter().any(|f| extension(px, f.func));
     let part = parted(px, node).filter(|p| p.reader == k).map(|_| crate::ops::window::rows::object_word(px, k));
     mcx::pg_box_dyn!(mcx, WinStep { node, lazy, h, ex, natts: d.natts as usize, res, runcond, proj, qual, ncols, fill, part, ahead } => dyn StepMech + 'g)
 }
