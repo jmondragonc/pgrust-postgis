@@ -851,6 +851,18 @@ CREATE OR REPLACE FUNCTION ST_Scroll(geometry, geometry)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
+CREATE OR REPLACE FUNCTION postgis_noop(geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_noop'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION postgis_geos_noop(geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'GEOSnoop'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 1;
+
 CREATE OR REPLACE FUNCTION ST_zmflag(geometry)
 	RETURNS smallint
 	AS '$libdir/postgis-3', 'LWGEOM_zmflag'
@@ -1096,6 +1108,56 @@ CREATE OR REPLACE FUNCTION postgis_transform_geometry(geom geometry, text, text,
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 250;
 
+CREATE OR REPLACE FUNCTION postgis_srs_codes(auth_name text)
+	RETURNS SETOF TEXT
+	AS '$libdir/postgis-3', 'postgis_srs_codes'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION postgis_srs(auth_name text, auth_srid text)
+	RETURNS TABLE(
+		auth_name TEXT,
+		auth_srid TEXT,
+		srname TEXT,
+		srtext TEXT,
+		proj4text TEXT,
+		point_sw GEOMETRY,
+		point_ne GEOMETRY
+		)
+	AS '$libdir/postgis-3', 'postgis_srs_entry'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION postgis_srs_all()
+	RETURNS TABLE(
+		auth_name TEXT,
+		auth_srid TEXT,
+		srname TEXT,
+		srtext TEXT,
+		proj4text TEXT,
+		point_sw GEOMETRY,
+		point_ne GEOMETRY
+		)
+	AS '$libdir/postgis-3', 'postgis_srs_entry_all'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION postgis_srs_search(
+		bounds geometry,
+		authname text DEFAULT 'EPSG')
+	RETURNS TABLE(
+		auth_name TEXT,
+		auth_srid TEXT,
+		srname TEXT,
+		srtext TEXT,
+		proj4text TEXT,
+		point_sw GEOMETRY,
+		point_ne GEOMETRY
+		)
+	AS '$libdir/postgis-3', 'postgis_srs_search'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
 CREATE OR REPLACE FUNCTION ST_Transform(geometry,integer)
 	RETURNS geometry
 	AS '$libdir/postgis-3','transform'
@@ -1108,6 +1170,16 @@ CREATE OR REPLACE FUNCTION postgis_transform_pipeline_geometry(geom geometry, pi
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 250;
 
+CREATE OR REPLACE FUNCTION postgis_version() RETURNS text
+	AS '$libdir/postgis-3'
+	LANGUAGE 'c' IMMUTABLE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION postgis_liblwgeom_version() RETURNS text
+	AS '$libdir/postgis-3'
+	LANGUAGE 'c' IMMUTABLE
+	COST 1;
+
 CREATE OR REPLACE FUNCTION postgis_proj_version() RETURNS text
 	AS '$libdir/postgis-3'
 	LANGUAGE 'c' IMMUTABLE
@@ -1117,6 +1189,39 @@ CREATE OR REPLACE FUNCTION postgis_proj_compiled_version() RETURNS text
 	AS '$libdir/postgis-3'
 	LANGUAGE 'c' IMMUTABLE
 	COST 1;
+
+CREATE OR REPLACE FUNCTION postgis_wagyu_version() RETURNS text
+	AS '$libdir/postgis-3'
+	LANGUAGE 'c' IMMUTABLE
+	COST 1;
+
+CREATE OR REPLACE FUNCTION postgis_lib_version() RETURNS text
+	AS '$libdir/postgis-3'
+	LANGUAGE 'c' IMMUTABLE;
+
+CREATE OR REPLACE FUNCTION postgis_scripts_released() RETURNS text
+	AS '$libdir/postgis-3'
+	LANGUAGE 'c' IMMUTABLE;
+
+CREATE OR REPLACE FUNCTION postgis_geos_version() RETURNS text
+	AS '$libdir/postgis-3'
+	LANGUAGE 'c' IMMUTABLE;
+
+CREATE OR REPLACE FUNCTION postgis_geos_compiled_version() RETURNS text
+	AS '$libdir/postgis-3'
+	LANGUAGE 'c' IMMUTABLE;
+
+CREATE OR REPLACE FUNCTION postgis_lib_revision() RETURNS text
+	AS '$libdir/postgis-3'
+	LANGUAGE 'c' IMMUTABLE;
+
+CREATE OR REPLACE FUNCTION postgis_libxml_version() RETURNS text
+	AS '$libdir/postgis-3'
+	LANGUAGE 'c' IMMUTABLE;
+
+CREATE OR REPLACE FUNCTION postgis_lib_build_date() RETURNS text
+	AS '$libdir/postgis-3'
+	LANGUAGE 'c' IMMUTABLE;
 
 CREATE OR REPLACE FUNCTION box2d(geometry)
 	RETURNS box2d
@@ -1750,6 +1855,11 @@ CREATE OR REPLACE FUNCTION "jsonb"(geometry)
 	AS '$libdir/postgis-3','geometry_to_jsonb'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 250;
+
+CREATE OR REPLACE FUNCTION postgis_libprotobuf_version()
+	RETURNS text
+	AS '$libdir/postgis-3','postgis_libprotobuf_version'
+	LANGUAGE 'c' IMMUTABLE STRICT;
 
 CREATE OR REPLACE FUNCTION _ST_SortableHash(geom geometry)
 	RETURNS bigint
@@ -3249,6 +3359,14 @@ CREATE OR REPLACE FUNCTION postgis_scripts_installed() RETURNS text
 	AS $$ SELECT trim('3.6.4'::text || $rev$ 94d984b $rev$) AS version $$
 	LANGUAGE 'sql' IMMUTABLE;
 
+CREATE OR REPLACE FUNCTION postgis_svn_version()
+RETURNS text AS $$
+	SELECT @extschema@._postgis_deprecate(
+		'postgis_svn_version', 'postgis_lib_revision', '3.1.0');
+	SELECT @extschema@.postgis_lib_revision();
+$$
+LANGUAGE 'sql' IMMUTABLE SECURITY INVOKER;
+
 CREATE OR REPLACE FUNCTION postgis_scripts_build_date() RETURNS text
 	AS 'SELECT ''2026-06-14 08:37:58''::text AS version'
 	LANGUAGE 'sql' IMMUTABLE;
@@ -3263,6 +3381,314 @@ AS $$
 	ELSE pg_catalog.split_part(s,'.', 1) || pg_catalog.split_part(s,'.', 2) END AS v
 	FROM pg_catalog.substring(version(), E'PostgreSQL ([0-9\\.]+)') AS s;
 $$ LANGUAGE 'sql' STABLE;
+
+CREATE OR REPLACE FUNCTION postgis_extensions_upgrade(target_version text DEFAULT NULL) RETURNS text
+AS $BODY$
+DECLARE
+	rec record;
+	sql text;
+	var_schema text;
+BEGIN
+
+	FOR rec IN
+		SELECT name, default_version, installed_version
+		FROM pg_catalog.pg_available_extensions
+		WHERE name IN (
+			'postgis',
+			'postgis_raster',
+			'postgis_sfcgal',
+			'postgis_topology',
+			'postgis_tiger_geocoder'
+		)
+		ORDER BY length(name) -- this is to make sure 'postgis' is first !
+	LOOP --{
+
+		IF target_version IS NULL THEN
+			target_version := rec.default_version;
+		END IF;
+
+		IF rec.installed_version IS NULL THEN --{
+			-- If the support installed by available extension
+			-- is found unpackaged, we package it
+			IF --{
+				 -- PostGIS is always available (this function is part of it)
+				 rec.name = 'postgis'
+
+				 -- PostGIS raster is available if type 'raster' exists
+				 OR ( rec.name = 'postgis_raster' AND EXISTS (
+							SELECT 1 FROM pg_catalog.pg_type
+							WHERE typname = 'raster' ) )
+
+				 -- PostGIS SFCGAL is available if
+				 -- 'postgis_sfcgal_version' function exists
+				 OR ( rec.name = 'postgis_sfcgal' AND EXISTS (
+							SELECT 1 FROM pg_catalog.pg_proc
+							WHERE proname = 'postgis_sfcgal_version' ) )
+
+				 -- PostGIS Topology is available if
+				 -- 'topology.topology' table exists
+				 -- NOTE: watch out for https://trac.osgeo.org/postgis/ticket/2503
+				 OR ( rec.name = 'postgis_topology' AND EXISTS (
+							SELECT 1 FROM pg_catalog.pg_class c
+							JOIN pg_catalog.pg_namespace n ON (c.relnamespace = n.oid )
+							WHERE n.nspname = 'topology' AND c.relname = 'topology') )
+
+				 OR ( rec.name = 'postgis_tiger_geocoder' AND EXISTS (
+							SELECT 1 FROM pg_catalog.pg_class c
+							JOIN pg_catalog.pg_namespace n ON (c.relnamespace = n.oid )
+							WHERE n.nspname = 'tiger' AND c.relname = 'geocode_settings') )
+			THEN --}{ -- the code is unpackaged
+				-- Force install in same schema as postgis
+				SELECT INTO var_schema n.nspname
+				  FROM pg_namespace n, pg_proc p
+				  WHERE p.proname = 'postgis_full_version'
+					AND n.oid = p.pronamespace
+				  LIMIT 1;
+				IF rec.name NOT IN('postgis_topology', 'postgis_tiger_geocoder')
+				THEN
+					sql := format(
+							  'CREATE EXTENSION %1$I SCHEMA %2$I VERSION unpackaged;'
+							  'ALTER EXTENSION %1$I UPDATE TO %3$I',
+							  rec.name, var_schema, target_version);
+				ELSE
+					sql := format(
+							 'CREATE EXTENSION %1$I VERSION unpackaged;'
+							 'ALTER EXTENSION %1$I UPDATE TO %2$I',
+							 rec.name, target_version);
+				END IF;
+				RAISE NOTICE 'Packaging and updating %', rec.name;
+				RAISE DEBUG '%', sql;
+				EXECUTE sql;
+			ELSE
+				RAISE DEBUG 'Skipping % (not in use)', rec.name;
+			END IF; --}
+		ELSE -- The code is already packaged, upgrade it --}{
+			sql = format(
+				'ALTER EXTENSION %1$I UPDATE TO "ANY";'
+				'ALTER EXTENSION %1$I UPDATE TO %2$I',
+				rec.name, target_version
+				);
+			RAISE NOTICE 'Updating extension % %', rec.name, rec.installed_version;
+			RAISE DEBUG '%', sql;
+			EXECUTE sql;
+		END IF; --}
+
+	END LOOP; --}
+
+	RETURN format(
+		'Upgrade to version %s completed, run SELECT postgis_full_version(); for details',
+		target_version
+	);
+
+
+END
+$BODY$ LANGUAGE plpgsql VOLATILE;
+
+CREATE OR REPLACE FUNCTION postgis_full_version() RETURNS text
+AS $$
+DECLARE
+	libver text;
+	librev text;
+	projver text;
+	projver_compiled text;
+	geosver text;
+	geosver_compiled text;
+	sfcgalver text;
+	gdalver text := NULL;
+	libxmlver text;
+	liblwgeomver text;
+	dbproc text;
+	relproc text;
+	fullver text;
+	rast_lib_ver text := NULL;
+	rast_scr_ver text := NULL;
+	topo_scr_ver text := NULL;
+	json_lib_ver text;
+	protobuf_lib_ver text;
+	wagyu_lib_ver text;
+	sfcgal_lib_ver text;
+	sfcgal_scr_ver text;
+	pgsql_scr_ver text;
+	pgsql_ver text;
+	core_is_extension bool;
+BEGIN
+	SELECT @extschema@.postgis_lib_version() INTO libver;
+	SELECT @extschema@.postgis_proj_version() INTO projver;
+	SELECT @extschema@.postgis_geos_version() INTO geosver;
+	SELECT @extschema@.postgis_geos_compiled_version() INTO geosver_compiled;
+	SELECT @extschema@.postgis_proj_compiled_version() INTO projver_compiled;
+	SELECT @extschema@.postgis_libjson_version() INTO json_lib_ver;
+	SELECT @extschema@.postgis_libprotobuf_version() INTO protobuf_lib_ver;
+	SELECT @extschema@.postgis_wagyu_version() INTO wagyu_lib_ver;
+	SELECT @extschema@._postgis_scripts_pgsql_version() INTO pgsql_scr_ver;
+	SELECT @extschema@._postgis_pgsql_version() INTO pgsql_ver;
+	BEGIN
+		SELECT @extschema@.postgis_gdal_version() INTO gdalver;
+	EXCEPTION
+		WHEN undefined_function THEN
+			RAISE DEBUG 'Function postgis_gdal_version() not found.  Is raster support enabled and rtpostgis.sql installed?';
+	END;
+	BEGIN
+		SELECT @extschema@.postgis_sfcgal_full_version() INTO sfcgalver;
+		BEGIN
+			SELECT @extschema@.postgis_sfcgal_scripts_installed() INTO sfcgal_scr_ver;
+		EXCEPTION
+			WHEN undefined_function THEN
+				sfcgal_scr_ver := 'missing';
+		END;
+	EXCEPTION
+		WHEN undefined_function THEN
+			RAISE DEBUG 'Function postgis_sfcgal_scripts_installed() not found. Is sfcgal support enabled and sfcgal.sql installed?';
+	END;
+	SELECT @extschema@.postgis_liblwgeom_version() INTO liblwgeomver;
+	SELECT @extschema@.postgis_libxml_version() INTO libxmlver;
+	SELECT @extschema@.postgis_scripts_installed() INTO dbproc;
+	SELECT @extschema@.postgis_scripts_released() INTO relproc;
+	SELECT @extschema@.postgis_lib_revision() INTO librev;
+	BEGIN
+		SELECT topology.postgis_topology_scripts_installed() INTO topo_scr_ver;
+	EXCEPTION
+		WHEN undefined_function OR invalid_schema_name THEN
+			RAISE DEBUG 'Function postgis_topology_scripts_installed() not found. Is topology support enabled and topology.sql installed?';
+		WHEN insufficient_privilege THEN
+			RAISE NOTICE 'Topology support cannot be inspected. Is current user granted USAGE on schema "topology" ?';
+		WHEN OTHERS THEN
+			RAISE NOTICE 'Function postgis_topology_scripts_installed() could not be called: % (%)', SQLERRM, SQLSTATE;
+	END;
+
+	BEGIN
+		SELECT @extschema@.postgis_raster_scripts_installed() INTO rast_scr_ver;
+	EXCEPTION
+		WHEN undefined_function THEN
+			RAISE DEBUG 'Function postgis_raster_scripts_installed() not found. Is raster support enabled and rtpostgis.sql installed?';
+		WHEN OTHERS THEN
+			RAISE NOTICE 'Function postgis_raster_scripts_installed() could not be called: % (%)', SQLERRM, SQLSTATE;
+	END;
+
+	BEGIN
+		SELECT @extschema@.postgis_raster_lib_version() INTO rast_lib_ver;
+	EXCEPTION
+		WHEN undefined_function THEN
+			RAISE DEBUG 'Function postgis_raster_lib_version() not found. Is raster support enabled and rtpostgis.sql installed?';
+		WHEN OTHERS THEN
+			RAISE NOTICE 'Function postgis_raster_lib_version() could not be called: % (%)', SQLERRM, SQLSTATE;
+	END;
+
+	fullver = 'POSTGIS="' || libver;
+
+	IF  librev IS NOT NULL THEN
+		fullver = fullver || ' ' || librev;
+	END IF;
+
+	fullver = fullver || '"';
+
+	IF EXISTS (
+		SELECT * FROM pg_catalog.pg_extension
+		WHERE extname = 'postgis')
+	THEN
+			fullver = fullver || ' [EXTENSION]';
+			core_is_extension := true;
+	ELSE
+			core_is_extension := false;
+	END IF;
+
+	IF liblwgeomver != relproc THEN
+		fullver = fullver || ' (liblwgeom version mismatch: "' || liblwgeomver || '")';
+	END IF;
+
+	fullver = fullver || ' PGSQL="' || pgsql_scr_ver || '"';
+	IF pgsql_scr_ver != pgsql_ver THEN
+		fullver = fullver || ' (procs need upgrade for use with PostgreSQL "' || pgsql_ver || '")';
+	END IF;
+
+	IF  geosver IS NOT NULL THEN
+		fullver = fullver || ' GEOS="' || geosver || '"';
+		IF (pg_catalog.string_to_array(geosver, '.'))[1:2] != (pg_catalog.string_to_array(geosver_compiled, '.'))[1:2]
+		THEN
+			fullver = pg_catalog.format('%s (compiled against GEOS %s)', fullver, geosver_compiled);
+		END IF;
+	END IF;
+
+	IF  sfcgalver IS NOT NULL THEN
+		fullver = fullver || ' SFCGAL="' || sfcgalver || '"';
+	END IF;
+
+	IF  projver IS NOT NULL THEN
+		fullver = fullver || ' PROJ="' || projver || '"';
+		IF (pg_catalog.string_to_array(projver, '.'))[1:3] != (pg_catalog.string_to_array(projver_compiled, '.'))[1:3]
+		THEN
+			fullver = pg_catalog.format('%s (compiled against PROJ %s)', fullver, projver_compiled);
+		END IF;
+	END IF;
+
+	IF  gdalver IS NOT NULL THEN
+		fullver = fullver || ' GDAL="' || gdalver || '"';
+	END IF;
+
+	IF  libxmlver IS NOT NULL THEN
+		fullver = fullver || ' LIBXML="' || libxmlver || '"';
+	END IF;
+
+	IF json_lib_ver IS NOT NULL THEN
+		fullver = fullver || ' LIBJSON="' || json_lib_ver || '"';
+	END IF;
+
+	IF protobuf_lib_ver IS NOT NULL THEN
+		fullver = fullver || ' LIBPROTOBUF="' || protobuf_lib_ver || '"';
+	END IF;
+
+	IF wagyu_lib_ver IS NOT NULL THEN
+		fullver = fullver || ' WAGYU="' || wagyu_lib_ver || '"';
+	END IF;
+
+	IF dbproc != relproc THEN
+		fullver = fullver || ' (core procs from "' || dbproc || '" need upgrade)';
+	END IF;
+
+	IF topo_scr_ver IS NOT NULL THEN
+		fullver = fullver || ' TOPOLOGY';
+		IF topo_scr_ver != relproc THEN
+			fullver = fullver || ' (topology procs from "' || topo_scr_ver || '" need upgrade)';
+		END IF;
+		IF core_is_extension AND NOT EXISTS (
+			SELECT * FROM pg_catalog.pg_extension
+			WHERE extname = 'postgis_topology')
+		THEN
+				fullver = fullver || ' [UNPACKAGED!]';
+		END IF;
+	END IF;
+
+	IF rast_lib_ver IS NOT NULL THEN
+		fullver = fullver || ' RASTER';
+		IF rast_lib_ver != relproc THEN
+			fullver = fullver || ' (raster lib from "' || rast_lib_ver || '" need upgrade)';
+		END IF;
+		IF core_is_extension AND NOT EXISTS (
+			SELECT * FROM pg_catalog.pg_extension
+			WHERE extname = 'postgis_raster')
+		THEN
+				fullver = fullver || ' [UNPACKAGED!]';
+		END IF;
+	END IF;
+
+	IF rast_scr_ver IS NOT NULL AND rast_scr_ver != relproc THEN
+		fullver = fullver || ' (raster procs from "' || rast_scr_ver || '" need upgrade)';
+	END IF;
+
+	IF sfcgal_scr_ver IS NOT NULL AND sfcgal_scr_ver != relproc THEN
+		fullver = fullver || ' (sfcgal procs from "' || sfcgal_scr_ver || '" need upgrade)';
+	END IF;
+
+	-- Check for the presence of deprecated functions
+	IF EXISTS ( SELECT oid FROM pg_catalog.pg_proc WHERE proname LIKE '%_deprecated_by_postgis_%' )
+	THEN
+		fullver = fullver || ' (deprecated functions exist, upgrade is not complete)';
+	END IF;
+
+	RETURN fullver;
+END
+$$
+LANGUAGE 'plpgsql' IMMUTABLE;
 
 CREATE OR REPLACE FUNCTION ST_SnapToGrid(geometry, float8, float8)
 	RETURNS geometry
