@@ -114,3 +114,17 @@ El resto del comportamiento implementado se verifica byte a byte con
 - El bbox de una geography sin caja guardada (puntos) se calcula como caja
   geocéntrica con `gbox_float_round`; antes se trataba como "sin caja", lo que
   rompía el KNN (`index returned tuples in wrong order`) y las estadísticas.
+
+## GEOS restante y clustering (rama `f3-geos`)
+
+- Sin portar: `ST_ClusterDBSCAN`, `ST_ClusterKMeans`, `ST_ClusterIntersectingWin`,
+  `ST_ClusterWithinWin`, `ST_CoverageSimplify`, `ST_CoverageInvalidEdges` y
+  `ST_CoverageClean`. Son funciones de ventana en C y el núcleo de pgrust no
+  construye el `WindowObject` para funciones fuera de `windowfuncs.c`
+  (`gravity/lowerv4/src/ops/window/lower.rs`, `user_window`). Requiere un cambio
+  en el núcleo; el generador de SQL las omite.
+- `ST_Node` de un MultiLineString con alguna parte vacía (y otras no vacías):
+  C muere con segfault en `GEOSNode`; pgrust descarta las partes vacías y noda
+  el resto. El caso no se envía al oráculo.
+- Las geometrías curvas siguen sin soporte en estas funciones (mismo error que
+  el resto de la ruta GEOS).

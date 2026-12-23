@@ -11,7 +11,7 @@ use datum::Datum;
 use types_error::{PgError, PgResult, ERRCODE_FEATURE_NOT_SUPPORTED};
 use types_fmgr::{FmgrInfo, FunctionCallInfoBaseData as Fcinfo, PGFunction};
 
-/// Símbolos C de `geos::predicates` y `geos::ops`.
+/// Símbolos C de `geos` (predicates, ops, rest, cluster).
 pub const GEOS_SYMBOLS: &[&str] = &[
     "ST_Intersects",
     "disjoint",
@@ -43,6 +43,41 @@ pub const GEOS_SYMBOLS: &[&str] = &[
     "ST_MakeValid",
     "isring",
     "pgis_union_geometry_array",
+    "ST_Normalize",
+    "ST_ReducePrecision",
+    "linemerge",
+    "ST_BuildArea",
+    "ST_Snap",
+    "ST_SharedPaths",
+    "ST_ClipByBox2d",
+    "ST_OffsetCurve",
+    "ST_Node",
+    "ST_Split",
+    "ST_RelateMatch",
+    "ST_CleanGeometry",
+    "ST_ConcaveHull",
+    "ST_SimplifyPolygonHull",
+    "ST_DelaunayTriangles",
+    "ST_TriangulatePolygon",
+    "ST_Voronoi",
+    "ST_OrientedEnvelope",
+    "ST_MinimumClearance",
+    "ST_MinimumClearanceLine",
+    "ST_MaximumInscribedCircle",
+    "hausdorffdistance",
+    "hausdorffdistancedensify",
+    "ST_FrechetDistance",
+    "isvaliddetail",
+    "polygonize_garray",
+    "clusterintersecting_garray",
+    "cluster_within_distance_garray",
+    "ST_CoverageUnion",
+    "pgis_geometry_polygonize_finalfn",
+    "pgis_geometry_clusterintersecting_finalfn",
+    "pgis_geometry_clusterwithin_finalfn",
+    "pgis_geometry_coverageunion_finalfn",
+    "ST_Subdivide",
+    "ST_GeneratePoints",
 ];
 
 /// Símbolos C de `transform`.
@@ -113,6 +148,8 @@ mod tests {
     fn listas_al_dia() {
         let mut geos = symbols(include_str!("geos/predicates.rs"));
         geos.extend(symbols(include_str!("geos/ops.rs")));
+        geos.extend(symbols(include_str!("geos/rest.rs")));
+        geos.extend(symbols(include_str!("geos/cluster.rs")));
         let proj = symbols(include_str!("transform/mod.rs"));
         let mut a: Vec<_> = geos.iter().map(|s| s.as_str()).collect();
         let mut b: Vec<_> = GEOS_SYMBOLS.to_vec();

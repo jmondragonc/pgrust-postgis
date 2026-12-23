@@ -708,6 +708,9 @@ fn lookup(name: &str) -> Option<PGFunction> {
             if let Some(f) = crossing_fc::lookup(name) {
                 return Some(f);
             }
+            if let Some(f) = geography::centroid::lookup(name) {
+                return Some(f);
+            }
             if let Some(f) = measures_fc::lookup(name) {
                 return Some(f);
             }

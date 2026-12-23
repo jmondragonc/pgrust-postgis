@@ -26,7 +26,7 @@ VERBOSE = "-v" in sys.argv
 
 # Tipos de PostgreSQL disponibles sin más (se comparan en minúsculas, sin [] ni espacios).
 BUILTIN_TYPES = {
-    "integer", "int", "int4", "bigint", "int8", "smallint", "int2", "float8", "float4",
+    "integer", "int", "int4", "float", "bigint", "int8", "smallint", "int2", "float8", "float4",
     "double precision", "real", "text", "boolean", "bool", "bytea", "cstring", "internal",
     "varchar", "character varying", "oid", "void", "name", "numeric", "regclass", "json", "jsonb",
     "geometry",
@@ -39,10 +39,10 @@ BUILTIN_ESTIMATORS = {
 BOX_TYPES = ["box3d", "box2d", "box2df", "gidx"]
 MISSING_TYPES = {
     "spheroid",
-    "valid_detail", "raster", "topogeometry", "point", "path", "polygon",
+    "raster", "topogeometry", "point", "path", "polygon",
 }
 # Tipos que el generador emite él mismo.
-EMITTED_TYPES = {"geometry", "geometry_dump", "geography", "box3d", "box2d", "box2df", "gidx"}
+EMITTED_TYPES = {"geometry", "geometry_dump", "valid_detail", "geography", "box3d", "box2d", "box2df", "gidx"}
 
 # Operadores propios de PostGIS (los que no pisan a los de PostgreSQL).
 NO_OPS = ["&&", "~=", "<->", "<<->>", "|=|", "&<", "&>", "<<|", "|>>", "&<|", "|&>", "@", "~", "&&&",
@@ -250,6 +250,14 @@ def types_ok(types, emitted_types):
     return True
 
 
+# Funciones plpgsql que se emiten como las SQL (el resto de plpgsql se omite).
+PLPGSQL = {"st_bdpolyfromtext", "st_bdmpolyfromtext"}
+
+
+def is_sql(f):
+    return f.lang == "sql" or (f.lang == "plpgsql" and f.name in PLPGSQL)
+
+
 def main():
     official = open(OFFICIAL).read()
     stmts = split_statements(official)
@@ -311,7 +319,7 @@ def main():
 
     cand = {}
     for f in funcs:
-        if f.lang == "sql":
+        if is_sql(f):
             ok, why = body_ok(f)
             if ok:
                 cand[f.sig] = f
@@ -341,7 +349,7 @@ def main():
                 del cand[sig]
                 changed = True
     for f in funcs:
-        if f.lang == "sql" and f.sig in cand:
+        if is_sql(f) and f.sig in cand:
             emitted.append(f)
             emitted_sigs.add(f.sig)
             emitted_names.add(f.name)
@@ -388,6 +396,7 @@ def main():
             out.append(type_text(type_stmts[bt]))
         if bt == "geometry":
             out.append("CREATE TYPE geometry_dump AS (\n\tpath integer[],\n\tgeom geometry\n);\n")
+            out.append("CREATE TYPE valid_detail AS (\n\tvalid bool,\n\treason varchar,\n\tlocation geometry\n);\n")
     for f in first:
         if not any(f.name.startswith(bt + "_") for bt in base_types):
             out.append(fn_text(f))
@@ -500,7 +509,7 @@ def main():
         fh.write(text)
     sys.stderr.write(
         "emitidas: %d funciones (%d C, %d SQL), %d casts, %d operadores, %d clases de operadores, %d agregados, spatial_ref_sys\n"
-        % (len(emitted), len([f for f in emitted if f.lang == "c"]), len([f for f in emitted if f.lang == "sql"]), ncasts, nops, nopcl, naggs)
+        % (len(emitted), len([f for f in emitted if f.lang == "c"]), len([f for f in emitted if is_sql(f)]), ncasts, nops, nopcl, naggs)
     )
     if VERBOSE:
         for n, r in dropped:

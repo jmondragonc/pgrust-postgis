@@ -59,3 +59,6 @@ nbtree = { path = "../../backend/access/nbtree/nbtree" }
 types_rel = { path = "../../_support/types/rel" }
 types_storage = { path = "../../_support/types/types_storage" }
 adt_regproc = { path = "../../backend/utils/adt/regproc" }
+
+[build-dependencies]
+cc = "1"

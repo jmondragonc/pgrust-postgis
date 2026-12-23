@@ -149,6 +149,11 @@ gfn!(fc_symdifference, |f: &mut Fcinfo| binary_fc(f, Bin::SymDifference));
 // Unarias
 // ---------------------------------------------------------------------------
 
+/// `lwgeom_intersection_prec`.
+pub(crate) fn lw_intersection(g1: &Geom, g2: &Geom, prec: f64) -> LwResult<Geom> {
+    lw_binary(Bin::Intersection, g1, g2, prec)
+}
+
 pub(crate) fn lw_unaryunion(g: &Geom, prec: f64) -> LwResult<Geom> {
     let func = "lwgeom_unaryunion_prec";
     let srid = result_srid(func, &[g])?;
@@ -259,32 +264,18 @@ fn simplify_pt_fc(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
 }
 gfn!(fc_topologypreservesimplify, simplify_pt_fc);
 
-/// `lwgeom_isfinite`
-pub fn isfinite(g: &Geom) -> bool {
-    fn pa_ok(pa: &PtArray) -> bool {
-        let n = pa.ndims();
-        (0..pa.npoints()).all(|i| {
-            let p = pa.point(i);
-            p[0].is_finite() && p[1].is_finite() && (!pa.z || p[2].is_finite()) && (!pa.m || p[n - 1].is_finite())
-        })
-    }
-    match &g.body {
-        Body::Pts(pa) => pa_ok(pa),
-        Body::Rings(r) => r.iter().all(pa_ok),
-        Body::Coll(c) => c.iter().all(isfinite),
-    }
-}
+pub use crate::lw::geom_isfinite as isfinite;
 
 // ---------------------------------------------------------------------------
 // buffer
 // ---------------------------------------------------------------------------
 
-fn atoi(s: &str) -> i32 {
+pub(crate) fn atoi(s: &str) -> i32 {
     let (v, _, _) = crate::typmod::strtol10(s);
     v as i32
 }
 
-fn atof(s: &str) -> f64 {
+pub(crate) fn atof(s: &str) -> f64 {
     // strtod: prefijo numérico más largo
     let t = s.trim_start();
     let mut end = 0;
@@ -552,7 +543,7 @@ fn make_geos_friendly(g: &Geom) -> LwResult<Geom> {
     }
 }
 
-fn make_valid(g: &Geom, params: Option<&str>) -> LwResult<Option<Geom>> {
+pub(crate) fn make_valid(g: &Geom, params: Option<&str>) -> LwResult<Option<Geom>> {
     let is3d = g.z;
     let friendly = make_geos_friendly(g)?;
     let geosgeom = match lwgeom_to_geos(&friendly, true)? {

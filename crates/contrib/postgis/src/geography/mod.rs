@@ -4,6 +4,7 @@
 //! gserialized_typmod.c. La matemática está en `geodesic` (Karney, PROJ),
 //! `geodetic` / `ops` (lwgeodetic.c, lwspheroid.c, lwgeodetic_tree.c).
 
+pub mod centroid;
 pub mod geodesic;
 pub mod geodetic;
 pub mod ops;

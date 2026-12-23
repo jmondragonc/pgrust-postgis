@@ -588,3 +588,19 @@ fn nextafterf(x: f32, toward: f32) -> f32 {
     let up = (toward > x) == (x > 0.0);
     f32::from_bits(if up { bits + 1 } else { bits - 1 })
 }
+
+/// `lwgeom_isfinite`
+pub fn geom_isfinite(g: &Geom) -> bool {
+    fn pa_ok(pa: &PtArray) -> bool {
+        let n = pa.ndims();
+        (0..pa.npoints()).all(|i| {
+            let p = pa.point(i);
+            p[0].is_finite() && p[1].is_finite() && (!pa.z || p[2].is_finite()) && (!pa.m || p[n - 1].is_finite())
+        })
+    }
+    match &g.body {
+        Body::Pts(pa) => pa_ok(pa),
+        Body::Rings(r) => r.iter().all(pa_ok),
+        Body::Coll(c) => c.iter().all(geom_isfinite),
+    }
+}

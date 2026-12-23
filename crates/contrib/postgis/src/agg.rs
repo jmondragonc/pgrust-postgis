@@ -94,7 +94,7 @@ impl AggBuf {
         unsafe { core::slice::from_raw_parts(self.data, self.len) }
     }
 
-    fn items(&self) -> Vec<Option<Vec<u8>>> {
+    pub(crate) fn items(&self) -> Vec<Option<Vec<u8>>> {
         let b = self.bytes();
         let mut out = Vec::with_capacity(self.count);
         let mut pos = 0;
@@ -112,7 +112,7 @@ impl AggBuf {
     }
 }
 
-fn agg_mcx<'a>(fcinfo: &Fcinfo, name: &str) -> PgResult<Mcx<'a>> {
+pub(crate) fn agg_mcx<'a>(fcinfo: &Fcinfo, name: &str) -> PgResult<Mcx<'a>> {
     // SAFETY: el contexto de agregado dura toda la llamada.
     match unsafe { fcinfo.agg_context() } {
         Some(m) => Ok(m),
@@ -120,11 +120,18 @@ fn agg_mcx<'a>(fcinfo: &Fcinfo, name: &str) -> PgResult<Mcx<'a>> {
     }
 }
 
-fn state_arg(fcinfo: &Fcinfo, i: usize) -> Option<*mut AggBuf> {
+pub(crate) fn state_arg(fcinfo: &Fcinfo, i: usize) -> Option<*mut AggBuf> {
     if fcinfo.argisnull(i) {
         None
     } else {
         Some(fcinfo.arg(i).as_usize() as *mut AggBuf)
+    }
+}
+
+impl AggBuf {
+    /// Primer argumento extra del agregado.
+    pub(crate) fn extra(&self) -> f64 {
+        self.grid
     }
 }
 
@@ -139,7 +146,15 @@ fn accum_transfn(_f: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResult<Dat
     let mcx = agg_mcx(fcinfo, "pgis_geometry_accum_transfn")?;
     let st = match state_arg(fcinfo, 0) {
         Some(p) => p,
-        None => new_state(mcx)?,
+        None => {
+            let p = new_state(mcx)?;
+            // Argumento extra del primer valor (`state->data[0]` en C; NULL = 0).
+            if fcinfo.nargs > 2 {
+                // SAFETY: estado recién creado.
+                unsafe { (*p).grid = if fcinfo.argisnull(2) { 0.0 } else { fcinfo.arg_f64(2) } };
+            }
+            p
+        }
     };
     // SAFETY: estado vivo en el contexto del agregado.
     let s = unsafe { &mut *st };
