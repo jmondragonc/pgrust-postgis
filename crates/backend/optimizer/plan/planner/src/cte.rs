@@ -290,7 +290,7 @@ pub(crate) fn assign_special_exec_param(run: &mut PlannerRun<'_>) -> PgResult<i3
     Ok(paramid)
 }
 
-fn str_in<'mcx>(mcx: Mcx<'mcx>, s: &str) -> PgResult<&'mcx str> {
+pub(crate) fn str_in<'mcx>(mcx: Mcx<'mcx>, s: &str) -> PgResult<&'mcx str> {
     let bytes = mcx::slice_in(mcx, s.as_bytes())?.leak();
     // SAFETY: byte-for-byte copy of a &str.
     Ok(unsafe { core::str::from_utf8_unchecked(bytes) })

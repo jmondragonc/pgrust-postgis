@@ -139,6 +139,7 @@ mod site_tpl;
 pub use site_tpl::{GranuleTpl, SiteTpl};
 pub mod regen;
 pub mod removed;
+pub mod served;
 
 /// The one hand-off after an admission refused: the statement's error (0A000, the typed reason verbatim). An EXPLAIN
 /// without ANALYZE runs nothing, so its refusal is a verdict line, never the statement's error (entry explain.rs).
