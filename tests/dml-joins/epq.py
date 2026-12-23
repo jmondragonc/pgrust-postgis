@@ -39,8 +39,10 @@ def two(dest, name, change, end, iso, off, n, an):
     b.stdin.write(f"\\set VERBOSITY sqlstate\n{settings(off)}\nbegin isolation level {iso};\n{Q[name]};\n"
                   "\\echo filas :ROW_COUNT :SQLSTATE\ncommit;\n")
     b.stdin.close()
-    time.sleep(0.7)
-    waited = b.poll() is None
+    # B debe quedar esperando el candado de A: si no, no hubo EvalPlanQual que comparar
+    waited, limit = False, time.time() + 30
+    while b.poll() is None and not waited and time.time() < limit:
+        waited = run(dest, "select count(*) from pg_stat_activity where wait_event_type='Lock';").stdout.strip() != "0"
     a.stdin.write(f"{end};\n")
     a.stdin.close()
     a.wait(timeout=60)
@@ -53,7 +55,7 @@ def two(dest, name, change, end, iso, off, n, an):
 def main():
     for d in (PGRUST, ORACLE):
         run(d, SETUP)
-    bad = total = 0
+    bad = total = blocked = 0
     for name in Q:
         for n, an in ((6, 0), (600, 1)):
             for off in OFF:
@@ -62,11 +64,12 @@ def main():
                         total += 1
                         got = two(PGRUST, name, change, end, iso, off, n, an)
                         want = two(ORACLE, name, change, end, iso, off, n, an)
-                        if "0A000" in got[2] or got[1] != want[1] or got[3] != want[3]:
+                        blocked += got[0]
+                        if "0A000" in got[2] or got[:2] != want[:2] or got[3] != want[3]:
                             bad += 1
                             print("FALLO", name, n, an, off, sc, iso, "pgrust", got[:3], "pg", want[:3], flush=True)
                 print(name, n, off, "hecho; fallos", bad, "de", total, flush=True)
-    print("fallos:", bad, "de", total)
+    print("fallos:", bad, "de", total, "- B esperó el candado en", blocked)
     sys.exit(bool(bad))
 
 
