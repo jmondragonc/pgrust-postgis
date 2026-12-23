@@ -2,6 +2,7 @@
 
 mod affine;
 mod edit;
+mod grid;
 mod simplify;
 #[cfg(feature = "geos")]
 mod wrapx;
@@ -16,6 +17,9 @@ pub fn lookup(name: &str) -> Option<PGFunction> {
         return Some(f);
     }
     if let Some(f) = simplify::lookup(name) {
+        return Some(f);
+    }
+    if let Some(f) = grid::lookup(name) {
         return Some(f);
     }
     #[cfg(feature = "geos")]

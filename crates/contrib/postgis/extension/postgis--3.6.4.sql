@@ -960,6 +960,12 @@ CREATE OR REPLACE FUNCTION ST_MakeEnvelope(float8, float8, float8, float8, integ
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
+CREATE OR REPLACE FUNCTION ST_TileEnvelope(zoom integer, x integer, y integer, bounds geometry DEFAULT 'SRID=3857;LINESTRING(-20037508.342789244 -20037508.342789244, 20037508.342789244 20037508.342789244)'::geometry, margin float8 DEFAULT 0.0)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'ST_TileEnvelope'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
 CREATE OR REPLACE FUNCTION ST_MakePolygon(geometry, geometry[])
 	RETURNS geometry
 	AS '$libdir/postgis-3', 'LWGEOM_makepoly'
@@ -1669,6 +1675,12 @@ CREATE OR REPLACE FUNCTION "jsonb"(geometry)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 250;
 
+CREATE OR REPLACE FUNCTION _ST_SortableHash(geom geometry)
+	RETURNS bigint
+	AS '$libdir/postgis-3', '_ST_SortableHash'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
 CREATE OR REPLACE FUNCTION ST_NumPoints(geometry)
 	RETURNS integer
 	AS '$libdir/postgis-3', 'LWGEOM_numpoints_linestring'
@@ -2234,6 +2246,34 @@ CREATE OR REPLACE FUNCTION ST_WKBToSQL(WKB bytea)
 	AS '$libdir/postgis-3','LWGEOM_from_WKB'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_Hexagon(size float8, cell_i integer, cell_j integer, origin geometry DEFAULT 'POINT(0 0)')
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'ST_Hexagon'
+	LANGUAGE 'c' IMMUTABLE STRICT
+	PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_Square(size float8, cell_i integer, cell_j integer, origin geometry DEFAULT 'POINT(0 0)')
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'ST_Square'
+	LANGUAGE 'c' IMMUTABLE STRICT
+	PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_HexagonGrid(size float8, bounds geometry, OUT geom geometry, OUT i integer, OUT j integer)
+	RETURNS SETOF record
+	AS '$libdir/postgis-3', 'ST_ShapeGrid'
+	LANGUAGE 'c' IMMUTABLE STRICT
+	PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_SquareGrid(size float8, bounds geometry, OUT geom geometry, OUT i integer, OUT j integer)
+	RETURNS SETOF record
+	AS '$libdir/postgis-3', 'ST_ShapeGrid'
+	LANGUAGE 'c' IMMUTABLE STRICT
+	PARALLEL SAFE
+	COST 250;
 
 CREATE OR REPLACE FUNCTION contains_2d(box2df, geometry)
 RETURNS boolean
