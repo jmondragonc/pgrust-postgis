@@ -29,7 +29,7 @@ fn check_srid(b: &[u8], srid: &mut Option<i32>, func: &str) -> PgResult<()> {
         None => *srid = Some(s),
         Some(r) if r != s => {
             let t = gser::get_type(b).map_err(lwe)? as u8;
-            return pgerr(format!("{}: Operation on mixed SRID geometries {} {} != {}", func, lwtype_name(t), r, s));
+            return pgerr(format!("{}: Operation on mixed SRID geometries {} {} != {}", func, lwtype_name(t), s, r));
         }
         _ => {}
     }
@@ -438,6 +438,7 @@ fn cluster_within(fcinfo: &mut Fcinfo, items: &Items, elemtype: types_core::Oid,
         let members: Vec<Geom> = group.iter().map(|&i| inputs[i].1.clone()).collect();
         let first = &members[0];
         let (srid, z, m) = (first.srid, first.z, first.m);
+        crate::acc::check_zm(&members).map_err(lwe)?;
         let col = Geom { typ: COLLECTIONTYPE, srid, z, m, body: Body::Coll(members) };
         out.push(gser::serialize(&col).map_err(lwe)?);
     }

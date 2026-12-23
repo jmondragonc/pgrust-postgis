@@ -457,6 +457,9 @@ pub fn geos_to_lwgeom(geom: *const ffi::Geometry, mut want3d: bool) -> LwResult<
                 rings.push(ptarray_from_coordseq(cs, want3d)?);
             }
             let z = rings[0].z;
+            if rings.iter().any(|r| r.z != z) {
+                return lwerr("lwpoly_construct: mixed dimensioned rings");
+            }
             Ok(Geom { typ: POLYGONTYPE, srid, z, m: false, body: Body::Rings(rings) })
         }
         ffi::GEOS_MULTIPOINT | ffi::GEOS_MULTILINESTRING | ffi::GEOS_MULTIPOLYGON | ffi::GEOS_GEOMETRYCOLLECTION => {

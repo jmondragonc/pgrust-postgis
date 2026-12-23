@@ -691,8 +691,18 @@ fn split_poly_by_line(poly: &Geom, blade: &Geom) -> PgResult<Geom> {
     Ok(Geom { typ: COLLECTIONTYPE, srid: poly.srid, z: poly.z, m: false, body: Body::Coll(out) })
 }
 
+fn punto_vacio(blade: &Geom) -> bool {
+    match blade.typ {
+        POINTTYPE => geom_vacia(blade),
+        MULTIPOINTTYPE => acc::coll_children(blade).iter().any(geom_vacia),
+        _ => false,
+    }
+}
+
 fn split(g: &Geom, blade: &Geom) -> PgResult<Geom> {
     match g.typ {
+        // C lee el punto de corte sin mirar si está vacío.
+        LINETYPE if punto_vacio(blade) => pgerr("lwgeom_api.c [138] called with n=0 and npoints=0"),
         LINETYPE => match blade.typ {
             POINTTYPE => Ok(split_line_by_point(g, blade)),
             MULTIPOINTTYPE => Ok(split_line_by_mpoint(g, blade)),
