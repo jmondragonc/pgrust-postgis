@@ -554,7 +554,7 @@ struct Layer {
     version: u32,
 }
 
-fn put_varint(out: &mut Vec<u8>, mut v: u64) {
+pub(crate) fn put_varint(out: &mut Vec<u8>, mut v: u64) {
     while v >= 0x80 {
         out.push((v as u8) | 0x80);
         v >>= 7;
@@ -562,18 +562,18 @@ fn put_varint(out: &mut Vec<u8>, mut v: u64) {
     out.push(v as u8);
 }
 
-fn put_uint(out: &mut Vec<u8>, field: u32, v: u64) {
+pub(crate) fn put_uint(out: &mut Vec<u8>, field: u32, v: u64) {
     put_varint(out, (field << 3) as u64);
     put_varint(out, v);
 }
 
-fn put_bytes(out: &mut Vec<u8>, field: u32, b: &[u8]) {
+pub(crate) fn put_bytes(out: &mut Vec<u8>, field: u32, b: &[u8]) {
     put_varint(out, ((field << 3) | 2) as u64);
     put_varint(out, b.len() as u64);
     out.extend_from_slice(b);
 }
 
-fn put_packed(out: &mut Vec<u8>, field: u32, v: &[u32]) {
+pub(crate) fn put_packed(out: &mut Vec<u8>, field: u32, v: &[u32]) {
     if v.is_empty() {
         return;
     }
@@ -1021,7 +1021,7 @@ pub(crate) fn detoast<'m>(mcx: Mcx<'m>, val: Datum) -> PgResult<&'m [u8]> {
     Ok(detoast_seams::detoast_attr::call(mcx, raw)?.leak())
 }
 
-fn payload(image: &[u8]) -> &[u8] {
+pub(crate) fn payload(image: &[u8]) -> &[u8] {
     if image[0] & 1 == 1 {
         &image[1..]
     } else {
@@ -1029,7 +1029,7 @@ fn payload(image: &[u8]) -> &[u8] {
     }
 }
 
-fn output_text(mcx: Mcx<'_>, typoid: u32, value: Datum) -> PgResult<Vec<u8>> {
+pub(crate) fn output_text(mcx: Mcx<'_>, typoid: u32, value: Datum) -> PgResult<Vec<u8>> {
     let (out, _) = lsyscache::getTypeOutputInfo(typoid)?;
     let mut finfo = fmgr_seams::fmgr_info::call(out)?;
     let d = types_fmgr::function_call1_coll_in(&mut finfo, 0, mcx, value)?;

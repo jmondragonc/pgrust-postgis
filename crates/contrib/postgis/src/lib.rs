@@ -26,6 +26,7 @@ pub mod crossing;
 pub mod crossing_fc;
 pub mod boxes;
 pub mod compact;
+pub mod geobuf;
 pub mod georow;
 pub mod xmlout;
 pub mod gist;
@@ -657,6 +658,9 @@ macro_rules! w {
 }
 
 fn lookup(name: &str) -> Option<PGFunction> {
+    if let Some(f) = geobuf::lookup(name) {
+        return Some(f);
+    }
     if let Some(f) = xmlout::lookup(name) {
         return Some(f);
     }

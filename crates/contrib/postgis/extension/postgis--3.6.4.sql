@@ -1663,6 +1663,24 @@ CREATE OR REPLACE FUNCTION ST_AsMVTGeom(geom geometry, bounds box2d, extent inte
 	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
 	COST 250;
 
+CREATE OR REPLACE FUNCTION pgis_asgeobuf_transfn(internal, anyelement)
+	RETURNS internal
+	AS '$libdir/postgis-3', 'pgis_asgeobuf_transfn'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION pgis_asgeobuf_transfn(internal, anyelement, text)
+	RETURNS internal
+	AS '$libdir/postgis-3', 'pgis_asgeobuf_transfn'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION pgis_asgeobuf_finalfn(internal)
+	RETURNS bytea
+	AS '$libdir/postgis-3', 'pgis_asgeobuf_finalfn'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 250;
+
 CREATE OR REPLACE FUNCTION ST_GeoHash(geom geometry, maxchars integer DEFAULT 0)
 	RETURNS TEXT
 	AS '$libdir/postgis-3', 'ST_GeoHash'
@@ -3629,6 +3647,22 @@ CREATE AGGREGATE ST_AsMVT(anyelement, text, integer, text, text)
 	combinefunc = pgis_asmvt_combinefn,
 	finalfunc = pgis_asmvt_finalfn,
 	finalfunc_modify = read_write
+);
+
+CREATE AGGREGATE ST_AsGeobuf(anyelement)
+(
+	sfunc = pgis_asgeobuf_transfn,
+	stype = internal,
+	parallel = safe,
+	finalfunc = pgis_asgeobuf_finalfn
+);
+
+CREATE AGGREGATE ST_AsGeobuf(anyelement, text)
+(
+	sfunc = pgis_asgeobuf_transfn,
+	stype = internal,
+	parallel = safe,
+	finalfunc = pgis_asgeobuf_finalfn
 );
 
 CREATE TABLE spatial_ref_sys (
