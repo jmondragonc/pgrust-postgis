@@ -1746,6 +1746,30 @@ CREATE OR REPLACE FUNCTION Equals(geom1 geometry, geom2 geometry)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 250;
 
+CREATE OR REPLACE FUNCTION _ST_GeomFromGML(text, integer)
+	RETURNS geometry
+	AS '$libdir/postgis-3','geom_from_gml'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_GeomFromGML(text, integer)
+	RETURNS geometry
+	AS '$libdir/postgis-3','geom_from_gml'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_GMLToSQL(text, integer)
+	RETURNS geometry
+	AS '$libdir/postgis-3','geom_from_gml'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_GeomFromKML(text)
+	RETURNS geometry
+	AS '$libdir/postgis-3','geom_from_kml'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
 CREATE OR REPLACE FUNCTION ST_GeomFromGeoJson(text)
 	RETURNS geometry
 	AS '$libdir/postgis-3','geom_from_geojson'
@@ -2667,6 +2691,18 @@ CREATE OR REPLACE FUNCTION _ST_Within(geom1 geometry, geom2 geometry)
 	RETURNS boolean
 	AS 'SELECT @extschema@._ST_Contains($2,$1)'
 	LANGUAGE 'sql' IMMUTABLE PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION ST_GeomFromGML(text)
+	RETURNS geometry
+	AS 'SELECT @extschema@._ST_GeomFromGML($1, 0)'
+	LANGUAGE 'sql' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_GMLToSQL(text)
+	RETURNS geometry
+	AS 'SELECT @extschema@._ST_GeomFromGML($1, 0)'
+	LANGUAGE 'sql' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
 
 CREATE OR REPLACE FUNCTION ST_GeomFromGeoJson(json)
 	RETURNS geometry

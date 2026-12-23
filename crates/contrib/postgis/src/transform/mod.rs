@@ -227,12 +227,12 @@ fn reset_ctx_errno() {
     }
 }
 
-fn free_proj(lp: &LwProj) {
+pub(crate) fn free_proj(lp: &LwProj) {
     unsafe { ffi::proj_destroy(lp.pj) };
 }
 
 /// `ptarray_transform` sobre un arreglo intercalado.
-fn ptarray_transform(pa: &mut PtArray, pj: &LwProj) -> PgResult<()> {
+pub(crate) fn ptarray_transform(pa: &mut PtArray, pj: &LwProj) -> PgResult<()> {
     let n_points = pa.npoints();
     let nd = pa.ndims();
     let point_size = nd * std::mem::size_of::<f64>();

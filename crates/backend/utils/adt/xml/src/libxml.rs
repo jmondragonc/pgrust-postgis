@@ -274,6 +274,22 @@ pub struct LibXml2 {
     pub xmlBufferWriteCHAR: unsafe extern "C" fn(buf: *mut xmlBuffer, string: *const c_uchar),
     pub xmlSetStructuredErrorFunc:
         unsafe extern "C" fn(ctx: *mut c_void, handler: Option<xmlStructuredErrorFunc>),
+    // Árbol DOM: los usa contrib/postgis (GML/KML de entrada).
+    pub xmlGetNsList:
+        unsafe extern "C" fn(doc: *const xmlDoc, node: *const xmlNode) -> *mut *mut c_void,
+    pub xmlGetProp: unsafe extern "C" fn(node: *const xmlNode, name: *const c_uchar) -> *mut c_uchar,
+    pub xmlGetNsProp: unsafe extern "C" fn(
+        node: *const xmlNode,
+        name: *const c_uchar,
+        ns: *const c_uchar,
+    ) -> *mut c_uchar,
+    pub xmlGetNoNsProp:
+        unsafe extern "C" fn(node: *const xmlNode, name: *const c_uchar) -> *mut c_uchar,
+    pub xmlNodeGetContent: unsafe extern "C" fn(node: *const xmlNode) -> *mut c_uchar,
+    pub xmlXPathEvalExpression: unsafe extern "C" fn(
+        str: *const c_uchar,
+        ctxt: *mut xmlXPathContext,
+    ) -> *mut xmlXPathObject,
 }
 
 impl LibXml2 {
@@ -403,6 +419,12 @@ fn load() -> Result<&'static LibXml2, String> {
         xmlBufferWriteChar: resolve!(xmlBufferWriteChar),
         xmlBufferWriteCHAR: resolve!(xmlBufferWriteCHAR),
         xmlSetStructuredErrorFunc: resolve!(xmlSetStructuredErrorFunc),
+        xmlGetNsList: resolve!(xmlGetNsList),
+        xmlGetProp: resolve!(xmlGetProp),
+        xmlGetNsProp: resolve!(xmlGetNsProp),
+        xmlGetNoNsProp: resolve!(xmlGetNoNsProp),
+        xmlNodeGetContent: resolve!(xmlNodeGetContent),
+        xmlXPathEvalExpression: resolve!(xmlXPathEvalExpression),
     })))
 }
 

@@ -32,6 +32,8 @@ arrayfuncs = { path = "../../backend/utils/adt/arrayfuncs" }
 funcapi = { path = "../../backend/utils/fmgr/funcapi" }
 heaptuple = { path = "../../backend/access/common/heaptuple" }
 typcache_seams = { path = "../../backend/utils/cache/typcache_seams" }
+adt_xml = { path = "../../backend/utils/adt/xml" }
+libc = "0.2"
 adt_jsonb = { path = "../../backend/utils/adt/jsonb" }
 spi = { path = "../../backend/executor/spi" }
 dfmgr = { path = "../../backend/utils/fmgr/dfmgr" }

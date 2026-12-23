@@ -151,6 +151,16 @@ El resto del comportamiento implementado se verifica byte a byte con
   del arreglo de coordenadas (memoria sin inicializar); aquí esos huecos valen 0.
   Con `geom_name` apuntando a una columna no espacial C lee basura; aquí es un
   error. No se comparan.
-- Sin portar de este encargo: `ST_GeomFromKML`, `ST_GeomFromGML`,
-  `ST_GMLToSQL` (requieren un analizador XML) ni, fuera de alcance, FlatGeobuf y
-  MARC21.
+- Sin portar de este encargo: FlatGeobuf y MARC21.
+
+## Entrada GML y KML (rama `f3-xml`)
+
+- `ST_GeomFromGML`/`ST_GeomFromKML` usan el mismo libxml2 que PostGIS, con
+  `XML_PARSE_NONET` (C no pasa opciones): sin acceso a red y sin entidades
+  externas (cargador nulo global de pgrust).
+- `xlink:href` que se referencia a sí mismo por un ciclo indirecto: C recorre
+  sin límite y desborda la pila; aquí hay un máximo de 1024 niveles y de 8 Mi
+  elementos visitados, y al superarlo el error es `invalid GML representation`.
+  No se envía al oráculo.
+- `xlink:href` en un elemento cuyo namespace no tiene prefijo: C escribe fuera
+  del búfer de la expresión XPath (puede caer); aquí es un error. No se compara.
