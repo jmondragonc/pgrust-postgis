@@ -22,11 +22,12 @@ const NAME_AT: usize = 48;
 /// `%.15g` de C.
 fn g15(v: f64) -> String {
     const P: i32 = 15;
+    // `snprintf` de PostgreSQL.
     if v.is_nan() {
-        return if v.is_sign_negative() { "-nan" } else { "nan" }.to_string();
+        return "NaN".to_string();
     }
     if v.is_infinite() {
-        return if v < 0.0 { "-inf" } else { "inf" }.to_string();
+        return if v < 0.0 { "-Infinity" } else { "Infinity" }.to_string();
     }
     if v == 0.0 {
         return if v.is_sign_negative() { "-0" } else { "0" }.to_string();

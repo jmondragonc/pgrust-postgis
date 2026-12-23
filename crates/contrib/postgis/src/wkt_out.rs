@@ -24,7 +24,32 @@ fn shortest(ad: f64) -> (u64, i32) {
     let e: i32 = e.parse().unwrap();
     let digits: String = m.chars().filter(|c| *c != '.').collect();
     let n = digits.len() as i32;
-    (digits.parse().unwrap(), e - (n - 1))
+    let exp = e - (n - 1);
+    (round_even(ad, digits.parse().unwrap(), exp), exp)
+}
+
+/// Con dos candidatos más cortos a la misma distancia, ryu (PostGIS) elige el
+/// par; Rust puede elegir el impar.
+fn round_even(ad: f64, m: u64, exp: i32) -> u64 {
+    if m % 2 == 0 {
+        return m;
+    }
+    // Expansión decimal exacta del double: empate si es (m ± 0.5)·10^exp.
+    let n = decimal_length(m) as usize;
+    let exact = format!("{:.780e}", ad);
+    let (digits, e) = exact.split_once('e').unwrap();
+    let e: i32 = e.parse().unwrap();
+    let digits: String = digits.chars().filter(|c| *c != '.').collect();
+    let digits = digits.trim_end_matches('0');
+    for other in [m - 1, m + 1] {
+        let half = format!("{}5", m.min(other));
+        // El candidato de abajo puede tener una cifra menos.
+        let lead = exp + half.len() as i32 - 2;
+        if digits == half && e == lead && half.len() <= n + 1 && format!("{other}e{exp}").parse() == Ok(ad) {
+            return other;
+        }
+    }
+    m
 }
 
 fn decimal_length(v: u64) -> u32 {

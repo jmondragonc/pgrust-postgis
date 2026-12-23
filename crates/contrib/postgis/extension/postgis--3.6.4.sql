@@ -2189,6 +2189,11 @@ CREATE OR REPLACE FUNCTION ST_LineSubstring(geography, float8, float8)
 	AS '$libdir/postgis-3', 'geography_line_substring'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
 
+CREATE OR REPLACE FUNCTION ST_LineLocatePoint(geography, geography, use_spheroid boolean DEFAULT true)
+	RETURNS float
+	AS '$libdir/postgis-3', 'geography_line_locate_point'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
 CREATE OR REPLACE FUNCTION ST_LineInterpolatePoints(geography, float8, use_spheroid boolean DEFAULT true, repeat boolean DEFAULT true)
 	RETURNS geography
 	AS '$libdir/postgis-3', 'geography_line_interpolate_point'
@@ -2996,6 +3001,11 @@ CREATE OR REPLACE FUNCTION ST_ShortestLine(text, text)
 CREATE OR REPLACE FUNCTION ST_LineSubstring(text, float8, float8)
 	RETURNS geometry AS
 	$$ SELECT @extschema@.ST_LineSubstring($1::@extschema@.geometry, $2, $3);  $$
+	LANGUAGE 'sql' IMMUTABLE PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION ST_LineLocatePoint(text, text)
+	RETURNS float AS
+	$$ SELECT @extschema@.ST_LineLocatePoint($1::@extschema@.geometry, $2::@extschema@.geometry);  $$
 	LANGUAGE 'sql' IMMUTABLE PARALLEL SAFE;
 
 CREATE OR REPLACE FUNCTION ST_LineInterpolatePoints(text, float8)

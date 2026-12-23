@@ -26,7 +26,7 @@ VERBOSE = "-v" in sys.argv
 
 # Tipos de PostgreSQL disponibles sin más (se comparan en minúsculas, sin [] ni espacios).
 BUILTIN_TYPES = {
-    "integer", "int", "int4", "bigint", "int8", "smallint", "int2", "float8", "float4",
+    "integer", "int", "int4", "bigint", "int8", "smallint", "int2", "float8", "float4", "float",
     "double precision", "real", "text", "boolean", "bool", "bytea", "cstring", "internal",
     "varchar", "character varying", "oid", "void", "name", "numeric", "regclass", "json", "jsonb",
     "geometry",
@@ -168,7 +168,7 @@ def norm_type(t):
     t = re.sub(r"\s+", " ", t.strip().lower())
     t = t.replace("[]", "")
     t = {"int": "integer", "int4": "integer", "int8": "bigint", "int2": "smallint", "bool": "boolean",
-         "float8": "double precision", "float4": "real", "character varying": "varchar"}.get(t, t)
+         "float8": "double precision", "float": "double precision", "float4": "real", "character varying": "varchar"}.get(t, t)
     return t
 
 
