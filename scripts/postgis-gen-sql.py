@@ -215,7 +215,11 @@ class Func:
         self.sig = (self.name, tuple(norm_type(a) for a in self.args))
 
     def types(self):
-        return [norm_type(a) for a in self.args] + ([norm_type(self.ret)] if self.ret and self.ret != "TABLE" else [])
+        ret = [norm_type(self.ret)] if self.ret and self.ret != "TABLE" else []
+        # `RETURNS record` con parámetros OUT: la forma de la fila ya está declarada.
+        if ret == ["record"] and re.search(r"[(,]\s*OUT\s", self.stmt, re.I):
+            ret = []
+        return [norm_type(a) for a in self.args] + ret
 
 
 def implemented_symbols():

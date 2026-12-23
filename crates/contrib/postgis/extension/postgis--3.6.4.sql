@@ -582,11 +582,23 @@ CREATE OR REPLACE FUNCTION ST_EstimatedExtent(text,text) RETURNS box2d AS
 	'$libdir/postgis-3', 'gserialized_estimated_extent'
 	LANGUAGE 'c' STABLE STRICT;
 
+CREATE OR REPLACE FUNCTION ST_QuantizeCoordinates(g geometry, prec_x int, prec_y int DEFAULT NULL, prec_z int DEFAULT NULL, prec_m int DEFAULT NULL)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'ST_QuantizeCoordinates'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 250;
+
 CREATE OR REPLACE FUNCTION ST_MemSize(geometry)
 	RETURNS integer
 	AS '$libdir/postgis-3', 'LWGEOM_mem_size'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 1;
+
+CREATE OR REPLACE FUNCTION ST_Summary(geometry)
+	RETURNS text
+	AS '$libdir/postgis-3', 'LWGEOM_summary'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
 
 CREATE OR REPLACE FUNCTION ST_NPoints(geometry)
 	RETURNS integer
@@ -645,6 +657,18 @@ CREATE OR REPLACE FUNCTION ST_Area2D(geometry)
 CREATE OR REPLACE FUNCTION ST_Area(geometry)
 	RETURNS FLOAT8
 	AS '$libdir/postgis-3','ST_Area'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_IsPolygonCW(geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3','ST_IsPolygonCW'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_IsPolygonCCW(geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3','ST_IsPolygonCCW'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
@@ -714,6 +738,24 @@ CREATE OR REPLACE FUNCTION ST_Multi(geometry)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
+CREATE OR REPLACE FUNCTION ST_ForceCurve(geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_force_curve'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_ForceSFS(geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_force_sfs'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_ForceSFS(geometry, version text)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_force_sfs'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
 CREATE OR REPLACE FUNCTION ST_Expand(box3d,float8)
 	RETURNS box3d
 	AS '$libdir/postgis-3', 'BOX3D_expand'
@@ -747,6 +789,12 @@ CREATE OR REPLACE FUNCTION ST_Envelope(geometry)
 CREATE OR REPLACE FUNCTION ST_Reverse(geometry)
 	RETURNS geometry
 	AS '$libdir/postgis-3', 'LWGEOM_reverse'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_Scroll(geometry, geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'ST_Scroll'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
@@ -852,6 +900,12 @@ CREATE OR REPLACE FUNCTION ST_MakePoint(float8, float8, float8, float8)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
+CREATE OR REPLACE FUNCTION ST_MakePointM(float8, float8, float8)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_makepoint3dm'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
 CREATE OR REPLACE FUNCTION ST_3DMakeBox(geom1 geometry, geom2 geometry)
 	RETURNS box3d
 	AS '$libdir/postgis-3', 'BOX3D_construct'
@@ -873,6 +927,30 @@ CREATE OR REPLACE FUNCTION ST_LineFromMultiPoint(geometry)
 CREATE OR REPLACE FUNCTION ST_MakeLine(geom1 geometry, geom2 geometry)
 	RETURNS geometry
 	AS '$libdir/postgis-3', 'LWGEOM_makeline'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_AddPoint(geom1 geometry, geom2 geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_addpoint'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_AddPoint(geom1 geometry, geom2 geometry, integer)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_addpoint'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_RemovePoint(geometry, integer)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_removepoint'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_SetPoint(geometry, integer, geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_setpoint_linestring'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
@@ -1048,6 +1126,24 @@ CREATE OR REPLACE FUNCTION ST_Simplify(geometry, float8, boolean)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
+CREATE OR REPLACE FUNCTION ST_SimplifyVW(geometry, float8)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_SetEffectiveArea'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_SetEffectiveArea(geometry,  float8 default -1, integer default 1)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_SetEffectiveArea'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_ChaikinSmoothing(geometry, integer default 1, boolean default false)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_ChaikinSmoothing'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
 CREATE OR REPLACE FUNCTION ST_SnapToGrid(geometry, float8, float8, float8, float8)
 	RETURNS geometry
 	AS '$libdir/postgis-3', 'LWGEOM_snaptogrid'
@@ -1059,6 +1155,12 @@ CREATE OR REPLACE FUNCTION ST_SnapToGrid(geom1 geometry, geom2 geometry, float8,
 	AS '$libdir/postgis-3', 'LWGEOM_snaptogrid_pointoff'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_Segmentize(geometry, float8)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_segmentize2d'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
 
 CREATE OR REPLACE FUNCTION ST_Intersection(geom1 geometry, geom2 geometry, gridSize float8 DEFAULT -1)
 	RETURNS geometry
@@ -1099,6 +1201,12 @@ CREATE OR REPLACE FUNCTION ST_Difference(geom1 geometry, geom2 geometry, gridSiz
 CREATE OR REPLACE FUNCTION ST_Boundary(geometry)
 	RETURNS geometry
 	AS '$libdir/postgis-3','boundary'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_Points(geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'ST_Points'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 250;
 
@@ -1621,6 +1729,18 @@ CREATE OR REPLACE FUNCTION ST_GeometryType(geometry)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 1;
 
+CREATE OR REPLACE FUNCTION ST_ForcePolygonCW(geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_force_clockwise_poly'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_ForceRHR(geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_force_clockwise_poly'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
 CREATE OR REPLACE FUNCTION ST_PointN(geometry,integer)
 	RETURNS geometry
 	AS '$libdir/postgis-3','LWGEOM_pointn_linestring'
@@ -1991,6 +2111,12 @@ CREATE OR REPLACE FUNCTION GeometryType(geography)
 	AS '$libdir/postgis-3', 'LWGEOM_getTYPE'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
 
+CREATE OR REPLACE FUNCTION ST_Summary(geography)
+	RETURNS text
+	AS '$libdir/postgis-3', 'LWGEOM_summary'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
 CREATE OR REPLACE FUNCTION ST_SRID(geog geography)
 	RETURNS integer
 	AS '$libdir/postgis-3', 'LWGEOM_get_srid'
@@ -2054,6 +2180,24 @@ CREATE OR REPLACE FUNCTION ST_CoordDim(Geometry geometry)
 	AS '$libdir/postgis-3', 'LWGEOM_ndims'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 1;
+
+CREATE OR REPLACE FUNCTION ST_HasArc(Geometry geometry)
+	RETURNS boolean
+	AS '$libdir/postgis-3', 'LWGEOM_has_arc'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_NumCurves(Geometry geometry)
+	RETURNS integer
+	AS '$libdir/postgis-3', 'ST_NumCurves'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_CurveN(Geometry geometry, i integer)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'ST_CurveN'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
 
 CREATE OR REPLACE FUNCTION ST_Point(float8, float8)
 	RETURNS geometry
@@ -2130,6 +2274,18 @@ CREATE OR REPLACE FUNCTION overlaps_nd(gidx, gidx)
 RETURNS boolean
 AS '$libdir/postgis-3','gserialized_gidx_gidx_overlaps'
 LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE COST 1;
+
+CREATE OR REPLACE FUNCTION ST_RemoveIrrelevantPointsForView(geometry, box2d, boolean default false)
+RETURNS geometry
+AS '$libdir/postgis-3','ST_RemoveIrrelevantPointsForView'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_RemoveSmallParts(geometry, double precision, double precision)
+RETURNS geometry
+AS '$libdir/postgis-3','ST_RemoveSmallParts'
+LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
 
 CREATE OR REPLACE FUNCTION _postgis_deprecate(oldname text, newname text, version text)
 RETURNS void AS
@@ -2498,6 +2654,15 @@ CREATE OR REPLACE FUNCTION ST_GeomFromGeoJson(jsonb)
 	AS 'SELECT @extschema@.ST_GeomFromGeoJson($1::text)'
 	LANGUAGE 'sql' IMMUTABLE STRICT PARALLEL SAFE
 	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_ForcePolygonCCW(geometry)
+	RETURNS geometry
+	AS $$ SELECT
+	  CASE WHEN @extschema@.ST_GeometryType($1) IN ('ST_Polygon', 'ST_MultiPolygon')
+	  THEN @extschema@.ST_Reverse(@extschema@.ST_ForcePolygonCW($1))
+	  ELSE $1 END $$
+	LANGUAGE 'sql' IMMUTABLE STRICT PARALLEL SAFE
+	COST 50;
 
 CREATE OR REPLACE FUNCTION ST_PointFromText(text)
 	RETURNS geometry
