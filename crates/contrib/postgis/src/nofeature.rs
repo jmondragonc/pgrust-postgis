@@ -119,6 +119,10 @@ pub fn lookup_disabled(name: &str) -> Option<PGFunction> {
     if PROJ_SYMBOLS.contains(&name) {
         return Some(proj_missing);
     }
+    #[cfg(not(feature = "geos"))]
+    if name == "ST_AsMVTGeom" {
+        return Some(geos_missing);
+    }
     let _ = name;
     None
 }

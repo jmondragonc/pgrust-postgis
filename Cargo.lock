@@ -5073,7 +5073,9 @@ dependencies = [
 name = "contrib_postgis"
 version = "0.0.0"
 dependencies = [
+ "adt_json",
  "adt_jsonb",
+ "adt_numeric",
  "adt_regproc",
  "arrayfuncs",
  "bufmgr",
@@ -5081,8 +5083,11 @@ dependencies = [
  "clauses",
  "commands_analyze",
  "datum",
+ "detoast_seams",
  "dfmgr",
  "elog",
+ "fmgr_seams",
+ "format_type",
  "funcapi",
  "guc_tables",
  "heaptuple",
@@ -5099,6 +5104,7 @@ dependencies = [
  "relation",
  "relcache_seams",
  "spi",
+ "stack_depth",
  "stringinfo",
  "syscache_seams",
  "typcache_seams",

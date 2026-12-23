@@ -128,3 +128,29 @@ El resto del comportamiento implementado se verifica byte a byte con
   el resto. El caso no se envía al oráculo.
 - Las geometrías curvas siguen sin soporte en estas funciones (mismo error que
   el resto de la ruta GEOS).
+
+## Formatos de entrada y salida (rama `f3-formatos`)
+
+- `ST_AsMVTGeom` valida polígonos con el mismo wagyu 0.5.0 que PostGIS, compilado
+  desde sus cabeceras C++ (`crates/contrib/postgis/wagyu/`).
+- `ST_AsMVT` con un punto vacío escribe en C memoria sin inicializar y con una
+  línea vacía escribe fuera del búfer; aquí la línea vacía da geometría vacía y el
+  punto vacío `(0 0)`. No se comparan con el oráculo.
+- `ST_AsMVT` con una columna `cstring`: C falla con `pfree called with invalid
+  pointer`; aquí la columna sale como texto (un caso de `fmt_mvt_agg.sql`).
+- `ST_AsSVG` de un arco con tres puntos colineales: C lee un centro sin
+  inicializar y la bandera de arco grande sale de basura de la pila; aquí el
+  centro vale (0 0). Son los 8 casos que difieren en `fmt_svg.sql`.
+- `ST_AsSVG` relativo y `ST_AsX3D` con una línea vacía dentro de otra geometría:
+  C lee fuera del arreglo de puntos (puede tumbar el backend); aquí no se escribe
+  nada de esa línea. No se comparan.
+- `ST_AsGeoJson(record)` con `geom_column` apuntando a una columna que no es
+  geometría ni geografía: C la interpreta como geometría y lee basura; aquí es un
+  error. No se compara.
+- `ST_AsGeobuf` con geometrías ZM: C escribe x, y, m y deja sin escribir el resto
+  del arreglo de coordenadas (memoria sin inicializar); aquí esos huecos valen 0.
+  Con `geom_name` apuntando a una columna no espacial C lee basura; aquí es un
+  error. No se comparan.
+- Sin portar de este encargo: `ST_GeomFromKML`, `ST_GeomFromGML`,
+  `ST_GMLToSQL` (requieren un analizador XML) ni, fuera de alcance, FlatGeobuf y
+  MARC21.

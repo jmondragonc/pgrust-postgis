@@ -28,7 +28,7 @@ VERBOSE = "-v" in sys.argv
 BUILTIN_TYPES = {
     "integer", "int", "int4", "float", "bigint", "int8", "smallint", "int2", "float8", "float4",
     "double precision", "real", "text", "boolean", "bool", "bytea", "cstring", "internal",
-    "varchar", "character varying", "oid", "void", "name", "numeric", "regclass", "json", "jsonb",
+    "varchar", "character varying", "oid", "void", "name", "numeric", "regclass", "json", "jsonb", "anyelement", "record",
     "geometry",
 }
 # Tipos de PostGIS que este build no define.

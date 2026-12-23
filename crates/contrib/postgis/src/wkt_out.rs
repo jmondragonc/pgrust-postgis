@@ -19,7 +19,16 @@ const OUT_MAX_DOUBLE: f64 = 1e15;
 /// Dígitos decimales más cortos que reproducen `ad` (positivo, finito, no cero):
 /// valor = mant * 10^exp.
 fn shortest(ad: f64) -> (u64, i32) {
-    let s = format!("{:e}", ad);
+    let mut s = format!("{:e}", ad);
+    // En el empate exacto ryu elige el dígito par y Rust el superior: si el
+    // redondeo correcto (mitad al par) a la misma longitud también reproduce
+    // el número, es el de ryu.
+    let len = s.find('e').unwrap();
+    let ndigits = len - usize::from(s[..len].contains('.'));
+    let even = format!("{:.*e}", ndigits - 1, ad);
+    if even != s && even.parse::<f64>() == Ok(ad) {
+        s = even;
+    }
     let (m, e) = s.split_once('e').unwrap();
     let e: i32 = e.parse().unwrap();
     let digits: String = m.chars().filter(|c| *c != '.').collect();
