@@ -76,6 +76,12 @@ pub fn add_paths_to_joinrel<'mcx>(
         ),
         "add_paths_to_joinrel (joinpath.c): unrecognized jointype {jointype}"
     );
+    // docs/design/dml-sobre-joins.md: a plan whose target drives the write
+    if crate::served_alternative::target_drives()
+        && types_pathnodes::relids::relids_overlap(&run.root.all_result_relids, &run.root.rel(innerrel).relids)
+    {
+        return Ok(());
+    }
     let inner_unique = match jointype {
         JOIN_SEMI | JOIN_ANTI => false,
         JOIN_UNIQUE_INNER => crate::relnode::relids_is_subset(

@@ -5,10 +5,11 @@
 //! taken only when its admission passes, so what runs is a form the executor already serves, EvalPlanQual included.
 //! No plan served: the planner's own plan, whose refusal is the statement's.
 //!
-//! The other plans are (a) the statement planned with some scan, join or materialize methods disabled (the `enable_*`
-//! settings, restored on every way out), and (b) the same with each FROM subquery PostgreSQL never flattens (DISTINCT,
-//! GROUP BY, aggregates, windows, LIMIT, set operations, ORDER BY) written as a `MATERIALIZED` CTE, which runs the same
-//! query once and hands EvalPlanQual the same stored whole row (ROW_MARK_COPY).
+//! The other plans are made (a) with some scan, join or materialize methods disabled (the `enable_*` settings, restored
+//! on every way out), (b) with the target's relation never on a join's inner side, so that its own scan drives the
+//! write (`target_drives`: the executor's best served form, whatever the statistics), and (c) with each FROM subquery
+//! PostgreSQL never flattens (DISTINCT, GROUP BY, aggregates, windows, LIMIT, set operations, ORDER BY) written as a
+//! `MATERIALIZED` CTE, which runs the same query once and hands EvalPlanQual the same stored whole row (ROW_MARK_COPY).
 //!
 //! A statement without a second relation (no join, no SubLink) and one the executor serves pay the admission alone, and
 //! the former not even that.
@@ -43,7 +44,33 @@ static SETTINGS: &[&[&GucBoolVar]] = &[
     &[&vars::enable_hashjoin, &vars::enable_nestloop],
     &[&vars::enable_hashjoin],
     &[&vars::enable_mergejoin],
+    &[&vars::enable_seqscan],
 ];
+
+thread_local! {
+    /// Set while a plan of form (b) is made.
+    static TARGET_DRIVES: core::cell::Cell<bool> = const { core::cell::Cell::new(false) };
+}
+
+/// Asked by `add_paths_to_joinrel`: whether no join path may have a result relation on its inner side. The other order
+/// of the same pair stays, the target never being on an outer join's nullable side.
+pub(crate) fn target_drives() -> bool {
+    TARGET_DRIVES.get()
+}
+
+struct Driving(bool);
+
+impl Driving {
+    fn set(on: bool) -> Self {
+        Driving(TARGET_DRIVES.replace(on))
+    }
+}
+
+impl Drop for Driving {
+    fn drop(&mut self) {
+        TARGET_DRIVES.set(self.0);
+    }
+}
 
 /// Every one of `METHODS` set, those in `off` disabled, until dropped: the session's values are given back.
 struct Planned(Vec<(&'static GucBoolVar, bool)>);
@@ -87,20 +114,30 @@ pub(crate) fn plan<'mcx>(
     }
     // the planner scribbles on its input: the other plans start from the statement as it came
     let spare: &'mcx Query<'mcx> = mcx::leak_in(mcx::alloc_in(mcx, copyfuncs::copy_query(mcx, parse)?)?);
-    let own = standard_planner(mcx, parse, query_string, cursor_options, bound_params)?;
+    let own = {
+        let _outer = Driving::set(false);
+        standard_planner(mcx, parse, query_string, cursor_options, bound_params)?
+    };
     if planner_seams::plan_served::call(&own, bound_params)? {
         return Ok(own);
     }
     let mut others: Vec<PlannedStmt<'mcx>> = Vec::new(); // alloc: Cold
-    for materialize in [false, true] {
+    for (drives, materialize) in [(false, false), (true, false), (false, true), (true, true)] {
         for off in SETTINGS {
+            if !drives && !materialize && off.is_empty() {
+                continue; // the planner's own
+            }
             let mut q = copyfuncs::copy_query(mcx, spare)?;
             if materialize && !materialize_subqueries(mcx, &mut q)? {
                 break;
             }
             let _planned = Planned::without(off);
+            let _driving = Driving::set(drives);
             let q = mcx::leak_in(mcx::alloc_in(mcx, q)?);
-            others.push(standard_planner(mcx, q, query_string, cursor_options, bound_params)?); // alloc: Cold
+            // a form the planner cannot plan (no join order left) is no candidate
+            if let Ok(plan) = standard_planner(mcx, q, query_string, cursor_options, bound_params) {
+                others.push(plan); // alloc: Cold
+            }
         }
     }
     others.sort_by(|a, b| total_cost(a).total_cmp(&total_cost(b)));
