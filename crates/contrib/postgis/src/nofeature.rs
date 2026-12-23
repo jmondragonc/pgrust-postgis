@@ -78,6 +78,13 @@ pub const GEOS_SYMBOLS: &[&str] = &[
     "pgis_geometry_coverageunion_finalfn",
     "ST_Subdivide",
     "ST_GeneratePoints",
+    "ST_ClusterDBSCAN",
+    "ST_ClusterWithinWin",
+    "ST_ClusterIntersectingWin",
+    "ST_ClusterKMeans",
+    "ST_CoverageSimplify",
+    "ST_CoverageInvalidEdges",
+    "ST_CoverageClean",
 ];
 
 /// Símbolos C de `transform`.
@@ -150,6 +157,7 @@ mod tests {
         geos.extend(symbols(include_str!("geos/ops.rs")));
         geos.extend(symbols(include_str!("geos/rest.rs")));
         geos.extend(symbols(include_str!("geos/cluster.rs")));
+        geos.extend(symbols(include_str!("geos/window.rs")));
         let proj = symbols(include_str!("transform/mod.rs"));
         let mut a: Vec<_> = geos.iter().map(|s| s.as_str()).collect();
         let mut b: Vec<_> = GEOS_SYMBOLS.to_vec();

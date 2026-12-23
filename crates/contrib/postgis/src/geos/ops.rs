@@ -183,7 +183,7 @@ fn unaryunion_fc(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
 }
 gfn!(fc_unaryunion, unaryunion_fc);
 
-fn lw_centroid_like(g: &Geom, centroid: bool) -> LwResult<Geom> {
+pub(super) fn lw_centroid_like(g: &Geom, centroid: bool) -> LwResult<Geom> {
     let func = if centroid { "lwgeom_centroid" } else { "lwgeom_pointonsurface" };
     let srid = result_srid(func, &[g])?;
     if g.is_empty() {
