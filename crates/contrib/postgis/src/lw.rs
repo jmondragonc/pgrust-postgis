@@ -397,7 +397,7 @@ fn ptarray_gbox(pa: &PtArray) -> Option<GBox> {
 
 const EPSILON_SQLMM: f64 = 1e-8;
 
-fn arc_center(p1: (f64, f64), p2: (f64, f64), p3: (f64, f64)) -> (f64, (f64, f64)) {
+pub(crate) fn arc_center(p1: (f64, f64), p2: (f64, f64), p3: (f64, f64)) -> (f64, (f64, f64)) {
     if (p1.0 - p3.0).abs() < EPSILON_SQLMM && (p1.1 - p3.1).abs() < EPSILON_SQLMM {
         let cx = p1.0 + (p2.0 - p1.0) / 2.0;
         let cy = p1.1 + (p2.1 - p1.1) / 2.0;
@@ -420,7 +420,7 @@ fn arc_center(p1: (f64, f64), p2: (f64, f64), p3: (f64, f64)) -> (f64, (f64, f64
     (cr, (cx, cy))
 }
 
-fn segment_side(p1: (f64, f64), p2: (f64, f64), q: (f64, f64)) -> i32 {
+pub(crate) fn segment_side(p1: (f64, f64), p2: (f64, f64), q: (f64, f64)) -> i32 {
     let side = (q.0 - p1.0) * (p2.1 - p1.1) - (p2.0 - p1.0) * (q.1 - p1.1);
     (side > 0.0) as i32 - (side < 0.0) as i32
 }

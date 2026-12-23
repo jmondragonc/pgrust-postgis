@@ -59,6 +59,8 @@ nbtree = { path = "../../backend/access/nbtree/nbtree" }
 types_rel = { path = "../../_support/types/rel" }
 types_storage = { path = "../../_support/types/types_storage" }
 adt_regproc = { path = "../../backend/utils/adt/regproc" }
+adt_json = { path = "../../backend/utils/adt/json" }
+format_type = { path = "../../backend/utils/adt/format_type" }
 adt_numeric = { path = "../../backend/utils/adt/numeric" }
 detoast_seams = { path = "../../backend/access/common/detoast_seams" }
 fmgr_seams = { path = "../../backend/utils/fmgr/fmgr_seams" }

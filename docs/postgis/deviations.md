@@ -124,3 +124,12 @@ El resto del comportamiento implementado se verifica byte a byte con
   punto vacío `(0 0)`. No se comparan con el oráculo.
 - `ST_AsMVT` con una columna `cstring`: C falla con `pfree called with invalid
   pointer`; aquí la columna sale como texto (un caso de `fmt_mvt_agg.sql`).
+- `ST_AsSVG` de un arco con tres puntos colineales: C lee un centro sin
+  inicializar y la bandera de arco grande sale de basura de la pila; aquí el
+  centro vale (0 0). Son los 8 casos que difieren en `fmt_svg.sql`.
+- `ST_AsSVG` relativo y `ST_AsX3D` con una línea vacía dentro de otra geometría:
+  C lee fuera del arreglo de puntos (puede tumbar el backend); aquí no se escribe
+  nada de esa línea. No se comparan.
+- `ST_AsGeoJson(record)` con `geom_column` apuntando a una columna que no es
+  geometría ni geografía: C la interpreta como geometría y lee basura; aquí es un
+  error. No se compara.

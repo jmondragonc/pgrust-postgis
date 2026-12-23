@@ -5073,6 +5073,7 @@ dependencies = [
 name = "contrib_postgis"
 version = "0.0.0"
 dependencies = [
+ "adt_json",
  "adt_jsonb",
  "adt_numeric",
  "adt_regproc",
@@ -5085,6 +5086,7 @@ dependencies = [
  "dfmgr",
  "elog",
  "fmgr_seams",
+ "format_type",
  "funcapi",
  "guc_tables",
  "heaptuple",

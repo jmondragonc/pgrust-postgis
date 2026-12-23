@@ -1014,7 +1014,7 @@ fn state_arg<'a>(fcinfo: &Fcinfo, i: usize) -> Option<&'a mut State> {
 }
 
 /// Imagen completa (cabecera incluida) de un datum varlena, ya sin TOAST.
-fn detoast<'m>(mcx: Mcx<'m>, val: Datum) -> PgResult<&'m [u8]> {
+pub(crate) fn detoast<'m>(mcx: Mcx<'m>, val: Datum) -> PgResult<&'m [u8]> {
     let p = val.as_usize() as *const u8;
     // SAFETY: varlena vivo legible en todo su VARSIZE_ANY.
     let raw = unsafe { core::slice::from_raw_parts(p, types_tuple::varatt::varsize_any(p)) };

@@ -1055,7 +1055,7 @@ fn srs_table(fcinfo: &Fcinfo) -> PgResult<String> {
 }
 
 /// `GetSRSCacheBySRID`.
-fn srs_by_srid(fcinfo: &Fcinfo, srid: i32, short: bool) -> PgResult<Option<String>> {
+pub(crate) fn srs_by_srid(fcinfo: &Fcinfo, srid: i32, short: bool) -> PgResult<Option<String>> {
     let t = srs_table(fcinfo)?;
     let q = if short {
         format!("SELECT auth_name||':'||auth_srid         FROM {} WHERE srid='{}'", t, srid)
@@ -1111,7 +1111,6 @@ fn arg_text(fcinfo: &Fcinfo, i: usize) -> PgResult<String> {
 
 fn as_geojson(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     let b = arg_bytes(fcinfo, 0)?;
-    let srid = gser::get_srid_from_bytes(&b);
     let precision = if fcinfo.nargs > 1 { fcinfo.arg_i32(1) } else { 15 };
     let (mut bbox, mut long_crs, mut short_crs, mut guess) = (false, false, false, false);
     if fcinfo.nargs > 2 {
@@ -1123,6 +1122,22 @@ fn as_geojson(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     } else {
         guess = true;
     }
+    let s = feature_geometry(fcinfo, &b, precision, bbox, long_crs, short_crs, guess)?;
+    ret_varlena(fcinfo, s.as_bytes())
+}
+gfn!(fc_as_geojson, as_geojson);
+
+/// Cuerpo de `LWGEOM_asGeoJson` sobre la imagen ya leída.
+pub(crate) fn feature_geometry(
+    fcinfo: &Fcinfo,
+    b: &[u8],
+    precision: i32,
+    bbox: bool,
+    long_crs: bool,
+    mut short_crs: bool,
+    guess: bool,
+) -> PgResult<String> {
+    let srid = gser::get_srid_from_bytes(b);
     if guess && srid != 4326 && srid != SRID_UNKNOWN {
         short_crs = true;
     }
@@ -1133,11 +1148,9 @@ fn as_geojson(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
             return pgerr(format!("SRID {} unknown in spatial_ref_sys table", srid));
         }
     }
-    let g = gser::deserialize(&b).map_err(lwe)?;
-    let s = geojson_out(&g, srs.as_deref(), precision, bbox).map_err(lwe)?;
-    ret_varlena(fcinfo, s.as_bytes())
+    let g = gser::deserialize(b).map_err(lwe)?;
+    geojson_out(&g, srs.as_deref(), precision, bbox).map_err(lwe)
 }
-gfn!(fc_as_geojson, as_geojson);
 
 fn geometry_to_json(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     let g = arg_geom(fcinfo, 0)?;
