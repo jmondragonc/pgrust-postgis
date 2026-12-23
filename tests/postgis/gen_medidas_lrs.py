@@ -19,7 +19,7 @@ R = random.Random(20261223)
 
 def write(name, lines):
     with open(os.path.join(OUT, name), "w") as f:
-        f.write("-- generado por gen_medidas_lrs.py\n")
+        f.write("-- generado por gen_medidas*.py\n")
         for line in lines:
             assert "\n" not in line
             f.write(line + "\n")
@@ -257,5 +257,6 @@ def geography_cases():
     return out
 
 
-write("medidas_lrs.sql", geometry_cases())
-write("medidas_lrs_geog.sql", geography_cases())
+if __name__ == "__main__":
+    write("medidas_lrs.sql", geometry_cases())
+    write("medidas_lrs_geog.sql", geography_cases())

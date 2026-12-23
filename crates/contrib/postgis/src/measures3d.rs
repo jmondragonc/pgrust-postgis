@@ -556,7 +556,7 @@ fn err<T>(msg: impl Into<String>) -> PgResult<T> {
     Err(Box::new(PgError::error(msg.into())))
 }
 
-fn check_interrupts() -> PgResult<()> {
+pub(crate) fn check_interrupts() -> PgResult<()> {
     postgres_seams::check_for_interrupts::call()
 }
 

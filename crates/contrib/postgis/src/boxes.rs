@@ -167,7 +167,7 @@ enum Tok {
 }
 
 /// `strtod` sobre el prefijo de `s`; devuelve (valor, bytes consumidos).
-fn strtod(s: &[u8]) -> Option<(f64, usize)> {
+pub(crate) fn strtod(s: &[u8]) -> Option<(f64, usize)> {
     let mut i = 0;
     while i < s.len() && (s[i] == b' ' || (9..=13).contains(&s[i])) {
         i += 1;

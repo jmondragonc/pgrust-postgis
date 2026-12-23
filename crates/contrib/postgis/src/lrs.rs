@@ -115,9 +115,7 @@ pub fn interpolate_points(ipa: &PtArray, fraction: f64, repeat: bool) -> LwResul
     let mut i = 0;
     while i < np - 1 && found < want {
         let p2 = p4(ipa, i + 1);
-        let dx = p2.x - p1.x;
-        let dy = p2.y - p1.y;
-        let seg = (dx * dx + dy * dy).sqrt() / length;
+        let seg = dist2d((p1.x, p1.y), (p2.x, p2.y)) / length;
         while fraction < consumed + seg && found < want {
             let pt = interpolate4d(&p1, &p2, (fraction - consumed) / seg);
             push(&mut opa, &pt);
@@ -207,8 +205,9 @@ fn xy(pa: &PtArray, i: usize) -> (f64, f64) {
     (p[0], p[1])
 }
 
+/// `distance2d_pt_pt` de C (usa `hypot`).
 fn dist2d(a: (f64, f64), b: (f64, f64)) -> f64 {
-    dist_sqr_pt_pt(a, b).sqrt()
+    (b.0 - a.0).hypot(b.1 - a.1)
 }
 
 /// `ptarray_locate_point`: fracción 2D y punto proyectado.
@@ -406,14 +405,14 @@ pub fn segment_locate_along(p1: &P4, p2: &P4, m: f64, offset: f64, pn: &mut P4) 
 
 fn line_locate_along(g: &Geom, m: f64, offset: f64) -> Vec<Geom> {
     let Some(pa) = line_pa(g) else { return Vec::new() };
-    let mut out = Vec::new();
+    let mut out = PtArray::new(pa.z, pa.m);
     let mut pn = P4::default();
     for i in 1..pa.npoints() {
         if segment_locate_along(&p4(pa, i - 1), &p4(pa, i), m, offset, &mut pn) {
-            out.push(point_geom(SRID_UNKNOWN, pa.z, pa.m, &pn));
+            push_dedup(&mut out, &pn);
         }
     }
-    out
+    (0..out.npoints()).map(|i| point_geom(SRID_UNKNOWN, out.z, out.m, &p4(&out, i))).collect()
 }
 
 fn point_m_matches(g: &Geom, m: f64) -> LwResult<bool> {
