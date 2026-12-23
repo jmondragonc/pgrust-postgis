@@ -258,6 +258,27 @@ for w in EMPTY + PTS + LINES + POLYS + OTHER + RANDOM_POLYS + RANDOM_POINTS + ["
 L.append("SELECT ST_MaximumInscribedCircle(NULL::geometry)")
 write("circulo", L)
 
+# LargestEmptyCircle. Sin tolerancias minúsculas, NaN ni infinitas: GEOS puede no terminar.
+L = []
+LEC = "SELECT ST_AsEWKT(center), ST_AsEWKT(nearest), radius FROM ST_LargestEmptyCircle(%s)"
+BOUNDS = ["POINT EMPTY", "POLYGON((-5 -5,15 -5,15 15,-5 15,-5 -5))", "POLYGON((0 0,4 0,2 3,0 0))",
+          "MULTIPOLYGON(((0 0,5 0,5 5,0 5,0 0)),((6 6,9 6,9 9,6 6)))", "LINESTRING(0 0,10 10,10 0)", "POINT(3 3)"]
+for w in EMPTY + PTS + LINES + POLYS + OTHER + RANDOM_POLYS + RANDOM_POINTS + ["POINT(NaN 1)"]:
+    L.append(LEC % g(w))
+    L.append("SELECT ST_LargestEmptyCircle(%s)" % g(w, 4326))
+    for tol in ("0.5", "-1"):
+        L.append(LEC % ("%s,%s" % (g(w), tol)))
+for w in PTS + LINES[:4] + POLYS[:4] + RANDOM_POINTS:
+    for b in BOUNDS:
+        L.append(LEC % ("%s,0,%s" % (g(w), g(b))))
+    L.append(LEC % ("%s,0.25,%s" % (g(w, 4326), g(BOUNDS[1], 3857))))
+L.append("SELECT ST_LargestEmptyCircle(NULL::geometry)")
+L.append(LEC % "'MULTIPOINT(0 0,4 0,0 4)'::geometry, NULL")
+L.append(LEC % "'MULTIPOINT(0 0,4 0,0 4)'::geometry, 0, NULL")
+L.append(LEC % "'MULTIPOINT Z (0 0 1,4 0 2,0 4 3,4 4 4)'::geometry, boundary => 'POLYGON Z ((0 0 0,4 0 0,4 4 0,0 0 0))'")
+L.append(LEC % "'MULTIPOINT M (0 0 1,4 0 2,0 4 3)'::geometry")
+write("lec", L)
+
 # ---------------------------------------------------------------- subdivide
 L = []
 BIG = [rpoly(n, 0, 0, 100) for n in (9, 20, 80, 300)]

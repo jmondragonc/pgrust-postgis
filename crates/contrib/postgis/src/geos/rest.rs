@@ -1142,6 +1142,77 @@ fn mic(f: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     composite(f, fcinfo, &[c, n, Datum::from_f64(radius)], &[false; 3])
 }
 
+fn fc_largestemptycircle(f: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResult<Datum> {
+    crate::lw::take_notices();
+    let r = lec(f, fcinfo);
+    crate::flush_notices();
+    if crate::fcutil::take_null() {
+        fcinfo.isnull = true;
+    }
+    r
+}
+
+/// `ST_LargestEmptyCircle(geom, tolerance, boundary)`.
+fn lec(f: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResult<Datum> {
+    let b = arg_bytes(fcinfo, 0)?;
+    let mut tolerance = fcinfo.arg_f64(1);
+    let bb = arg_bytes(fcinfo, 2)?;
+    let srid = gser::get_srid_from_bytes(&b);
+    let is3d = gser::header(&b).map_err(lwe)?.z();
+    let has_boundary = !gser::is_empty(&bb).map_err(lwe)?;
+    let (center, nearest, radius) = if gser::is_empty(&b).map_err(lwe)? {
+        let e = Geom::empty(POINTTYPE, srid, false, false);
+        (e.clone(), e, 0.0)
+    } else {
+        let g = gser::deserialize(&b).map_err(lwe)?;
+        if !super::ops::isfinite(&g) {
+            return pgerr("Geometry contains invalid coordinates");
+        }
+        let gbox = match crate::gist::bbox::get_gbox(&b) {
+            Some(x) => x,
+            None => return Ok(ret_null(fcinfo)),
+        };
+        if tolerance <= 0.0 {
+            let width = gbox.xmax - gbox.xmin;
+            let height = gbox.ymax - gbox.ymin;
+            let size = if width > height { width } else { height };
+            tolerance = size / 1000.0;
+        }
+        let input = match p2g_label(&b, "Geometry could not be converted to GEOS")? {
+            Ok(x) => x,
+            Err(d) => return Ok(d),
+        };
+        let boundary = if has_boundary {
+            match p2g_label(&bb, "Boundary could not be converted to GEOS")? {
+                Ok(x) => Some(x),
+                Err(d) => return Ok(d),
+            }
+        } else {
+            None
+        };
+        let h = handle();
+        let bptr = boundary.as_ref().map_or(std::ptr::null(), |x| x.ptr() as *const _);
+        let circle = unsafe { ffi::GEOSLargestEmptyCircle_r(h, input.ptr(), bptr, tolerance) };
+        let circle = match G::from_raw(circle) {
+            Some(x) => x,
+            None => {
+                check_interrupt()?;
+                return pgerr("Error calculating GEOSLargestEmptyCircle.");
+            }
+        };
+        let gc = owned(unsafe { ffi::GEOSGeomGetStartPoint_r(h, circle.ptr()) }, "GEOSGeomGetStartPoint")?;
+        let gn = owned(unsafe { ffi::GEOSGeomGetEndPoint_r(h, circle.ptr()) }, "GEOSGeomGetEndPoint")?;
+        let mut radius = 0.0;
+        unsafe { ffi::GEOSDistance_r(h, gc.ptr(), gn.ptr(), &mut radius) };
+        gc.set_srid(srid);
+        gn.set_srid(srid);
+        (from_geos(&gc, is3d)?, from_geos(&gn, is3d)?, radius)
+    };
+    let c = geom_datum(fcinfo, &center)?;
+    let n = geom_datum(fcinfo, &nearest)?;
+    composite(f, fcinfo, &[c, n, Datum::from_f64(radius)], &[false; 3])
+}
+
 // ---------------------------------------------------------------------------
 // Hausdorff y Fréchet
 // ---------------------------------------------------------------------------
@@ -1299,6 +1370,7 @@ pub fn lookup(name: &str) -> Option<PGFunction> {
         "ST_MinimumClearance" => fc_minimumclearance,
         "ST_MinimumClearanceLine" => fc_minimumclearanceline,
         "ST_MaximumInscribedCircle" => fc_maximuminscribedcircle,
+        "ST_LargestEmptyCircle" => fc_largestemptycircle,
         "hausdorffdistance" => fc_hausdorff,
         "hausdorffdistancedensify" => fc_hausdorff_densify,
         "ST_FrechetDistance" => fc_frechet,

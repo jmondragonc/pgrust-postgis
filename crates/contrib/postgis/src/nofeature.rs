@@ -64,6 +64,7 @@ pub const GEOS_SYMBOLS: &[&str] = &[
     "ST_MinimumClearance",
     "ST_MinimumClearanceLine",
     "ST_MaximumInscribedCircle",
+    "ST_LargestEmptyCircle",
     "hausdorffdistance",
     "hausdorffdistancedensify",
     "ST_FrechetDistance",
