@@ -15,7 +15,8 @@
 //! the former not even that.
 
 use mcx::Mcx;
-use types_error::PgResult;
+use types_error::error::{errcode_to_category, ERRCODE_OUT_OF_MEMORY, ERRCODE_QUERY_CANCELED};
+use types_error::{PgError, PgResult};
 use types_nodes::parsenodes::{CTEMaterialize, CommonTableExpr, Query, RTEKind, RangeTblEntry};
 use types_nodes::list::{IntList, NodeList, OidList};
 use types_nodes::plannodes::PlannedStmt;
@@ -134,9 +135,11 @@ pub(crate) fn plan<'mcx>(
             let _planned = Planned::without(off);
             let _driving = Driving::set(drives);
             let q = mcx::leak_in(mcx::alloc_in(mcx, q)?);
-            // a form the planner cannot plan (no join order left) is no candidate
-            if let Ok(plan) = standard_planner(mcx, q, query_string, cursor_options, bound_params) {
-                others.push(plan); // alloc: Cold
+            match standard_planner(mcx, q, query_string, cursor_options, bound_params) {
+                Ok(plan) => others.push(plan), // alloc: Cold
+                Err(e) if statements_own(&e) => return Err(e),
+                // a form the planner cannot plan (no join order left) is no candidate
+                Err(_) => {}
             }
         }
     }
@@ -147,6 +150,11 @@ pub(crate) fn plan<'mcx>(
         }
     }
     Ok(own)
+}
+
+/// An error that ends the statement whatever plan was being made: a cancel or shutdown, or no memory left.
+fn statements_own(e: &PgError) -> bool {
+    [ERRCODE_QUERY_CANCELED, ERRCODE_OUT_OF_MEMORY].iter().any(|&c| errcode_to_category(c) == errcode_to_category(e.sqlstate()))
 }
 
 fn total_cost(p: &PlannedStmt<'_>) -> f64 {
