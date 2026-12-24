@@ -53,6 +53,7 @@ pub fn prev() -> &'static Prev {
 /// The executor seams are the entry's alone: every query desc is made here and every statement is served or raises.
 /// execmain installs only the support answers wrapped below (`Prev`); the row executor is deleted.
 pub fn init_seams() {
+    planner_seams::plan_served::set(crate::admit::served::plan_served);
     es::create_query_desc::set(create_query_desc);
     es::free_query_desc::set(free_query_desc);
     es::note_cplan_for_query_desc::set(note_cplan_for_query_desc);

@@ -24,6 +24,12 @@ seam_core::seam!(
 );
 
 seam_core::seam!(
+    /// Whether the executor serves this plan: the admission alone (the plan lowered, nothing run). `false` when it
+    /// refuses a shape. The planner asks it for an UPDATE / DELETE over a join (planner `served_alternative`).
+    pub fn plan_served<'a, 'mcx>(pstmt: &'a PlannedStmt<'mcx>, bound_params: ParamListHandle) -> PgResult<bool>
+);
+
+seam_core::seam!(
     /// Whether a module watches planning now (planner_hook's enter / leave taps, pg_stat_statements' plan counters), so a
     /// statement planned without the planner would hide its planning from it.
     pub fn planning_tapped() -> bool

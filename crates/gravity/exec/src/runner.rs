@@ -53,6 +53,11 @@ mod twopass;
 mod producers;
 mod keys;
 mod raw;
+
+/// admit/served.rs: a plan lent for one call that keeps nothing of it.
+pub(crate) fn lent_stmt(pstmt: &types_nodes::plannodes::PlannedStmt<'_>) -> &'static types_nodes::plannodes::PlannedStmt<'static> {
+    raw::current_stmt(pstmt)
+}
 mod recheck;
 pub mod held;
 pub mod start_gates;

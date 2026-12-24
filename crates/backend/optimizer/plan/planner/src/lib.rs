@@ -17,6 +17,7 @@ pub mod agg_algebra;
 pub mod groupkey_trim;
 pub mod grouping;
 pub mod decorrelate;
+mod served_alternative;
 pub(crate) mod unnest;
 pub mod groupingsets_union;
 pub mod gravity_paths;
@@ -327,7 +328,7 @@ pub fn planner<'mcx>(
         // unwind-ok: stmt-boundary — PG_FINALLY: the leave tap runs, then the unwind resumes
         std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
             let parse = parse;
-            standard_planner(mcx, parse, query_string, cursor_options, bound_params)
+            served_alternative::plan(mcx, parse, query_string, cursor_options, bound_params)
         }))
         .unwrap_or_else(|p| {
             let _ = tap_planner_leave::call_if_or(Ok(()), |f| {
@@ -336,7 +337,7 @@ pub fn planner<'mcx>(
             std::panic::resume_unwind(p)
         })
     } else {
-        standard_planner(mcx, parse, query_string, cursor_options, bound_params)
+        served_alternative::plan(mcx, parse, query_string, cursor_options, bound_params)
     };
     let leave = tap_planner_leave::call_if_or(Ok(()), |f| {
         f(result.is_ok(), query_id, stmt_location, stmt_len, query_string)
