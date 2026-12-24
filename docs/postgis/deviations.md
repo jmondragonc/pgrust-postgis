@@ -184,3 +184,20 @@ El resto del comportamiento implementado se verifica byte a byte con
   de un esferoide sin inicializar; aquí el de WGS84.
 - Nombre de un literal `spheroid` de más de 17 caracteres: se trunca a 17 (C
   escribe fuera del campo y muestra hasta 19).
+
+## Edición, transformaciones afines e información (rama `f3-edicion`)
+
+- Curvas: `ST_ForceSFS` y `postgis_geos_noop` sobre geometrías curvas responden
+  error (`lwgeom_stroke` no está portado); C devuelve la línea aproximada.
+- `ST_Scale` con un factor `POINT EMPTY`: C lee memoria sin inicializar; aquí
+  los factores valen 0.
+- `ST_SetEffectiveArea` sobre colecciones con partes cortas de distinta
+  dimensión: C corrompe memoria; aquí M se rellena con 0.
+- `postgis_srs_search` con límites vacíos: C desreferencia NULL; aquí es error.
+- Bibliotecas que este build no trae: `postgis_libxml_version`,
+  `postgis_libprotobuf_version` y `postgis_wagyu_version` devuelven NULL, así que
+  `postgis_full_version()` no lista LIBXML, LIBPROTOBUF ni WAGYU.
+- Versiones: las de PostGIS (3.6.4, revisión 94d984b, fecha de compilación) y las
+  "compiled" de GEOS (3.13.1) y PROJ (9.6.0) son las del PostGIS de referencia,
+  fijadas como constantes.
+- `ST_Letters` no está: depende de `ST_GeomFromTWKB` (formatos).

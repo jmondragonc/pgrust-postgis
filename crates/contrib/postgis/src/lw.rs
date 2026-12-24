@@ -333,7 +333,7 @@ fn gbox_merge(new: &GBox, merge: &mut GBox) -> bool {
     true
 }
 
-fn ptarray_gbox(pa: &PtArray) -> Option<GBox> {
+pub(crate) fn ptarray_gbox(pa: &PtArray) -> Option<GBox> {
     let n = pa.npoints();
     if n == 0 {
         return None;

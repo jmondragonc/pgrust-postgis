@@ -10,6 +10,7 @@ pub mod acc;
 pub mod acc_fc;
 pub mod agg;
 pub mod dump;
+pub mod editing;
 pub mod fcutil;
 pub mod geojson;
 pub mod pgutil;
@@ -42,6 +43,9 @@ pub mod gser;
 pub mod lw;
 pub mod typmod;
 pub mod vtile;
+mod version;
+#[cfg(feature = "geos")]
+mod version_geos;
 pub mod wkb;
 pub mod wkt_in;
 pub mod wkt_out;
@@ -722,6 +726,16 @@ fn lookup(name: &str) -> Option<PGFunction> {
         "LWGEOM_isempty" => w!(fc_lwgeom_isempty),
         "LWGEOM_mem_size" => w!(fc_lwgeom_mem_size),
         _ => {
+            if let Some(f) = version::lookup(name) {
+                return Some(f);
+            }
+            #[cfg(feature = "geos")]
+            if let Some(f) = version_geos::lookup(name) {
+                return Some(f);
+            }
+            if let Some(f) = editing::lookup(name) {
+                return Some(f);
+            }
             if let Some(f) = gist::lookup(name) {
                 return Some(f);
             }

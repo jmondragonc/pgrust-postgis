@@ -130,7 +130,7 @@ impl Box3d {
     }
 }
 
-fn arg_box2d(fcinfo: &Fcinfo, i: usize) -> Box2d {
+pub(crate) fn arg_box2d(fcinfo: &Fcinfo, i: usize) -> Box2d {
     // SAFETY: tipo de longitud fija 65 por catálogo, argumento no nulo.
     Box2d::from_bytes(unsafe { fcinfo.arg_fixed(i, BOX2D_LEN) })
 }

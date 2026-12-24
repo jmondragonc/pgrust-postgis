@@ -7,7 +7,8 @@ emite solo lo que pgrust puede cumplir:
 
   * el tipo `geometry` (con su shell type) sin `analyze`,
   * funciones C cuyo símbolo está implementado y cuyos tipos existen,
-  * funciones SQL cuyas dependencias están todas emitidas,
+  * funciones SQL y plpgsql cuyas dependencias están todas emitidas,
+  * vistas cuyas funciones están emitidas,
   * casts y operadores cuyas funciones existen,
   * la tabla spatial_ref_sys y sus filas.
 
@@ -29,7 +30,7 @@ BUILTIN_TYPES = {
     "integer", "int", "int4", "float", "bigint", "int8", "smallint", "int2", "float8", "float4",
     "double precision", "real", "text", "boolean", "bool", "bytea", "cstring", "internal",
     "varchar", "character varying", "oid", "void", "name", "numeric", "regclass", "json", "jsonb", "anyelement", "record",
-    "geometry",
+    "geometry", "point", "path", "polygon", "box", "trigger",
 }
 # Tipos de PostGIS que este build no define.
 BUILTIN_ESTIMATORS = {
@@ -38,7 +39,7 @@ BUILTIN_ESTIMATORS = {
 }
 BOX_TYPES = ["box3d", "box2d", "box2df", "gidx"]
 MISSING_TYPES = {
-    "raster", "topogeometry", "point", "path", "polygon",
+    "raster", "topogeometry",
 }
 # Tipos que el generador emite él mismo.
 EMITTED_TYPES = {"spheroid", "geometry", "geometry_dump", "valid_detail", "geography", "box3d", "box2d", "box2df", "gidx"}
@@ -213,7 +214,11 @@ class Func:
         self.sig = (self.name, tuple(norm_type(a) for a in self.args))
 
     def types(self):
-        return [norm_type(a) for a in self.args] + ([norm_type(self.ret)] if self.ret and self.ret != "TABLE" else [])
+        ret = [norm_type(self.ret)] if self.ret and self.ret != "TABLE" else []
+        # `RETURNS record` con parámetros OUT: la forma de la fila ya está declarada.
+        if ret == ["record"] and re.search(r"[(,]\s*OUT\s", self.stmt, re.I):
+            ret = []
+        return [norm_type(a) for a in self.args] + ret
 
 
 def implemented_symbols():
@@ -249,12 +254,8 @@ def types_ok(types, emitted_types):
     return True
 
 
-# Funciones plpgsql que se emiten como las SQL (el resto de plpgsql se omite).
-PLPGSQL = {"st_bdpolyfromtext", "st_bdmpolyfromtext"}
-
-
 def is_sql(f):
-    return f.lang == "sql" or (f.lang == "plpgsql" and f.name in PLPGSQL)
+    return f.lang in ("sql", "plpgsql")
 
 
 def main():
@@ -310,7 +311,8 @@ def main():
         if not types_ok(f.types(), EMITTED_TYPES):
             return False, "tipo ausente"
         body = f.rest
-        if re.search(r"\b(%s)\b" % "|".join(sorted(MISSING_TYPES - {"point", "path", "polygon"})), strip_comments(body), re.I):
+        # plpgsql nombra tipos ausentes en literales sin usarlos (postgis_full_version).
+        if f.lang == "sql" and re.search(r"\b(%s)\b" % "|".join(sorted(MISSING_TYPES)), strip_comments(body), re.I):
             return False, "usa tipos ausentes"
         if any((" " + op + " ") in body for op in no_ops):
             return False, "usa operadores no emitidos"
@@ -502,12 +504,20 @@ def main():
             out.append(body.rstrip(";") + ";\n")
             srs += body.count("),\n(") + 1 if "),\n(" in body else 1
 
+    # --- Vistas: solo si las funciones de PostGIS que usan están emitidas ---
+    for s in others:
+        body = strip_comments(s)
+        if re.match(r"CREATE\s+(OR\s+REPLACE\s+)?VIEW\b", body, re.I):
+            refs = {r.lower() for r in re.findall(r"\b([A-Za-z_]\w*)\s*\(", body)}
+            if all(r in emitted_names for r in refs if r in all_defined_names):
+                out.append(body.rstrip(";") + ";\n")
+
     text = "\n".join(out)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as fh:
         fh.write(text)
     sys.stderr.write(
-        "emitidas: %d funciones (%d C, %d SQL), %d casts, %d operadores, %d clases de operadores, %d agregados, spatial_ref_sys\n"
+        "emitidas: %d funciones (%d C, %d SQL/plpgsql), %d casts, %d operadores, %d clases de operadores, %d agregados, spatial_ref_sys\n"
         % (len(emitted), len([f for f in emitted if f.lang == "c"]), len([f for f in emitted if is_sql(f)]), ncasts, nops, nopcl, naggs)
     )
     if VERBOSE:

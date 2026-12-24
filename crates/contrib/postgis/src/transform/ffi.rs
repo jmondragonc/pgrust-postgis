@@ -92,3 +92,86 @@ extern "C" {
     pub fn proj_context_get_user_writable_directory(ctx: *mut Ctx, create: c_int) -> *const c_char;
     pub fn proj_context_get_database_path(ctx: *mut Ctx) -> *const c_char;
 }
+
+// Consultas a la base de datos de PROJ (postgis_srs*).
+pub const PJ_CATEGORY_CRS: c_int = 3;
+pub const PJ_TYPE_GEOGRAPHIC_CRS: c_int = 11;
+pub const PJ_TYPE_PROJECTED_CRS: c_int = 15;
+pub const PJ_TYPE_COMPOUND_CRS: c_int = 16;
+pub const PJ_WKT1_GDAL: c_int = 4;
+pub const PJ_PROJ_4: c_int = 1;
+
+#[repr(C)]
+pub struct CrsInfo {
+    pub auth_name: *const c_char,
+    pub code: *const c_char,
+    pub name: *const c_char,
+    pub type_: c_int,
+    pub deprecated: c_int,
+    pub bbox_valid: c_int,
+    pub west_lon_degree: c_double,
+    pub south_lat_degree: c_double,
+    pub east_lon_degree: c_double,
+    pub north_lat_degree: c_double,
+    pub area_name: *const c_char,
+    pub projection_method_name: *const c_char,
+    pub celestial_body_name: *const c_char,
+}
+
+#[repr(C)]
+pub struct CrsListParameters {
+    pub types: *const c_int,
+    pub types_count: usize,
+    pub crs_area_of_use_contains_bbox: c_int,
+    pub bbox_valid: c_int,
+    pub west_lon_degree: c_double,
+    pub south_lat_degree: c_double,
+    pub east_lon_degree: c_double,
+    pub north_lat_degree: c_double,
+    pub allow_deprecated: c_int,
+    pub celestial_body_name: *const c_char,
+}
+
+extern "C" {
+    pub fn proj_create_from_database(
+        ctx: *mut Ctx,
+        auth_name: *const c_char,
+        code: *const c_char,
+        category: c_int,
+        use_alternative_grid_names: c_int,
+        options: *const *const c_char,
+    ) -> *mut PJ;
+    pub fn proj_as_wkt(ctx: *mut Ctx, obj: *const PJ, type_: c_int, options: *const *const c_char) -> *const c_char;
+    pub fn proj_as_proj_string(
+        ctx: *mut Ctx,
+        obj: *const PJ,
+        type_: c_int,
+        options: *const *const c_char,
+    ) -> *const c_char;
+    pub fn proj_get_name(obj: *const PJ) -> *const c_char;
+    pub fn proj_get_area_of_use(
+        ctx: *mut Ctx,
+        obj: *const PJ,
+        west: *mut c_double,
+        south: *mut c_double,
+        east: *mut c_double,
+        north: *mut c_double,
+        area_name: *mut *const c_char,
+    ) -> c_int;
+    pub fn proj_get_codes_from_database(
+        ctx: *mut Ctx,
+        auth_name: *const c_char,
+        type_: c_int,
+        allow_deprecated: c_int,
+    ) -> *mut *mut c_char;
+    pub fn proj_string_list_destroy(list: *mut *mut c_char);
+    pub fn proj_get_crs_list_parameters_create() -> *mut CrsListParameters;
+    pub fn proj_get_crs_list_parameters_destroy(params: *mut CrsListParameters);
+    pub fn proj_get_crs_info_list_from_database(
+        ctx: *mut Ctx,
+        auth_name: *const c_char,
+        params: *const CrsListParameters,
+        count: *mut c_int,
+    ) -> *mut *mut CrsInfo;
+    pub fn proj_crs_info_list_destroy(list: *mut *mut CrsInfo);
+}

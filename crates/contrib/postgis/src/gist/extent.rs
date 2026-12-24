@@ -190,6 +190,26 @@ fn spatial_index_read_extent(
     })
 }
 
+/// `_postgis_gserialized_index_extent`: la caja de la raíz del índice espacial.
+pub(super) fn fc_index_extent(_f: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResult<Datum> {
+    let table = fcinfo.arg_oid(0);
+    if table == 0 {
+        return Ok(crate::ret_null(fcinfo));
+    }
+    let col = text_arg(fcinfo, 1)?;
+    let attnum = lsyscache::get_attnum(table, &col)?;
+    if attnum == 0 {
+        return Ok(crate::ret_null(fcinfo));
+    }
+    let Some((idx, idx_attnum, is_2d)) = table_get_spatial_index(fcinfo, table, attnum)? else {
+        return Ok(crate::ret_null(fcinfo));
+    };
+    match spatial_index_read_extent(fcinfo, idx, idx_attnum, is_2d)? {
+        Some(b) => types_fmgr::byref_result(fcinfo.result_mcx(), &b.to_bytes()),
+        None => Ok(crate::ret_null(fcinfo)),
+    }
+}
+
 fn text_arg(fcinfo: &Fcinfo, i: usize) -> PgResult<String> {
     Ok(String::from_utf8_lossy(&crate::arg_bytes(fcinfo, i)?).into_owned())
 }

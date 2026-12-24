@@ -85,6 +85,11 @@ pub const GEOS_SYMBOLS: &[&str] = &[
     "ST_CoverageSimplify",
     "ST_CoverageInvalidEdges",
     "ST_CoverageClean",
+    // editing
+    "ST_WrapX",
+    "GEOSnoop",
+    "postgis_geos_version",
+    "postgis_geos_compiled_version",
 ];
 
 /// Símbolos C de `transform`.
@@ -94,6 +99,10 @@ pub const PROJ_SYMBOLS: &[&str] = &[
     "transform_pipeline_geom",
     "postgis_proj_version",
     "postgis_proj_compiled_version",
+    "postgis_srs_entry",
+    "postgis_srs_entry_all",
+    "postgis_srs_codes",
+    "postgis_srs_search",
 ];
 
 fn unsupported(feature: &str, lib: &str) -> PgResult<Datum> {
@@ -162,7 +171,10 @@ mod tests {
         geos.extend(symbols(include_str!("geos/rest.rs")));
         geos.extend(symbols(include_str!("geos/cluster.rs")));
         geos.extend(symbols(include_str!("geos/window.rs")));
-        let proj = symbols(include_str!("transform/mod.rs"));
+        geos.extend(symbols(include_str!("editing/wrapx.rs")));
+        geos.extend(symbols(include_str!("version_geos.rs")));
+        let mut proj = symbols(include_str!("transform/mod.rs"));
+        proj.extend(symbols(include_str!("transform/srs.rs")));
         let mut a: Vec<_> = geos.iter().map(|s| s.as_str()).collect();
         let mut b: Vec<_> = GEOS_SYMBOLS.to_vec();
         a.sort();
@@ -174,7 +186,7 @@ mod tests {
         b.sort();
         assert_eq!(a, b, "PROJ_SYMBOLS desactualizada");
         for s in GEOS_SYMBOLS {
-            assert!(crate::geos::lookup(s).is_some(), "{s}");
+            assert!(crate::geos::lookup(s).or_else(|| crate::editing::lookup(s)).or_else(|| crate::version_geos::lookup(s)).is_some(), "{s}");
         }
         for s in PROJ_SYMBOLS {
             assert!(crate::transform::lookup(s).is_some(), "{s}");

@@ -8,6 +8,7 @@
 //! `spatial_ref_sys`). `spatial_ref_sys` se lee por SPI, igual que C.
 
 pub mod ffi;
+mod srs;
 
 use std::cell::RefCell;
 use std::ffi::{CStr, CString};
@@ -750,6 +751,6 @@ pub fn lookup(name: &str) -> Option<PGFunction> {
         "transform_pipeline_geom" => fc_transform_pipeline_geom,
         "postgis_proj_version" => fc_postgis_proj_version,
         "postgis_proj_compiled_version" => fc_postgis_proj_compiled_version,
-        _ => return None,
+        _ => return srs::lookup(name),
     })
 }
