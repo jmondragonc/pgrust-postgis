@@ -38,11 +38,10 @@ BUILTIN_ESTIMATORS = {
 }
 BOX_TYPES = ["box3d", "box2d", "box2df", "gidx"]
 MISSING_TYPES = {
-    "spheroid",
     "raster", "topogeometry", "point", "path", "polygon",
 }
 # Tipos que el generador emite él mismo.
-EMITTED_TYPES = {"geometry", "geometry_dump", "valid_detail", "geography", "box3d", "box2d", "box2df", "gidx"}
+EMITTED_TYPES = {"spheroid", "geometry", "geometry_dump", "valid_detail", "geography", "box3d", "box2d", "box2df", "gidx"}
 
 # Operadores propios de PostGIS (los que no pisan a los de PostgreSQL).
 NO_OPS = ["&&", "~=", "<->", "<<->>", "|=|", "&<", "&>", "<<|", "|>>", "&<|", "|&>", "@", "~", "&&&",
@@ -169,7 +168,7 @@ def norm_type(t):
     t = re.sub(r"\s+", " ", t.strip().lower())
     t = t.replace("[]", "")
     t = {"int": "integer", "int4": "integer", "int8": "bigint", "int2": "smallint", "bool": "boolean",
-         "float8": "double precision", "float4": "real", "character varying": "varchar"}.get(t, t)
+         "float8": "double precision", "float": "double precision", "float4": "real", "character varying": "varchar"}.get(t, t)
     return t
 
 
@@ -358,7 +357,7 @@ def main():
     out = []
     out.append("-- Generado por scripts/postgis-gen-sql.py a partir de postgis--3.6.4.sql (oficial).")
     out.append("-- No editar a mano.\n")
-    base_types = ["geometry", "geography"] + BOX_TYPES
+    base_types = ["geometry", "geography"] + BOX_TYPES + ["spheroid"]
     for bt in base_types:
         out.append("CREATE TYPE %s;\n" % bt)
 

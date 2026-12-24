@@ -75,10 +75,9 @@ El resto del comportamiento implementado se verifica byte a byte con
   resultado ordenado es el mismo. El sortsupport de GiST 2D sí está
   (`geometry_gist_sortsupport_2d`), porque cambia la forma del árbol
   (construcción ordenada) y con ella los resultados con geometrías vacías.
-- Operadores y funciones no implementados: `<<->>` (`gserialized_distance_nd`),
-  `|=|` (`geometry_distance_cpa`) y las clases BRIN y SP-GiST. (`<->` y `<#>`
-  de geometry y geography, el KNN y `postgis_index_supportfn` sí están, ver
-  "Tareas cruzadas de índices".)
+- Operadores y funciones no implementados: las clases BRIN y SP-GiST. (`<->`,
+  `<#>`, `<<->>`, `|=|`, el KNN y `postgis_index_supportfn` sí están, ver
+  "Tareas cruzadas de índices" y "Medidas y LRS".)
 - `box2df_in` y `gidx_in` responden `FEATURE_NOT_SUPPORTED` (en PostGIS
   también fallan: "function ... not implemented").
 - El bbox de una geography sin caja guardada (p. ej. un punto) se calcula
@@ -156,3 +155,32 @@ El resto del comportamiento implementado se verifica byte a byte con
 - Sin portar de este encargo: `ST_GeomFromKML`, `ST_GeomFromGML`,
   `ST_GMLToSQL` (requieren un analizador XML) ni, fuera de alcance, FlatGeobuf y
   MARC21.
+
+## Medidas y LRS (rama `f3-medidas`)
+
+- Las líneas y puntos 3D (`ST_3DClosestPoint`, `ST_3DShortestLine`, `ST_3DLongestLine`)
+  con una sola geometría con Z y alguna vacía: C se cae o devuelve memoria sin
+  inicializar; aquí NULL. El generador no manda esas llamadas al oráculo.
+- `ST_ClosestPoint`/`ST_ShortestLine` de geography con un miembro vacío dentro de
+  una colección (`MULTIPOINT((1 1),EMPTY)`): C devuelve coordenadas sin
+  inicializar (p. ej. `2.66e-308`) y aquí `POINT(0 0)`. Son las diferencias que
+  quedan en `medidas_geography.sql` (72).
+- `medidas_cercanos.sql`: 1427 diferencias, 1424 por geometrías curvas (C mide
+  los arcos; aquí el error de curvas de siempre) y 3 por el punto en el
+  centroide de una cara (variable sin inicializar en C, ver "Tareas cruzadas de
+  índices").
+- Curvas en `<<->>`, `ST_3DDistance` y compañía: C mide los arcos; aquí el error
+  de curvas de siempre (`medidas_tray.sql`, 2 casos).
+- `ST_LocateBetween`/`ST_LocateBetweenElevations` con `offset` distinto de 0 sobre
+  un tramo de línea: `lwgeom_offsetcurve` no está portado y responde
+  `FEATURE_NOT_SUPPORTED` ("offsetting clipped lines is not supported"). Con
+  puntos sueltos el desplazamiento sí se aplica.
+- Memoria sin inicializar en C, que aquí vale 0:
+  Z/M de `ST_LineInterpolatePoint(s)` de geography; Z/M de
+  `ST_Project(geometry, ...)` con distancia no finita; Z/M del punto añadido por
+  `ST_LineExtend` cuando los dos vértices del extremo tienen la misma XY y
+  distinto Z o M (`medidas_varios.sql`).
+- `ST_LineLocatePoint` de geography con `use_spheroid => false`: C usa el radio
+  de un esferoide sin inicializar; aquí el de WGS84.
+- Nombre de un literal `spheroid` de más de 17 caracteres: se trunca a 17 (C
+  escribe fuera del campo y muestra hasta 19).

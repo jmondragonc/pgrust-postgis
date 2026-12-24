@@ -132,7 +132,7 @@ pub fn lwgeom_area_sphere(g: &Geom) -> LwResult<f64> {
 // Longitudes / medidas
 // ---------------------------------------------------------------------------
 
-fn ptarray_length_spheroid(pa: &PtArray, s: &Spheroid) -> f64 {
+pub fn ptarray_length_spheroid(pa: &PtArray, s: &Spheroid) -> f64 {
     if pa.npoints() < 2 {
         return 0.0;
     }
@@ -276,7 +276,7 @@ pub fn lwgeom_project_spheroid(r: &Geom, s: &Spheroid, mut distance: f64, mut az
 /// printf("%g") de C.
 pub fn fmt_g(v: f64) -> String {
     if v == 0.0 {
-        return "0".to_string();
+        return if v.is_sign_negative() { "-0" } else { "0" }.to_string();
     }
     if !v.is_finite() {
         return if v.is_nan() { "nan".into() } else if v > 0.0 { "inf".into() } else { "-inf".into() };

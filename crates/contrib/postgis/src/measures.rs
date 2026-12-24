@@ -763,6 +763,16 @@ pub fn maxdistance2d(g1: &Geom, g2: &Geom) -> LwResult<f64> {
     }
 }
 
+/// `lw_dist2d_comp` con la distancia inicial que pida el cálculo 3D. Devuelve
+/// los dos extremos hallados.
+pub fn comp2d(g1: &Geom, g2: &Geom, mode: i32, init: f64) -> LwResult<(P2, P2)> {
+    let mut dl = new_dl(mode, init, 0.0);
+    if !recursive(g1, g2, &mut dl)? {
+        return lwerr("Some unspecified error.");
+    }
+    Ok((dl.p1, dl.p2))
+}
+
 /// `lw_dist2d_distanceline`: línea más corta/larga (colección vacía si no hay).
 pub fn distanceline(g1: &Geom, g2: &Geom, srid: i32, mode: i32) -> LwResult<Geom> {
     let init = if mode == DIST_MIN { FLT_MAX } else { -1.0 };
