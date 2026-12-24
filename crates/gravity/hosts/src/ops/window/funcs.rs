@@ -3,9 +3,13 @@
 //! pointers' updates, the run condition's pass-through modes) and windowfuncs.c's built-in window functions over
 //! `WinGetFuncArgCurrent` / `InPartition` / `InFrame`. A window function PG runs through fmgr with a WindowObject of
 //! its own (a C or PL window function outside windowfuncs.c) is refused before it reaches here. Created by M10-WINDOW.
+use core::any::Any;
+
 use datum::{Datum, NullableDatum};
 use gravity_kernels::ops::window::entries as abi;
 use types_error::{PgError, PgResult};
+use types_core::fmgr::AggFnArgTypes;
+use types_fmgr::{FmgrInfo, LocalFcinfo, WindowApi, WindowObjectNode, WindowSeek};
 use types_nodes::rawnodes::*;
 
 use crate::ops::window::object::{bad, Rt, Status, WinSpec};
@@ -24,6 +28,8 @@ enum Kind {
     LastValue,
     NthValue,
     Agg,
+    /// An extension's `LANGUAGE c WINDOW` function, called through fmgr with its window object.
+    Extension,
 }
 
 /// A function's per-partition memory (`WinGetPartitionLocalMemory`: rank_context, ntile_context), zeroed per partition.
@@ -39,6 +45,64 @@ struct Local {
 pub(crate) struct Funcs {
     kinds: Vec<Kind>, // alloc: Exec
     local: Vec<Local>, // alloc: Exec
+    ext: Vec<Option<Box<Ext>>>, // alloc: Exec
+}
+
+/// An extension window function's call state: its FmgrInfo (`fn_extra` lives with the execution, as C's flinfo), its
+/// frame, and its partition-local memory.
+struct Ext {
+    flinfo: FmgrInfo,
+    frame: Box<LocalFcinfo<{ types_core::FUNC_MAX_ARGS }>>, // alloc: Exec
+    memory: Option<Box<dyn Any>>,
+    _carriers: Vec<(Box<AggFnArgTypes>, Box<[types_core::Oid]>)>, // alloc: Exec
+}
+
+impl Ext {
+    fn new(s: &WinSpec, i: usize) -> PgResult<Ext> {
+        let w = s.funcs[i];
+        let mut carriers = Vec::new(); // alloc: Exec
+        let types = s.argtypes[i].to_vec(); // alloc: Exec
+        let flinfo = crate::ops::window::raw::bind(w.winfnoid, w.wintype, types, w.inputcollid, &mut carriers)?;
+        Ok(Ext { flinfo, frame: Box::new(LocalFcinfo::new(w.inputcollid)), memory: None, _carriers: carriers }) // alloc: Exec
+    }
+}
+
+/// The window object of one call: the row driver seen from function `i`.
+struct Call<'a> {
+    rt: &'a mut Rt,
+    i: usize,
+    memory: &'a mut Option<Box<dyn Any>>,
+}
+
+impl WindowApi for Call<'_> {
+    fn current_position(&self) -> i64 {
+        self.rt.f.cur
+    }
+
+    fn partition_row_count(&mut self) -> PgResult<i64> {
+        self.rt.part_rows()
+    }
+
+    fn arg_current(&mut self, argno: usize) -> PgResult<NullableDatum> {
+        self.rt.arg_current(self.i, argno)
+    }
+
+    fn arg_in_partition(&mut self, argno: usize, relpos: i64, seek: WindowSeek) -> PgResult<Option<NullableDatum>> {
+        let base = match seek {
+            WindowSeek::Current => self.rt.f.cur,
+            WindowSeek::Head => 0,
+            WindowSeek::Tail => self.rt.part_rows()? - 1,
+        };
+        let pos = base.saturating_add(relpos);
+        if !self.rt.has(pos)? {
+            return Ok(None);
+        }
+        self.rt.arg_at(self.i, argno, pos).map(Some)
+    }
+
+    fn partition_memory(&mut self) -> &mut Option<Box<dyn Any>> {
+        self.memory
+    }
 }
 
 /// A window function's kind by its pg_proc OID (or an aggregate's), `None` for one outside windowfuncs.c (refused at
@@ -47,6 +111,8 @@ fn kind_of(oid: u32, winagg: bool) -> Option<Kind> {
     let ll = |forward, offset, default| Some(Kind::LeadLag { forward, offset, default });
     match oid {
         _ if winagg => Some(Kind::Agg),
+        // exec prepare's mark of a `LANGUAGE c` function
+        0 => Some(Kind::Extension),
         3100 => Some(Kind::RowNumber),
         3101 => Some(Kind::Rank),
         3102 => Some(Kind::DenseRank),
@@ -70,7 +136,13 @@ impl Funcs {
     pub(crate) fn new(s: &WinSpec) -> PgResult<Funcs> {
         let kinds = s.funcs.iter().zip(s.builtins.iter()).map(|(w, &b)| kind_of(b, w.winagg).ok_or_else(|| bad(&format!("window.agg: window function {} is not built in", w.winfnoid)))) // alloc: Cold
             .collect::<PgResult<Vec<_>>>()?; // alloc: Exec
-        Ok(Funcs { local: vec![Local::default(); kinds.len()], kinds }) // alloc: Exec
+        let ext = kinds.iter().enumerate().map(|(i, &k)| if k == Kind::Extension { Ext::new(s, i).map(|e| Some(Box::new(e))) } else { Ok(None) }).collect::<PgResult<Vec<_>>>()?; // alloc: Exec
+        Ok(Funcs { local: vec![Local::default(); kinds.len()], kinds, ext }) // alloc: Exec
+    }
+
+    /// The partition's end for the extension functions: their partition-local memory goes.
+    fn drop_memory(&mut self) {
+        self.ext.iter_mut().flatten().for_each(|e| e.memory = None);
     }
 
     pub(crate) fn is_agg(&self, i: usize) -> bool {
@@ -86,6 +158,7 @@ impl Rt {
         (self.status, self.last) = (Status::Run, None);
         self.f.rewind();
         self.row_cx.reset();
+        self.fns.drop_memory();
         if fill {
             self.store.borrow_mut().clear();
             self.held = None;
@@ -226,6 +299,7 @@ impl Rt {
     /// begin_partition's per-function part: the partition-local memory and the aggregates' positions.
     fn begin_funcs(&mut self) {
         self.fns.local.iter_mut().for_each(|l| *l = Local::default());
+        self.fns.drop_memory();
         self.aggs.begin_partition();
     }
 
@@ -405,7 +479,34 @@ impl Rt {
                 Ok(self.arg_in_frame(i, 0, nth as i64 - 1, true)?.unwrap_or(NullableDatum::null()))
             }
             Kind::Agg => Err(bad("window.agg: an aggregate evaluated as a window function")),
+            Kind::Extension => self.extension(i),
         }
+    }
+
+    /// PG `eval_windowfunction`'s fmgr call: the arguments NULL, the window object in `fcinfo->context`, a by-reference
+    /// result in the row's context.
+    fn extension(&mut self, i: usize) -> PgResult<NullableDatum> {
+        let Some(mut e) = self.fns.ext[i].take() else { return Err(bad("window.agg: an extension window function entered again")) };
+        let r = self.call(i, &mut e);
+        self.fns.ext[i] = Some(e);
+        r
+    }
+
+    fn call(&mut self, i: usize, e: &mut Ext) -> PgResult<NullableDatum> {
+        let Ext { flinfo, frame, memory, .. } = e;
+        let nargs = self.spec.args[i].1;
+        let collation = frame.fncollation;
+        // the result's context is the row's: reset at the next row's start only, after this row went on
+        frame.init(nargs as i16, collation, None, None);
+        frame.args[..nargs].iter_mut().for_each(|a| *a = NullableDatum::null());
+        crate::ops::window::raw::result_into(frame, self.row_cx.mcx());
+        let mut api = Call { rt: self, i, memory };
+        let mut node = WindowObjectNode::new(&mut api);
+        frame.context = node.fm_node_ptr();
+        let v = flinfo.invoke(&mut **frame);
+        let isnull = frame.isnull;
+        frame.context = None;
+        Ok(NullableDatum { value: v?, isnull })
     }
 
     /// windowfuncs.c's `window_ntile`.

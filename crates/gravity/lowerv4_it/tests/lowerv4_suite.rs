@@ -169,6 +169,8 @@ mod t_srf_m5_series;
 mod t_srf_v4r233_srf_pl_lang;
 #[path = "../../lowerv4/tests/subplan_d1415_window_subplan_arg.rs"]
 mod t_subplan_d1415_window_subplan_arg;
+#[path = "../../lowerv4/tests/window_c_function.rs"]
+mod t_window_c_function;
 #[path = "../../lowerv4/tests/subplan_d1478_subplan_rescan.rs"]
 mod t_subplan_d1478_subplan_rescan;
 #[path = "../../lowerv4/tests/subplan_m8_d1085_once.rs"]

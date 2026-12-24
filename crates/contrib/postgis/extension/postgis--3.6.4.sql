@@ -942,6 +942,24 @@ CREATE OR REPLACE FUNCTION ST_ClusterWithin(geometry[], float8)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 5000;
 
+CREATE OR REPLACE FUNCTION ST_ClusterDBSCAN (geometry, eps float8, minpoints int)
+	RETURNS int
+	AS '$libdir/postgis-3', 'ST_ClusterDBSCAN'
+	LANGUAGE 'c' IMMUTABLE STRICT WINDOW PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_ClusterWithinWin(geometry, distance float8)
+	RETURNS int
+	AS '$libdir/postgis-3', 'ST_ClusterWithinWin'
+	LANGUAGE 'c' IMMUTABLE STRICT WINDOW PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_ClusterIntersectingWin(geometry)
+	RETURNS int
+	AS '$libdir/postgis-3', 'ST_ClusterIntersectingWin'
+	LANGUAGE 'c' IMMUTABLE STRICT WINDOW PARALLEL SAFE
+	COST 5000;
+
 CREATE OR REPLACE FUNCTION ST_LineMerge(geometry)
 	RETURNS geometry
 	AS '$libdir/postgis-3', 'linemerge'
@@ -1442,6 +1460,30 @@ CREATE OR REPLACE FUNCTION ST_CoverageUnion (geometry[])
 	AS '$libdir/postgis-3', 'ST_CoverageUnion'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_CoverageSimplify (geom geometry, tolerance float8, simplifyBoundary boolean default true)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'ST_CoverageSimplify'
+	LANGUAGE 'c' IMMUTABLE STRICT WINDOW PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_CoverageInvalidEdges (geom geometry, tolerance float8 default 0.0)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'ST_CoverageInvalidEdges'
+	LANGUAGE 'c' IMMUTABLE STRICT WINDOW PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_CoverageClean (geom geometry, gapMaximumWidth float8 default 0.0, snappingDistance float8 default -1.0, overlapMergeStrategy text default 'MERGE_LONGEST_BORDER')
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'ST_CoverageClean'
+	LANGUAGE 'c' IMMUTABLE STRICT WINDOW PARALLEL SAFE
+	COST 5000;
+
+CREATE OR REPLACE FUNCTION ST_ClusterKMeans(geom geometry, k integer, max_radius float8 default null)
+	RETURNS integer
+	AS '$libdir/postgis-3', 'ST_ClusterKMeans'
+	LANGUAGE 'c' VOLATILE STRICT WINDOW
+	COST 5000;
 
 CREATE OR REPLACE FUNCTION ST_Relate(geom1 geometry, geom2 geometry)
 	RETURNS text

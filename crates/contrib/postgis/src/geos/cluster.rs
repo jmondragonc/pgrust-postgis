@@ -128,16 +128,16 @@ gfn!(fc_polygonize_garray, polygonize_garray_fc);
 // Union-find (`lwunionfind.c`)
 // ---------------------------------------------------------------------------
 
-struct UnionFind {
+pub(super) struct UnionFind {
     clusters: Vec<usize>,
     sizes: Vec<usize>,
 }
 
 impl UnionFind {
-    fn new(n: usize) -> UnionFind {
+    pub(super) fn new(n: usize) -> UnionFind {
         UnionFind { clusters: (0..n).collect(), sizes: vec![1; n] }
     }
-    fn find(&mut self, mut i: usize) -> usize {
+    pub(super) fn find(&mut self, mut i: usize) -> usize {
         let base = i;
         while self.clusters[i] != i {
             i = self.clusters[i];
@@ -167,6 +167,25 @@ impl UnionFind {
         }
     }
     /// Grupos en orden de raíz; dentro de cada uno, por índice.
+    /// `UF_get_collapsed_cluster_ids`: ids 0.. en orden de raíz; los que no están en un grupo (`is_in`) no cuentan.
+    pub(super) fn collapsed_ids(&mut self, is_in: Option<&[bool]>) -> Vec<i32> {
+        let mut ids = vec![0i32; self.clusters.len()];
+        let (mut current, mut last) = (0, None);
+        for group in self.groups() {
+            for j in group {
+                if is_in.is_some_and(|v| !v[j]) {
+                    continue;
+                }
+                let root = self.find(j);
+                if last.is_some_and(|l| l != root) {
+                    current += 1;
+                }
+                ids[j] = current;
+                last = Some(root);
+            }
+        }
+        ids
+    }
     fn groups(&mut self) -> Vec<Vec<usize>> {
         let n = self.clusters.len();
         let mut order: Vec<(usize, usize)> = (0..n).map(|i| (self.find(i), i)).collect();
@@ -246,7 +265,7 @@ fn prepare(g: &G) -> PgResult<Prep> {
 // ST_ClusterIntersecting
 // ---------------------------------------------------------------------------
 
-fn union_intersecting_pairs(geoms: &[G], uf: &mut UnionFind) -> PgResult<bool> {
+pub(super) fn union_intersecting_pairs(geoms: &[G], uf: &mut UnionFind) -> PgResult<bool> {
     if geoms.len() <= 1 {
         return Ok(true);
     }
@@ -377,21 +396,26 @@ fn envelope_surrogate(bytes: &[u8], g: &Geom) -> PgResult<G> {
     }
 }
 
-fn union_dbscan(inputs: &[(Vec<u8>, Geom)], eps: f64, uf: &mut UnionFind) -> PgResult<bool> {
-    if inputs.len() <= 1 {
-        return Ok(true);
-    }
-    let mut envelopes = Vec::with_capacity(inputs.len());
-    for (b, g) in inputs {
-        envelopes.push(envelope_surrogate(b, g)?);
-    }
-    let tree = Tree::new(envelopes.iter())?;
-    let mut found = Vec::new();
-    for (p, (bytes, g)) in inputs.iter().enumerate() {
-        postgres_seams::check_for_interrupts::call()?;
-        if g.is_empty() {
-            continue;
+/// Árbol de `geos_envelope_surrogate` de las entradas (con la geometría GEOS que lo sostiene).
+struct DbscanTree {
+    tree: Tree,
+    _envelopes: Vec<G>,
+}
+
+impl DbscanTree {
+    fn new(inputs: &[(Vec<u8>, Geom)]) -> PgResult<DbscanTree> {
+        let mut envelopes = Vec::with_capacity(inputs.len());
+        for (b, g) in inputs {
+            postgres_seams::check_for_interrupts::call()?;
+            envelopes.push(envelope_surrogate(b, g)?);
         }
+        let tree = Tree::new(envelopes.iter())?;
+        Ok(DbscanTree { tree, _envelopes: envelopes })
+    }
+
+    /// `dbscan_update_context`: las entradas cuya caja toca la de `p` ampliada en `eps`.
+    fn around(&self, (bytes, g): &(Vec<u8>, Geom), eps: f64, found: &mut Vec<usize>) -> PgResult<()> {
+        postgres_seams::check_for_interrupts::call()?;
         let query = if g.typ == POINTTYPE {
             let (x, y) = point_xy(g);
             segment(x - eps, y - eps, x + eps, y + eps)?
@@ -399,20 +423,97 @@ fn union_dbscan(inputs: &[(Vec<u8>, Geom)], eps: f64, uf: &mut UnionFind) -> PgR
             let b = mem_gbox(Some(bytes), g).unwrap_or_default();
             segment(b.xmin - eps, b.ymin - eps, b.xmax + eps, b.ymax + eps)?
         };
-        tree.query(&query, &mut found);
+        self.tree.query(&query, found);
+        Ok(())
+    }
+}
+
+/// Distancia `p`-`q`; `None` es el `FLT_MAX` de error de C.
+fn dbscan_distance(a: &Geom, b: &Geom, eps: f64) -> PgResult<Option<f64>> {
+    let d = crate::measures::mindistance2d_tolerance(a, b, eps).map_err(lwe)?;
+    Ok((d != f32::MAX as f64).then_some(d))
+}
+
+/// `union_dbscan_minpoints_1`.
+pub(super) fn union_dbscan(inputs: &[(Vec<u8>, Geom)], eps: f64, uf: &mut UnionFind) -> PgResult<bool> {
+    if inputs.len() <= 1 {
+        return Ok(true);
+    }
+    let tree = DbscanTree::new(inputs)?;
+    let mut found = Vec::new();
+    for (p, input) in inputs.iter().enumerate() {
+        if input.1.is_empty() {
+            continue;
+        }
+        tree.around(input, eps, &mut found)?;
         for &q in &found {
             if uf.find(p) != uf.find(q) {
-                let d = crate::measures::mindistance2d_tolerance(g, &inputs[q].1, eps).map_err(lwe)?;
-                if d == f32::MAX as f64 {
-                    return Ok(false);
-                }
-                if d <= eps {
-                    uf.union(p, q);
+                postgres_seams::check_for_interrupts::call()?;
+                match dbscan_distance(&input.1, &inputs[q].1, eps)? {
+                    None => return Ok(false),
+                    Some(d) if d <= eps => uf.union(p, q),
+                    Some(_) => {}
                 }
             }
         }
     }
     Ok(true)
+}
+
+/// `union_if_available`.
+fn union_if_available(uf: &mut UnionFind, p: usize, q: usize, core: &[bool], clustered: &mut [bool]) {
+    if !clustered[q] {
+        uf.union(p, q);
+        clustered[q] = true;
+    } else if core[q] {
+        uf.union(p, q);
+    }
+}
+
+/// `union_dbscan_general` (minpoints > 1): devuelve qué entradas quedan en un grupo, o `None` si falla la distancia.
+pub(super) fn union_dbscan_general(inputs: &[(Vec<u8>, Geom)], eps: f64, min_points: usize, uf: &mut UnionFind) -> PgResult<Option<Vec<bool>>> {
+    let n = inputs.len();
+    let mut clustered = vec![false; n];
+    if n < min_points {
+        return Ok(Some(clustered));
+    }
+    let tree = DbscanTree::new(inputs)?;
+    let mut core = vec![false; n];
+    let mut neighbors = Vec::new();
+    let mut found = Vec::new();
+    for (p, input) in inputs.iter().enumerate() {
+        if input.1.is_empty() {
+            continue;
+        }
+        tree.around(input, eps, &mut found)?;
+        if found.len() < min_points {
+            continue;
+        }
+        neighbors.clear();
+        for &q in &found {
+            postgres_seams::check_for_interrupts::call()?;
+            if neighbors.len() >= min_points && (uf.find(p) == uf.find(q) || (clustered[q] && !core[q])) {
+                continue;
+            }
+            let Some(d) = dbscan_distance(&input.1, &inputs[q].1, eps)? else { return Ok(None) };
+            if d > eps {
+                continue;
+            }
+            if neighbors.len() < min_points {
+                neighbors.push(q);
+                if neighbors.len() == min_points {
+                    core[p] = true;
+                    clustered[p] = true;
+                    for &j in &neighbors {
+                        union_if_available(uf, p, j, &core, &mut clustered);
+                    }
+                }
+            } else {
+                union_if_available(uf, p, q, &core, &mut clustered);
+            }
+        }
+    }
+    Ok(Some(clustered))
 }
 
 fn cluster_within(fcinfo: &mut Fcinfo, items: &Items, elemtype: types_core::Oid, tol: f64) -> PgResult<Datum> {

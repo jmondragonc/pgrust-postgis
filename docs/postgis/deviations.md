@@ -117,12 +117,14 @@ El resto del comportamiento implementado se verifica byte a byte con
 
 ## GEOS restante y clustering (rama `f3-geos`)
 
-- Sin portar: `ST_ClusterDBSCAN`, `ST_ClusterKMeans`, `ST_ClusterIntersectingWin`,
-  `ST_ClusterWithinWin`, `ST_CoverageSimplify`, `ST_CoverageInvalidEdges` y
-  `ST_CoverageClean`. Son funciones de ventana en C y el núcleo de pgrust no
-  construye el `WindowObject` para funciones fuera de `windowfuncs.c`
-  (`gravity/lowerv4/src/ops/window/lower.rs`, `user_window`). Requiere un cambio
-  en el núcleo; el generador de SQL las omite.
+- Las siete funciones de ventana (`ST_ClusterDBSCAN`, `ST_ClusterKMeans`,
+  `ST_ClusterIntersectingWin`, `ST_ClusterWithinWin`, `ST_CoverageSimplify`,
+  `ST_CoverageInvalidEdges`, `ST_CoverageClean`) usan el objeto de ventana del
+  núcleo (`core-hooks.md` §4). Su estado de partición vive en memoria de Rust,
+  fuera de la contabilidad de `work_mem` (C lo reserva en el contexto de la
+  partición).
+- `ST_ClusterKMeans` con radio `NaN` o coordenadas infinitas no se prueba: en C
+  hay `assert` que pueden tumbar el backend.
 - `ST_Node` de un MultiLineString con alguna parte vacía (y otras no vacías):
   C muere con segfault en `GEOSNode`; pgrust descarta las partes vacías y noda
   el resto. El caso no se envía al oráculo.

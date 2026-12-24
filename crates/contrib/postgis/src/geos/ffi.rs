@@ -16,6 +16,12 @@ pub type MessageHandler = unsafe extern "C" fn(msg: *const c_char, userdata: *mu
 /// `GEOSInterruptCallback` (GEOS >= 3.13): devuelve distinto de cero para interrumpir.
 pub type InterruptCallback = unsafe extern "C" fn(userdata: *mut c_void) -> c_int;
 
+/// `GEOSCoverageCleanParams` (opaco).
+#[repr(C)]
+pub struct CoverageCleanParams {
+    _private: [u8; 0],
+}
+
 pub const GEOS_POINT: c_int = 0;
 pub const GEOS_LINESTRING: c_int = 1;
 pub const GEOS_LINEARRING: c_int = 2;
@@ -282,6 +288,14 @@ extern "C" {
     ) -> c_int;
     pub fn GEOSPreparedIntersectsXY_r(h: Handle, p: *const Prepared, x: c_double, y: c_double) -> c_char;
     pub fn GEOSCoverageUnion_r(h: Handle, g: *const Geometry) -> *mut Geometry;
+    pub fn GEOSCoverageIsValid_r(h: Handle, g: *const Geometry, gap: c_double, invalid: *mut *mut Geometry) -> c_int;
+    pub fn GEOSCoverageSimplifyVW_r(h: Handle, g: *const Geometry, tolerance: c_double, preserve_boundary: c_int) -> *mut Geometry;
+    pub fn GEOSCoverageCleanParams_create_r(h: Handle) -> *mut CoverageCleanParams;
+    pub fn GEOSCoverageCleanParams_destroy_r(h: Handle, p: *mut CoverageCleanParams);
+    pub fn GEOSCoverageCleanParams_setSnappingDistance_r(h: Handle, p: *mut CoverageCleanParams, d: c_double) -> c_int;
+    pub fn GEOSCoverageCleanParams_setGapMaximumWidth_r(h: Handle, p: *mut CoverageCleanParams, w: c_double) -> c_int;
+    pub fn GEOSCoverageCleanParams_setOverlapMergeStrategy_r(h: Handle, p: *mut CoverageCleanParams, s: c_int) -> c_int;
+    pub fn GEOSCoverageCleanWithParams_r(h: Handle, g: *const Geometry, p: *const CoverageCleanParams) -> *mut Geometry;
     pub fn GEOSSTRtree_create_r(h: Handle, capacity: usize) -> *mut STRtree;
     pub fn GEOSSTRtree_insert_r(h: Handle, t: *mut STRtree, g: *const Geometry, item: *mut c_void);
     pub fn GEOSSTRtree_query_r(

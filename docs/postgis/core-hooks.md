@@ -135,3 +135,37 @@ is set on the request. `indxpath` wraps each expression in a `RestrictInfo`.
   read `pg_statistic` stakind 100/101, and `EXPLAIN` row estimates for
   `col <% const` driven by the registered `int_custom_sel`. Script and expected
   output: `crates/contrib/test_custom_types/regress/`.
+
+## 4. Window functions of an extension (`types_fmgr::winobj`)
+
+pgrust's executor ran only `windowfuncs.c` in a `WindowAgg`. A `LANGUAGE c
+WINDOW` function is now called through fmgr, once per row, with a window object
+in `fcinfo->context` (C's `WindowObject`); its arguments are NULL in `fcinfo`.
+
+```rust
+// SAFETY: the core arms `context` for the call
+let win: &mut dyn WindowApi = unsafe { fcinfo.window_object() }.ok_or(..)?;   // PG_WINDOW_OBJECT()
+
+trait WindowApi {
+    fn current_position(&self) -> i64;                          // WinGetCurrentPosition
+    fn partition_row_count(&mut self) -> PgResult<i64>;         // WinGetPartitionRowCount
+    fn arg_current(&mut self, argno) -> PgResult<NullableDatum>;        // WinGetFuncArgCurrent
+    fn arg_in_partition(&mut self, argno, relpos, WindowSeek) -> PgResult<Option<NullableDatum>>; // None = isout
+    fn partition_memory(&mut self) -> &mut Option<Box<dyn Any>>;        // WinGetPartitionLocalMemory
+}
+```
+
+* `partition_memory` is one slot per window function and partition, `None` at the
+  first call. It is dropped when the next partition starts, at a rescan and with
+  the execution (errors and cancel included).
+* Argument datums are those stored for the partition (possibly toasted) and are
+  valid until the function returns. A by-reference result is built in
+  `fcinfo.result_mcx()`, the current row's context.
+* Arguments have `fn_expr` types and the call's collation; `fn_extra` lives with
+  the execution.
+* Not offered: frame reads (`WinGetFuncArgInFrame`), mark positions, `isout`
+  marks (`set_mark`), and window functions written in a PL.
+* The pipeline runs on the leader.
+* Tests: `crates/gravity/lowerv4/tests/window_c_function.rs`; PostGIS
+  `tests/postgis/cases/window_*.sql`.
+

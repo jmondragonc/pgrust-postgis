@@ -7,9 +7,11 @@
 
 pub mod cluster;
 pub mod ffi;
+mod kmeans;
 pub mod ops;
 pub mod predicates;
 pub mod rest;
+pub mod window;
 
 use std::cell::{Cell, RefCell};
 use std::ffi::{c_char, c_void, CStr};
@@ -515,5 +517,5 @@ pub fn lookup(name: &str) -> Option<types_fmgr::PGFunction> {
     if let Some(f) = predicates::lookup(name) {
         return Some(f);
     }
-    ops::lookup(name).or_else(|| rest::lookup(name)).or_else(|| cluster::lookup(name))
+    ops::lookup(name).or_else(|| rest::lookup(name)).or_else(|| cluster::lookup(name)).or_else(|| window::lookup(name))
 }
