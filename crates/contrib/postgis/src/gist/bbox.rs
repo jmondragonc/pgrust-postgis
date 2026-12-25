@@ -32,7 +32,7 @@ pub fn gbox_float_round(b: &mut GBox) {
 }
 
 /// `gserialized2_read_gbox_p`.
-fn read_gbox(p: &[u8]) -> Option<GBox> {
+pub(crate) fn read_gbox(p: &[u8]) -> Option<GBox> {
     let h = gser::header(p).ok()?;
     if !h.has_bbox() {
         return None;

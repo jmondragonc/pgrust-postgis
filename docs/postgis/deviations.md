@@ -151,7 +151,6 @@ El resto del comportamiento implementado se verifica byte a byte con
   del arreglo de coordenadas (memoria sin inicializar); aquí esos huecos valen 0.
   Con `geom_name` apuntando a una columna no espacial C lee basura; aquí es un
   error. No se comparan.
-- Sin portar de este encargo: FlatGeobuf y MARC21.
 
 ## Entrada GML y KML (rama `f3-xml`)
 
@@ -164,3 +163,25 @@ El resto del comportamiento implementado se verifica byte a byte con
   No se envía al oráculo.
 - `xlink:href` en un elemento cuyo namespace no tiene prefijo: C escribe fuera
   del búfer de la expresión XPath (puede caer); aquí es un error. No se compara.
+
+## FlatGeobuf (rama `f3-xml`)
+
+C no verifica la entrada (su llamada a `Verifier` está invertida y nunca falla),
+así que varias entradas tumban el backend. Aquí toda lectura está comprobada y
+los datos corruptos dan error. No se envían al oráculo; se prueban contra pgrust
+con `tests/postgis/fgb_corrupt.py`.
+
+- Parte vacía dentro de una colección (`GEOMETRYCOLLECTION(POINT EMPTY,...)`,
+  escrita por el propio C): segfault en C. Aquí se lee como parte vacía.
+- Archivo sin filas leído de vuelta (`ST_AsFlatGeobuf` sobre cero filas) y datos
+  `NULL`: segfault en C; aquí cero filas.
+- Tipo de destino cuyas dos primeras columnas no son entero y geometría, tamaño
+  de nodo del índice menor que 2, anidamiento de `parts` mayor que 200: C cae o
+  escribe fuera; aquí es un error.
+- Fecha ilegible en una propiedad y `timestamptz` infinito: C usa memoria sin
+  inicializar; aquí es un error.
+- `geom_name` que apunta a una columna que no es geometría: C la lee como
+  geometría; aquí es un error. Fila `NULL` en el agregado: C cae; aquí se ignora.
+- El mensaje `get_column_type: '<oid>' column type not supported` lleva el OID
+  del tipo, que cambia de una base a otra: no se compara.
+

@@ -10,6 +10,7 @@ pub mod acc;
 pub mod acc_fc;
 pub mod agg;
 pub mod dump;
+pub mod flatgeobuf;
 pub mod fcutil;
 pub mod geojson;
 pub mod pgutil;
@@ -659,6 +660,9 @@ macro_rules! w {
 }
 
 fn lookup(name: &str) -> Option<PGFunction> {
+    if let Some(f) = flatgeobuf::lookup(name) {
+        return Some(f);
+    }
     if let Some(f) = geobuf::lookup(name) {
         return Some(f);
     }

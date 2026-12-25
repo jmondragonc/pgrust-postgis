@@ -1925,6 +1925,42 @@ CREATE OR REPLACE FUNCTION pgis_asgeobuf_finalfn(internal)
 	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
 	COST 250;
 
+CREATE OR REPLACE FUNCTION pgis_asflatgeobuf_transfn(internal, anyelement)
+	RETURNS internal
+	AS '$libdir/postgis-3', 'pgis_asflatgeobuf_transfn'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION pgis_asflatgeobuf_transfn(internal, anyelement, bool)
+	RETURNS internal
+	AS '$libdir/postgis-3', 'pgis_asflatgeobuf_transfn'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION pgis_asflatgeobuf_transfn(internal, anyelement, bool, text)
+	RETURNS internal
+	AS '$libdir/postgis-3', 'pgis_asflatgeobuf_transfn'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION pgis_asflatgeobuf_finalfn(internal)
+	RETURNS bytea
+	AS '$libdir/postgis-3', 'pgis_asflatgeobuf_finalfn'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_FromFlatGeobufToTable(text, text, bytea)
+	RETURNS void
+	AS '$libdir/postgis-3','pgis_tablefromflatgeobuf'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_FromFlatGeobuf(anyelement, bytea)
+	RETURNS setof anyelement
+	AS '$libdir/postgis-3','pgis_fromflatgeobuf'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 250;
+
 CREATE OR REPLACE FUNCTION ST_GeoHash(geom geometry, maxchars integer DEFAULT 0)
 	RETURNS TEXT
 	AS '$libdir/postgis-3', 'ST_GeoHash'
@@ -4076,6 +4112,32 @@ CREATE AGGREGATE ST_AsGeobuf(anyelement, text)
 	stype = internal,
 	parallel = safe,
 	finalfunc = pgis_asgeobuf_finalfn
+);
+
+CREATE AGGREGATE ST_AsFlatGeobuf(anyelement)
+(
+	sfunc = pgis_asflatgeobuf_transfn,
+	stype = internal,
+	parallel = safe,
+	finalfunc = pgis_asflatgeobuf_finalfn,
+	finalfunc_modify = read_write
+);
+
+CREATE AGGREGATE ST_AsFlatGeobuf(anyelement, bool)
+(
+	sfunc = pgis_asflatgeobuf_transfn,
+	stype = internal,
+	parallel = safe,
+	finalfunc = pgis_asflatgeobuf_finalfn,
+	finalfunc_modify = read_write
+);
+
+CREATE AGGREGATE ST_AsFlatGeobuf(anyelement, bool, text)
+(
+	sfunc = pgis_asflatgeobuf_transfn,
+	stype = internal,
+	parallel = safe,
+	finalfunc = pgis_asflatgeobuf_finalfn
 );
 
 CREATE TABLE spatial_ref_sys (
