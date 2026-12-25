@@ -28,7 +28,7 @@ Objetivo: PostGIS compatible (resultados iguales a PostGIS 3.6 en C) dentro de p
 
 ## Fases (orden por uso real en proyectos)
 
-**F1 — Tipos y lo que usa una app web** (criterio de salida: las consultas de Cerquita corren igual
+**F1 — Tipos y lo que usa una app web** (criterio de salida: las consultas de una app web de lugares corren igual
 que en PostGIS y el benchmark KNN/radio supera a PostGIS)
 - Tipos `geometry`, `geography`, `box2d`, `box3d`, `spatial_ref_sys` cargada.
 - I/O completo, typmod `(Point,4326)`, casts geometry↔geography↔bytea↔text.

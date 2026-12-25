@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Regenera tests/postgis/cases/{geos,measures,geojson,transform}_*.sql.
 
-Una consulta por línea (formato de diff.py). Geometrías tipo Cerquita (puntos en
+Una consulta por línea (formato de diff.py). Geometrías de una app de lugares (puntos en
 Lima ~(-77.03,-12.04), polígonos de distrito, multipolígonos, huecos, bowties
 inválidos, vacíos, colecciones) combinadas en pares. Las salidas geométricas se
 comparan en HEXEWKB (bit a bit) y en EWKT en las pruebas de aspecto.
