@@ -89,6 +89,14 @@ cualquier escritura. Es lo que hace EvalPlanQual: el SubPlan se evalúa de nuevo
 instantánea de la sentencia. `move_sets` sigue devolviendo vacío (y queda el rechazo) si un miembro escribe, bloquea o
 conserva datos de la primera ejecución.
 
+## Lo que no cubre: SELECT e INSERT ... SELECT
+
+Hay SELECT que se rechazan con el plan propio y se servirían con otro (bucle anidado en vez de hash join, o al revés).
+No se buscan alternativas para ellos: preguntar `plan_served` al planificar cuesta una admisión entera (unos 6 ms en un
+UPDATE de tres relaciones, frente a 0,3 ms de planificar) y la pagarían también las sentencias que hoy se sirven. Para
+hacerlo sin coste habría que replanificar desde donde se produce el rechazo (ejecutor, con `plancache` y `tcop` pidiendo
+el otro plan), no desde el planificador.
+
 ## Registro
 
 Las preguntas `plan_served` no escriben «gravity lowerv4: refused» en el log: no son rechazos de ninguna sentencia.

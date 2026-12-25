@@ -205,7 +205,27 @@ pub(crate) fn run<'r, 'g, 'e, 'p, T>(b: &mut FunctionBuilder<'_>, env: &'r mut E
         crate::refuse!(at.0, Reason::Shape { why: ShapeWhy("an InitPlan parameter under a conditional inside an interpreter island") });
     }
     let holds = |q: &gravity_expr::nodes::srf::SubPlan| subs.iter().find(|x| x.0 == q.plan_id).is_some_and(|x| x.3 != 0 && (crate::frame::iface::sub_holds(&at.0).0)(x.3));
-    if p.islands.iter().any(|i| cond_holding(i, &|n| matches!(n, ExprNode::SubPlan(q) if !holds(q)))) {
+    // or the SubPlan is the island's very first evaluation whatever its conditionals decide: down from the root through
+    // casts and each COALESCE's first argument, PostgreSQL runs it on every row that reaches the island, before anything
+    // else the island does
+    let first = |i: &gravity_expr::nodes::Island| {
+        let mut at = i.root;
+        loop {
+            at = match &p.nodes[at.0 as usize] {
+                ExprNode::Relabel(r) => r.arg,
+                ExprNode::Collate(c) => c.arg,
+                ExprNode::CoerceViaIO(c) => c.arg,
+                ExprNode::ArrayCoerce(c) => c.arg,
+                ExprNode::Coalesce(c) if c.args.len > 0 => p.kids[c.args.start as usize],
+                _ => return at,
+            };
+        }
+    };
+    let skipped = |i: &gravity_expr::nodes::Island| {
+        let first = &p.nodes[first(i).0 as usize];
+        cond_holding(i, &|n| matches!(n, ExprNode::SubPlan(q) if !holds(q) && !core::ptr::eq(n, first)))
+    };
+    if p.islands.iter().any(skipped) {
         crate::refuse!(at.0, Reason::Shape { why: ShapeWhy("a SubPlan inside an interpreter island that evaluates part of its subtree conditionally") });
     }
     // a per-code expression may be emitted twice per row (step/expr.rs `emit3`'s rendered retry): a lazy SubPlan once
