@@ -185,3 +185,11 @@ con `tests/postgis/fgb_corrupt.py`.
 - El mensaje `get_column_type: '<oid>' column type not supported` lleva el OID
   del tipo, que cambia de una base a otra: no se compara.
 
+## MARC21 (rama `f3-xml`)
+
+- `ST_GeomFromMARC21` analiza el XML como la entrada GML (sin red ni entidades
+  externas).
+- Un `subfield` sin atributo `code` en el campo 034 tumba a C; aquí se ignora.
+- Un literal con decimales más corto que su formato (`E07.5`) hace que C lea
+  memoria sin inicializar; aquí esas posiciones están vacías. No se compara.
+

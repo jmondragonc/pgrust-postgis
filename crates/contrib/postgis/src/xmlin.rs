@@ -85,7 +85,7 @@ struct XPathObject {
 /// Nodo (no nulo) de un documento vivo. La vida la garantiza `Doc`: ningún
 /// `Node` sale de la función que posee el documento.
 #[derive(Clone, Copy)]
-struct Node(*mut xmlNode);
+pub(crate) struct Node(*mut xmlNode);
 
 impl Node {
     fn new(p: *mut xmlNode) -> Option<Node> {
@@ -99,11 +99,11 @@ impl Node {
         unsafe { &*(self.0 as *const XNode) }
     }
 
-    fn is_element(&self) -> bool {
+    pub(crate) fn is_element(&self) -> bool {
         self.raw().h.type_ == XML_ELEMENT_NODE
     }
 
-    fn name(&self) -> &[u8] {
+    pub(crate) fn name(&self) -> &[u8] {
         cbytes(self.raw().h.name).unwrap_or(b"")
     }
 
@@ -111,7 +111,7 @@ impl Node {
         self.raw().h.doc
     }
 
-    fn children(&self) -> Option<Node> {
+    pub(crate) fn children(&self) -> Option<Node> {
         Node::new(self.raw().h.children)
     }
 
@@ -124,7 +124,7 @@ impl Node {
     }
 
     /// El nodo y sus hermanos siguientes.
-    fn siblings(first: Option<Node>) -> impl Iterator<Item = Node> {
+    pub(crate) fn siblings(first: Option<Node>) -> impl Iterator<Item = Node> {
         std::iter::successors(first, |n| n.next())
     }
 
@@ -191,7 +191,14 @@ impl Node {
         self.is_element() && self.is_gml_ns()
     }
 
-    fn content(&self) -> Vec<u8> {
+    /// `xmlGetProp`: el atributo por nombre, en cualquier namespace.
+    pub(crate) fn prop(&self, name: &str) -> Option<Vec<u8>> {
+        let name = cstr(name.as_bytes());
+        // SAFETY: nodo vivo y nombre terminado en NUL.
+        take_string(unsafe { (xml2().xmlGetProp)(self.0, name.as_ptr()) })
+    }
+
+    pub(crate) fn content(&self) -> Vec<u8> {
         // SAFETY: nodo vivo; la cadena devuelta es nuestra.
         take_string(unsafe { (xml2().xmlNodeGetContent)(self.0) }).unwrap_or_default()
     }
@@ -238,7 +245,7 @@ fn take_string(p: *mut u8) -> Option<Vec<u8>> {
     Some(v)
 }
 
-struct Doc(*mut xmlDoc);
+pub(crate) struct Doc(*mut xmlDoc);
 
 impl Drop for Doc {
     fn drop(&mut self) {
@@ -251,7 +258,7 @@ unsafe extern "C" fn no_entity_loader(_url: *const c_char, _id: *const c_char, _
     std::ptr::null_mut()
 }
 
-fn parse_document(xml: &[u8]) -> Option<(Doc, Node)> {
+pub(crate) fn parse_document(xml: &[u8]) -> Option<(Doc, Node)> {
     static INIT: Once = Once::new();
     let x = xml2();
     // `xmlCleanupParser` de C no se llama: el estado es de todo el proceso y
