@@ -11,6 +11,10 @@
 //! PostgreSQL never flattens (DISTINCT, GROUP BY, aggregates, windows, LIMIT, set operations, ORDER BY) written as a
 //! `MATERIALIZED` CTE, which runs the same query once and hands EvalPlanQual the same stored whole row (ROW_MARK_COPY).
 //!
+//! INSERT .. ON CONFLICT over a join or a SubLink: the order its rows come in picks which row of a key is stored, so no
+//! plan of another order may stand in. The one other plan asked is the statement as written (`as_written`): without this
+//! planner's own query rewrites (decorrelation, unnesting, grouping-sets union), which is the plan PostgreSQL chooses.
+//!
 //! A statement without a second relation (no join, no SubLink) and one the executor serves pay the admission alone, and
 //! the former not even that.
 
@@ -59,6 +63,30 @@ pub(crate) fn target_drives() -> bool {
     TARGET_DRIVES.get()
 }
 
+thread_local! {
+    /// Set while the statement is planned as written.
+    static AS_WRITTEN: core::cell::Cell<bool> = const { core::cell::Cell::new(false) };
+}
+
+/// Asked by `standard_planner`: whether it plans the statement as written, with none of its own query rewrites.
+pub(crate) fn as_written() -> bool {
+    AS_WRITTEN.get()
+}
+
+struct Written(bool);
+
+impl Written {
+    fn set(on: bool) -> Self {
+        Written(AS_WRITTEN.replace(on))
+    }
+}
+
+impl Drop for Written {
+    fn drop(&mut self) {
+        AS_WRITTEN.set(self.0);
+    }
+}
+
 struct Driving(bool);
 
 impl Driving {
@@ -99,8 +127,23 @@ impl Drop for Planned {
     }
 }
 
-fn eligible(q: &Query<'_>) -> bool {
-    matches!(q.commandType, CmdType::CMD_UPDATE | CmdType::CMD_DELETE) && (q.rtable.len() > 1 || q.hasSubLinks) && planner_seams::plan_served::is_installed()
+/// The other plans a statement may take when its own is refused.
+enum Others {
+    /// UPDATE / DELETE: any plan (a row is written once whatever the order its matches come in).
+    Any,
+    /// INSERT .. ON CONFLICT: PostgreSQL's own plan only.
+    AsWritten,
+}
+
+fn eligible(q: &Query<'_>) -> Option<Others> {
+    if !(q.rtable.len() > 1 || q.hasSubLinks) || !planner_seams::plan_served::is_installed() {
+        return None;
+    }
+    match q.commandType {
+        CmdType::CMD_UPDATE | CmdType::CMD_DELETE => Some(Others::Any),
+        CmdType::CMD_INSERT if q.onConflict.is_some() => Some(Others::AsWritten),
+        _ => None,
+    }
 }
 
 pub(crate) fn plan<'mcx>(
@@ -110,17 +153,23 @@ pub(crate) fn plan<'mcx>(
     cursor_options: i32,
     bound_params: ParamListHandle,
 ) -> PgResult<PlannedStmt<'mcx>> {
-    if !eligible(parse) {
+    let Some(allowed) = eligible(parse) else {
         return standard_planner(mcx, parse, query_string, cursor_options, bound_params);
-    }
+    };
     // the planner scribbles on its input: the other plans start from the statement as it came
     let spare: &'mcx Query<'mcx> = mcx::leak_in(mcx::alloc_in(mcx, copyfuncs::copy_query(mcx, parse)?)?);
     let own = {
-        let _outer = Driving::set(false);
+        let _outer = (Driving::set(false), Written::set(false));
         standard_planner(mcx, parse, query_string, cursor_options, bound_params)?
     };
     if planner_seams::plan_served::call(&own, bound_params)? {
         return Ok(own);
+    }
+    if let Others::AsWritten = allowed {
+        let q = mcx::leak_in(mcx::alloc_in(mcx, copyfuncs::copy_query(mcx, spare)?)?);
+        let _written = Written::set(true);
+        let plain = standard_planner(mcx, q, query_string, cursor_options, bound_params)?;
+        return Ok(if planner_seams::plan_served::call(&plain, bound_params)? { plain } else { own });
     }
     let mut others: Vec<PlannedStmt<'mcx>> = Vec::new(); // alloc: Cold
     for (drives, materialize) in [(false, false), (true, false), (false, true), (true, true)] {

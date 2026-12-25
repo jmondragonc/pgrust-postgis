@@ -52,10 +52,10 @@ con FOR UPDATE.
 
 ### Costes y límites
 
-- Una sentencia rechazada se planifica hasta 18 veces (con el plan en caché, una vez por planificación).
+- Una sentencia rechazada se planifica hasta unas 40 veces (con el plan en caché, una vez por planificación).
 - El plan tomado puede ser más lento que el que habría elegido PostgreSQL.
 - Se ve en EXPLAIN.
-- Sigue rechazado lo que ningún plan resuelve, con el mismo error. No cubre MERGE, INSERT ... SELECT ni UPDATE/DELETE
+- Sigue rechazado lo que ningún plan resuelve, con el mismo error. No cubre MERGE, INSERT sin ON CONFLICT ni UPDATE/DELETE
   dentro de una CTE de otra sentencia.
 - Los rechazos que aparecen al ejecutar (no en la admisión) no se reintentan.
 
@@ -64,6 +64,36 @@ con FOR UPDATE.
 No hay código propio: cada uno depende de que la admisión acepte la forma. Si ningún plan la acepta, el rechazo es el de
 siempre.
 
+## INSERT ... ON CONFLICT con join o subconsulta
+
+Aquí el orden de las filas importa: de dos filas con la misma clave, `DO NOTHING` guarda la primera (y `DO UPDATE` puede
+depender de cuál llega primero). El ejecutor ya rechaza las formas que entregan las filas en otro orden que PostgreSQL
+(`rerun/spool/upsert.rs`, D3752). Probar «cualquier plan servido» cambiaría la fila ganadora, así que no vale.
+
+El caso real es otro: el plan rechazado no era de PostgreSQL. Este planificador reescribe subconsultas correlacionadas
+(descorrelación, desanidado) y esa reescritura mete un hash join derecho que PostgreSQL no tiene. Por eso, ante un
+rechazo, se pide **un solo** plan más: la sentencia tal como está escrita, sin reescrituras propias (descorrelación,
+desanidado, unión de grouping sets). Sin tocar `enable_*`: rigen los de la sesión, como en PostgreSQL. Ese es el plan que
+elige el planificador de PostgreSQL (el mismo que se usa en todo lo que ya se sirve), así que las filas llegan en el
+orden de PostgreSQL. Si el ejecutor tampoco lo sirve, queda el rechazo original.
+
+La garantía es la del planificador portado: si sus costes eligieran otro plan que PostgreSQL, el orden podría diferir,
+igual que en cualquier otra sentencia sin ORDER BY.
+
+## Subconsultas correlacionadas en la escritura (D652)
+
+Un UPDATE/DELETE que además lee el producto de un join y tiene SubPlans en su rama no encajaba en la reevaluación: los
+pipelines del conjunto de repetición del SubPlan contaban como producto sin rehacer. Los bloqueos y las escrituras que
+mueven de partición ya los saltaban para repetirlos en cada llamada (`move_sets`, `rerun/epq/marks.rs`); ahora lo hace
+cualquier escritura. Es lo que hace EvalPlanQual: el SubPlan se evalúa de nuevo sobre la versión nueva de la fila, con la
+instantánea de la sentencia. `move_sets` sigue devolviendo vacío (y queda el rechazo) si un miembro escribe, bloquea o
+conserva datos de la primera ejecución.
+
+## Registro
+
+Las preguntas `plan_served` no escriben «gravity lowerv4: refused» en el log: no son rechazos de ninguna sentencia.
+
 ## Pruebas
 
-`tests/dml-joins/`: `mx.py` (planes x datos x estadísticas, contra PostgreSQL 18) y `epq.py` (dos sesiones).
+`tests/dml-joins/`: `mx.py` (planes x datos x estadísticas, contra PostgreSQL 18) `epq.py` (dos sesiones) y `subconsultas.py`
+(subconsultas en la escritura e INSERT ... ON CONFLICT).

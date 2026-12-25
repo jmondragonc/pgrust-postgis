@@ -90,6 +90,23 @@ pub fn lower_graph<'p>(arena: ArenaRef, mcx: Mcx<'_>, graph: &PipelineGraph<'p>,
     lower_in(arena, mcx, graph, facts, catalog, plan, opts, frame::diag::on().then_some(&mut frame::diag::Report::default()))
 }
 
+std::thread_local! {
+    static QUIET: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Runs `f` with its refusals left out of the server log: a plan only tried (the planner's search for one the executor
+/// serves) is no statement's refusal.
+pub fn quietly<R>(f: impl FnOnce() -> R) -> R {
+    struct Back(bool);
+    impl Drop for Back {
+        fn drop(&mut self) {
+            QUIET.set(self.0);
+        }
+    }
+    let _back = Back(QUIET.replace(true));
+    f()
+}
+
 /// `lower_graph`; `Some(report)`: in the all-blockers mode, `report` its blockers (frame/diag.rs `lower_graph_diag`).
 /// D2597: inside `facts::order::lowering`, so a statement that acts keeps its raising folds in plan order and a licensed
 /// one's float folds raise wherever an input order could overflow.
@@ -135,7 +152,7 @@ fn lower_scoped<'p>(arena: ArenaRef, mcx: Mcx<'_>, graph: &PipelineGraph<'p>, fa
         l
     })
     .map_err(|r| {
-        if !matches!(r.reason, Reason::NotBuilt { .. } | Reason::Interrupted) {
+        if !matches!(r.reason, Reason::NotBuilt { .. } | Reason::Interrupted) && !QUIET.get() {
             eprintln!("gravity lowerv4: refused node={} {}", r.node, r.reason);
         }
         r.to_seam()

@@ -382,9 +382,11 @@ pub fn standard_planner<'mcx>(
     // forgotten run: its relation pins (partdesc.c:472) are released on the
     // success exit (planner.c:624-625) and, by the local's drop, on every
     // `?` exit (C: the resource owner's relcache release).
-    let alternative = decorrelate::alternative(mcx, parse)?;
-    let (unnested, restricted) = unnest::alternatives(mcx, parse)?;
-    let union = groupingsets_union::alternative(mcx, parse)?;
+    // `as_written`: no rewrite of this planner's own (served_alternative.rs), the plan PostgreSQL's planner makes
+    let rewrites = !served_alternative::as_written();
+    let alternative = if rewrites { decorrelate::alternative(mcx, parse)? } else { None };
+    let (unnested, restricted) = if rewrites { unnest::alternatives(mcx, parse)? } else { (None, None) };
+    let union = if rewrites { groupingsets_union::alternative(mcx, parse)? } else { None };
     let force_union = union.is_some() && gucs::gravity_groupingsets_rewrite() == guc_tables::consts::GRAVITY_GS_REWRITE_FORCE;
     let mut partition_directory: Option<partdesc::PartitionDirectory<'mcx>> = None;
     let mut run_owner = mcx::ArenaForget::new(PlannerRun::new(mcx));
