@@ -1,7 +1,7 @@
 //! Versiones y `noop` (lwgeom_functions_basic.c).
 //!
 //! Los valores son los del PostGIS de referencia (3.6.4). Las bibliotecas que
-//! este build no trae (libxml, protobuf) responden NULL.
+//! este build no trae (protobuf) responden NULL.
 
 use datum::Datum;
 use types_error::PgResult;
@@ -23,6 +23,8 @@ constant!(fc_liblwgeom_version, liblwgeom_version, "3.6.4 94d984b");
 constant!(fc_lib_version, lib_version, "3.6.4");
 constant!(fc_scripts_released, scripts_released, "3.6.4 94d984b");
 constant!(fc_lib_revision, lib_revision, "94d984b");
+/// La versión de libxml2 con la que se compiló el PostGIS de referencia.
+constant!(fc_libxml_version, libxml_version, "2.9.14");
 constant!(fc_wagyu_version, wagyu_version, "0.5.0 (Internal)");
 constant!(fc_lib_build_date, lib_build_date, "2026-06-14 08:37:58");
 
@@ -46,7 +48,9 @@ pub fn lookup(name: &str) -> Option<PGFunction> {
         "postgis_scripts_released" => fc_scripts_released,
         "postgis_lib_revision" => fc_lib_revision,
         "postgis_lib_build_date" => fc_lib_build_date,
-        "postgis_libxml_version" | "postgis_libprotobuf_version" => fc_not_built,
+        "postgis_libxml_version" => fc_libxml_version,
+        // MVT y Geobuf no usan libprotobuf-c.
+        "postgis_libprotobuf_version" => fc_not_built,
         "postgis_wagyu_version" => fc_wagyu_version,
         "LWGEOM_noop" => fc_noop,
         _ => return None,

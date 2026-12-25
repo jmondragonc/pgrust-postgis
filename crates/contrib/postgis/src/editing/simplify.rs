@@ -28,12 +28,15 @@ fn chaikin_pa(pa: &PtArray, preserve: bool, closed: bool) -> PtArray {
     }
     for p in 1..np {
         let (p2, p1) = (pa.point(p - 1), pa.point(p));
-        let quarter = |i: usize| (p1[i] - p2[i]) * 0.25;
+        // C indexa un POINT4D con la dimensión: en XYM la tercera es `z`, que
+        // vale 0, y los puntos intermedios salen con M = 0.
+        let at = |q: &[f64], i: usize| if i == 2 && !pa.z { 0.0 } else { q[i] };
+        let quarter = |i: usize| (at(p1, i) - at(p2, i)) * 0.25;
         if !preserve || p > 1 {
-            out.pts.extend((0..n).map(|i| p2[i] + quarter(i)));
+            out.pts.extend((0..n).map(|i| at(p2, i) + quarter(i)));
         }
         if !preserve || p < np - 1 {
-            out.pts.extend((0..n).map(|i| p1[i] - quarter(i)));
+            out.pts.extend((0..n).map(|i| at(p1, i) - quarter(i)));
         }
     }
     if preserve {
