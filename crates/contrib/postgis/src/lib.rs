@@ -41,6 +41,8 @@ pub mod georow;
 pub mod xmlin;
 pub mod xmlout;
 pub mod gist;
+mod brin;
+mod spgist;
 pub mod supportfn;
 pub mod geography;
 pub mod gser;
@@ -753,6 +755,9 @@ fn lookup(name: &str) -> Option<PGFunction> {
                 return Some(f);
             }
             if let Some(f) = gist::lookup(name) {
+                return Some(f);
+            }
+            if let Some(f) = brin::lookup(name).or_else(|| spgist::lookup(name)) {
                 return Some(f);
             }
             if let Some(f) = lrs_fc::lookup(name) {

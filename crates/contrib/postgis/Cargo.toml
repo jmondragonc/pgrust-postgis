@@ -49,6 +49,9 @@ postgres_seams = { path = "../../backend/tcop/postgres_seams" }
 init_small = { path = "../../backend/utils/init/init_small" }
 types_gist = { path = "../../_support/types/gist" }
 pg_qsort = { path = "../../_support/pg_qsort" }
+types_brin = { path = "../../_support/types/types_brin" }
+types_spgist = { path = "../../_support/types/types_spgist" }
+types_scan = { path = "../../_support/types/types_scan" }
 planner = { path = "../../backend/optimizer/plan/planner" }
 commands_analyze = { path = "../../backend/commands/analyze" }
 lsyscache = { path = "../../backend/utils/cache/lsyscache" }
