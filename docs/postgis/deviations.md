@@ -122,6 +122,10 @@ El resto del comportamiento implementado se verifica byte a byte con
   núcleo (`core-hooks.md` §4). Su estado de partición vive en memoria de Rust,
   fuera de la contabilidad de `work_mem` (C lo reserva en el contexto de la
   partición).
+- `ST_CoverageClean` exige GEOS 3.14 al compilar y el PostGIS de referencia está
+  compilado contra 3.13.1: allí siempre da error. Aquí funciona. Sus casos
+  (`tests/postgis/cases_geos/`) se comparan llamando a GEOS directamente, con
+  `tests/postgis/window_clean_geos.py`.
 - `ST_ClusterKMeans` con radio `NaN` o coordenadas infinitas no se prueba: en C
   hay `assert` que pueden tumbar el backend.
 - `ST_Node` de un MultiLineString con alguna parte vacía (y otras no vacías):
