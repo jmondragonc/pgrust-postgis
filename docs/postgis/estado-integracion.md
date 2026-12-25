@@ -1,5 +1,22 @@
 # Estado de la integración (rama `integra`)
 
+## Tanda F4 (2026-12-24)
+
+Cobertura: las 777 funciones que registra la extensión en PostGIS 3.6.4 (`pg_depend`
+del oráculo), con la misma lista de firmas en los dos lados. Fusionadas: curvas
+(`ST_CurveToLine`, `ST_LineToCurve`, arcos en medidas y GEOS), `ST_MinimumBoundingCircle`,
+`overlaps_geog`, `geometry_sortsupport`, y las clases de operadores BRIN y SP-GiST.
+
+- Comparador completo: 235134 de 235234. Las 100 restantes, reejecutadas y agrupadas, son
+  casos donde C usa memoria sin inicializar o falla (`deviations.md`): 72 de
+  `ST_ShortestLine`/`ST_ClosestPoint` de geography con miembros vacíos, 17 de medidas 3D,
+  8 de `ST_AsSVG` con arcos colineales, 2 de `ST_LineExtend` y 1 de `ST_AsMVT` con `cstring`.
+- `cargo test`: `contrib_postgis` 22/22, `fmgr_core` 39/39.
+- `tests/dml-joins` contra PostgreSQL 18: `mx.py`, `extra.py`, `islas.py` (36) y
+  `subconsultas.py` (504) sin fallos.
+- `ST_UnaryUnion` cancelada 200 veces en un servidor recién arrancado: memoria anónima de
+  247 MB al inicio y 211 MB al final, sin tendencia.
+- Pendiente: formas de consulta que el ejecutor aún rechaza (`gravity: refused`).
 
 ## Tanda F3 (2026-12-24)
 

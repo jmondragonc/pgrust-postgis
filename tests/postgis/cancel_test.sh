@@ -187,8 +187,10 @@ fi
 
 # Memoria (RSS total de los procesos del servidor, kB). Los dos servidores se miden a la
 # vez; en cada uno las operaciones van una tras otra.
+# ST_UnaryUnion va primero: lo que pierde ST_Buffer (abajo) deja el heap de pgrust, un solo
+# proceso, fragmentado y su RSS seguiría moviéndose durante la medición siguiente.
 echo "== memoria: tendencia del RSS en $RSS_CANCELS cancelaciones tras $RSS_WARMUP de calentamiento (kB: mediana 1.ª mitad, mediana 2.ª mitad, crecimiento)"
-for op in BUFFER UNION; do
+for op in UNION BUFFER; do
   eval sql=\$$op
   rss_cancels "$ORACLE_CONT" "$ORACLE" "$sql" > "$TMP/rss.oracle" &
   rss_cancels "$CONT" "$PGRUST" "$sql" > "$TMP/rss.pgrust"
