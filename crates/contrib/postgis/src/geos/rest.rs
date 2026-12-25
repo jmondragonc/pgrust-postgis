@@ -236,10 +236,10 @@ fn clip_by_rect(g: &Geom, x1: f64, y1: f64, x2: f64, y2: f64) -> PgResult<Option
 // OffsetCurve
 // ---------------------------------------------------------------------------
 
-struct OffsetParams {
-    quadsegs: i32,
-    join: i32,
-    mitre: f64,
+pub(crate) struct OffsetParams {
+    pub(crate) quadsegs: i32,
+    pub(crate) join: i32,
+    pub(crate) mitre: f64,
 }
 
 fn line_offsetcurve(g: &Geom, size: f64, p: &OffsetParams) -> PgResult<Option<Geom>> {
@@ -280,7 +280,7 @@ fn collection_offsetcurve(g: &Geom, size: f64, p: &OffsetParams) -> PgResult<Opt
 }
 
 /// `lwgeom_offsetcurve`.
-fn offsetcurve(g: &Geom, size: f64, p: &OffsetParams) -> PgResult<Option<Geom>> {
+pub(crate) fn offsetcurve(g: &Geom, size: f64, p: &OffsetParams) -> PgResult<Option<Geom>> {
     if acc::dimension(g).map_err(lwe)? != 1 {
         return pgerr(format!("lwgeom_offsetcurve: input is not linear (type {})", lwtype_name(g.typ)));
     }

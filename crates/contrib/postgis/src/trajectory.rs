@@ -250,7 +250,7 @@ fn distance_nd(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     } else {
         crate::measures::distanceline(&g1, &g2, g1.srid, DIST_MIN).map_err(lwe)?
     };
-    let mut distance = crate::measures::length(&closest, !(g1.z && g2.z));
+    let mut distance = crate::measures::length(&closest, !(g1.z && g2.z)).map_err(lwe)?;
     if g1.m && g2.m {
         distance *= distance;
         let mut usebox = false;

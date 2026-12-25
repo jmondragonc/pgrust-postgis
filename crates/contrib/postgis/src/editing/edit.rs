@@ -265,10 +265,6 @@ gfn!(fc_is_polygon_ccw, is_polygon_ccw);
 // Tipos: SFS, curvas
 // ---------------------------------------------------------------------------
 
-fn no_stroke() -> Box<PgError> {
-    err("lwgeom_force_sfs: curved geometries are not supported by this build (lwgeom_stroke not ported)")
-}
-
 /// `lwpoly_from_lwlines` de un triángulo.
 fn triangle_to_polygon(g: &Geom) -> PgResult<Geom> {
     let Body::Pts(pa) = &g.body else {
@@ -287,7 +283,9 @@ fn triangle_to_polygon(g: &Geom) -> PgResult<Geom> {
 
 fn force_sfs(mut g: Geom, v120: bool) -> PgResult<Geom> {
     match g.typ {
-        CIRCSTRINGTYPE | COMPOUNDTYPE | CURVEPOLYTYPE | MULTICURVETYPE | MULTISURFACETYPE => return Err(no_stroke()),
+        CIRCSTRINGTYPE | COMPOUNDTYPE | CURVEPOLYTYPE | MULTICURVETYPE | MULTISURFACETYPE => {
+            return crate::curves::stroke(&g, 32).map_err(lwe);
+        }
         COLLECTIONTYPE => {}
         TRIANGLETYPE if !v120 => return triangle_to_polygon(&g),
         TINTYPE if !v120 => {
@@ -317,7 +315,8 @@ fn force_sfs(mut g: Geom, v120: bool) -> PgResult<Geom> {
 fn force_sfs_fc(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     let v120 = fcinfo.nargs > 1 && !fcinfo.argisnull(1) && arg_bytes(fcinfo, 1)?.starts_with(b"1.2");
     let (_, had, g) = arg_full(fcinfo, 0)?;
-    let keep = had && !(g.typ == TRIANGLETYPE && !v120);
+    // La geometría linealizada es nueva: su caja se recalcula.
+    let keep = had && !(g.typ == TRIANGLETYPE && !v120) && !crate::curves::type_arc(g.typ);
     let out = force_sfs(g, v120)?;
     ret_modified(fcinfo, &out, keep)
 }

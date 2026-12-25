@@ -56,7 +56,6 @@ El resto del comportamiento implementado se verifica byte a byte con
 
 ## GEOS y medidas (rama f1-geos)
 
-- Geometrías curvas (CIRCULARSTRING, CURVEPOLYGON, ...) no se soportan en la ruta GEOS ni en las medidas (falta lwgeom_stroke y los arcos de measures.c).
 - No hay caché de geometrías preparadas; los resultados son idénticos, solo cambia el rendimiento.
 - GEOS se enlaza por soname (libgeos_c.so.1); debe coincidir con la versión del oráculo (3.14.1) para resultados idénticos bit a bit.
 
@@ -70,9 +69,9 @@ El resto del comportamiento implementado se verifica byte a byte con
 - Cancelación: con `statement_timeout` y `pg_cancel_backend` las operaciones GEOS largas terminan con 57014 como en C (`tests/postgis/cancel_test.sh`); PostGIS C a veces responde `XX000 ... InterruptedException` en lugar de 57014 según dónde caiga la señal, pgrust siempre 57014. **Fuga de memoria de ST_Buffer al cancelarse (fallo de GEOS 3.14.1, no de pgrust):** `BufferBuilder::computeNodedEdges` crea el `MCIndexNoder` con `new` y solo lo libera en la ruta normal; si el noding lanza `InterruptedException` el noder (con todas sus cadenas monótonas, ~6 MB en la prueba de ~20 000 aristas) queda sin referencias. Se reproduce con un programa C puro contra libgeos_c (sin pgrust) y valgrind lo marca como `definitely lost` en `BufferBuilder::getNoder`; `malloc_trim` no devuelve nada (es memoria perdida, no retenida por el asignador). `ST_UnaryUnion` y el resto de operaciones interrumpidas no pierden memoria. En PostGIS C ocurre igual, pero el backend es un proceso y el sistema operativo recupera todo al salir; en pgrust el hilo comparte proceso y el RSS crece ~6 MB por cada `ST_Buffer` cancelado de ese tamaño (proporcional al número de aristas de la entrada). No se puede corregir desde el contrib sin parchear GEOS (el puntero del noder no es alcanzable desde la API C; interponer `operator new` en libgeos o ejecutar el buffer en otro proceso se descartó por riesgo). Mitigación: actualizar GEOS cuando corrijan el `delete` del noder en la ruta de excepción (verificar en 3.15+) y vigilar el RSS en producción. Medición (`tests/postgis/cancel_test.sh`, 50 cancelaciones con statement_timeout=1s): ST_Buffer pgrust +315 MB (≈6,3 MB cada una) vs oráculo +0,1 MB; ST_UnaryUnion pgrust +3,3 MB (sin tendencia) vs oráculo 0.
 ## Índices, operadores bbox y estimadores (rama `f1-gist`)
 
-- `geometry_sortsupport` del opclass btree (`lwgeom_sortsupport`) no está
-  implementado: el btree usa el comparador de orden (`geometry_cmp`); el
-  resultado ordenado es el mismo. El sortsupport de GiST 2D sí está
+- `geometry_sortsupport` del opclass btree (`lwgeom_sortsupport`) existe en el
+  catálogo pero no instala el comparador abreviado: pgrust usa `geometry_cmp`;
+  el resultado ordenado es el mismo. El sortsupport de GiST 2D sí está
   (`geometry_gist_sortsupport_2d`), porque cambia la forma del árbol
   (construcción ordenada) y con ella los resultados con geometrías vacías.
 - Operadores y funciones no implementados: las clases BRIN y SP-GiST. (`<->`,
@@ -96,9 +95,6 @@ El resto del comportamiento implementado se verifica byte a byte con
   `ST_CoveredBy`, `ST_Covers`, `ST_Overlaps`, `ST_Crosses` y `ST_Equals` (geometry y,
   donde C lo permite, geography), con índices GiST 2D y ND, y la selectividad
   (`SupportRequestSelectivity`).
-- `ST_3DIntersects`, `ST_3DDWithin`, `ST_3DDFullyWithin` y `ST_DFullyWithin` dan
-  error con geometrías curvas cuando el cálculo pasa por 2D o por GEOS (misma
-  limitación de curvas de la sección "GEOS y medidas"); en 3D con Z responden como C.
 - `ST_3DIntersects`/`ST_3DDWithin`: si el punto coincide con el centroide de los
   vértices de una cara, C lee una variable sin inicializar (`projp` en
   `project_point_on_plane`); aquí vale (0 0 0) o el valor anterior del recorrido,
@@ -131,8 +127,6 @@ El resto del comportamiento implementado se verifica byte a byte con
 - `ST_Node` de un MultiLineString con alguna parte vacía (y otras no vacías):
   C muere con segfault en `GEOSNode`; pgrust descarta las partes vacías y noda
   el resto. El caso no se envía al oráculo.
-- Las geometrías curvas siguen sin soporte en estas funciones (mismo error que
-  el resto de la ruta GEOS).
 
 ## Formatos de entrada y salida (rama `f3-formatos`)
 
@@ -166,16 +160,11 @@ El resto del comportamiento implementado se verifica byte a byte con
   una colección (`MULTIPOINT((1 1),EMPTY)`): C devuelve coordenadas sin
   inicializar (p. ej. `2.66e-308`) y aquí `POINT(0 0)`. Son las diferencias que
   quedan en `medidas_geography.sql` (72).
-- `medidas_cercanos.sql`: 1427 diferencias, 1424 por geometrías curvas (C mide
-  los arcos; aquí el error de curvas de siempre) y 3 por el punto en el
-  centroide de una cara (variable sin inicializar en C, ver "Tareas cruzadas de
-  índices").
-- Curvas en `<<->>`, `ST_3DDistance` y compañía: C mide los arcos; aquí el error
-  de curvas de siempre (`medidas_tray.sql`, 2 casos).
-- `ST_LocateBetween`/`ST_LocateBetweenElevations` con `offset` distinto de 0 sobre
-  un tramo de línea: `lwgeom_offsetcurve` no está portado y responde
-  `FEATURE_NOT_SUPPORTED` ("offsetting clipped lines is not supported"). Con
-  puntos sueltos el desplazamiento sí se aplica.
+- `medidas_cercanos.sql`: 3 diferencias por el punto en el centroide de una cara
+  (variable sin inicializar en C, ver "Tareas cruzadas de índices").
+- `ST_3DLongestLine`/`ST_3DShortestLine` entre una curva sin Z y una geometría
+  con Z: en algunos casos C devuelve ordenadas sin inicializar (p. ej.
+  `4.67e-310` o `-8.45e+117`); aquí valen 0 o el vértice calculado.
 - Memoria sin inicializar en C, que aquí vale 0:
   Z/M de `ST_LineInterpolatePoint(s)` de geography; Z/M de
   `ST_Project(geometry, ...)` con distancia no finita; Z/M del punto añadido por
@@ -188,8 +177,6 @@ El resto del comportamiento implementado se verifica byte a byte con
 
 ## Edición, transformaciones afines e información (rama `f3-edicion`)
 
-- Curvas: `ST_ForceSFS` y `postgis_geos_noop` sobre geometrías curvas responden
-  error (`lwgeom_stroke` no está portado); C devuelve la línea aproximada.
 - `ST_Scale` con un factor `POINT EMPTY`: C lee memoria sin inicializar; aquí
   los factores valen 0.
 - `ST_SetEffectiveArea` sobre colecciones con partes cortas de distinta
@@ -200,7 +187,6 @@ El resto del comportamiento implementado se verifica byte a byte con
 - Versiones: las de PostGIS (3.6.4, revisión 94d984b, fecha de compilación) y las
   "compiled" de GEOS (3.13.1) y PROJ (9.6.0) son las del PostGIS de referencia,
   fijadas como constantes.
-- `ST_Letters` no está: depende de `ST_GeomFromTWKB` (formatos).
 
 ## Entrada GML y KML (rama `f3-xml`)
 

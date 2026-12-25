@@ -304,6 +304,13 @@ fn fc_hash(_f: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     Ok(Datum::from_i32(gserialized_hash(garg(fcinfo, 0)?)))
 }
 
+/// `lwgeom_sortsupport`: pgrust solo instala comparadores de sortsupport
+/// integrados, así que el btree ordena con `lwgeom_cmp` (mismo orden que el
+/// comparador abreviado de C). La función existe para el catálogo.
+fn fc_sortsupport(_f: Option<&mut FmgrInfo>, _fcinfo: &mut Fcinfo) -> PgResult<Datum> {
+    Ok(Datum::from_usize(0))
+}
+
 pub fn lookup(name: &str) -> Option<PGFunction> {
     Some(match name {
         "lwgeom_lt" => fc_lt,
@@ -313,6 +320,7 @@ pub fn lookup(name: &str) -> Option<PGFunction> {
         "lwgeom_ge" => fc_ge,
         "lwgeom_gt" => fc_gt,
         "lwgeom_cmp" => fc_cmp,
+        "lwgeom_sortsupport" => fc_sortsupport,
         "lwgeom_hash" => fc_hash,
         _ => return None,
     })
