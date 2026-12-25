@@ -312,6 +312,11 @@ CREATE OR REPLACE FUNCTION geometry_cmp(geom1 geometry, geom2 geometry)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 1;
 
+CREATE OR REPLACE FUNCTION geometry_sortsupport(internal)
+	RETURNS void
+	AS '$libdir/postgis-3', 'lwgeom_sortsupport'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
 CREATE OR REPLACE FUNCTION geometry_hash(geometry)
 	RETURNS integer
 	AS '$libdir/postgis-3','lwgeom_hash'
@@ -1606,6 +1611,12 @@ CREATE OR REPLACE FUNCTION ST_MinimumBoundingRadius(geometry, OUT center geometr
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 5000;
 
+CREATE OR REPLACE FUNCTION ST_MinimumBoundingCircle(inputgeom geometry, segs_per_quarter integer DEFAULT 48)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'ST_MinimumBoundingCircle'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
 CREATE OR REPLACE FUNCTION ST_OrientedEnvelope(geometry)
 	RETURNS geometry
 	AS '$libdir/postgis-3', 'ST_OrientedEnvelope'
@@ -2860,6 +2871,11 @@ CREATE OR REPLACE FUNCTION geography_gist_distance(internal, geography, integer)
 	AS '$libdir/postgis-3' ,'gserialized_gist_geog_distance'
 	LANGUAGE 'c';
 
+CREATE OR REPLACE FUNCTION overlaps_geog(gidx, geography)
+RETURNS boolean
+AS '$libdir/postgis-3','gserialized_gidx_geog_overlaps'
+LANGUAGE 'c' IMMUTABLE STRICT;
+
 CREATE OR REPLACE FUNCTION overlaps_geog(gidx, gidx)
 RETURNS boolean
 AS '$libdir/postgis-3','gserialized_gidx_gidx_overlaps'
@@ -3192,11 +3208,23 @@ CREATE OR REPLACE FUNCTION ST_CoordDim(Geometry geometry)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 1;
 
+CREATE OR REPLACE FUNCTION ST_CurveToLine(geom geometry, tol float8 DEFAULT 32, toltype integer DEFAULT 0, flags integer DEFAULT 0)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'ST_CurveToLine'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
 CREATE OR REPLACE FUNCTION ST_HasArc(Geometry geometry)
 	RETURNS boolean
 	AS '$libdir/postgis-3', 'LWGEOM_has_arc'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
+
+CREATE OR REPLACE FUNCTION ST_LineToCurve(Geometry geometry)
+	RETURNS geometry
+	AS '$libdir/postgis-3', 'LWGEOM_line_desegmentize'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
 
 CREATE OR REPLACE FUNCTION ST_NumCurves(Geometry geometry)
 	RETURNS integer
@@ -5841,6 +5869,13 @@ CREATE OPERATOR <-> (
 );
 
 CREATE OPERATOR && (
+  LEFTARG    = gidx,
+  RIGHTARG   = geography,
+  PROCEDURE  = overlaps_geog,
+  COMMUTATOR = &&
+);
+
+CREATE OPERATOR && (
   LEFTARG    = geography,
   RIGHTARG   = gidx,
   PROCEDURE  = overlaps_geog,
@@ -6003,7 +6038,8 @@ CREATE OPERATOR CLASS btree_geometry_ops
 	OPERATOR 3 =,
 	OPERATOR 4 >=,
 	OPERATOR 5 >,
-	FUNCTION 1 geometry_cmp (geom1 geometry, geom2 geometry);
+	FUNCTION 1 geometry_cmp (geom1 geometry, geom2 geometry),
+	FUNCTION 2 geometry_sortsupport(internal);
 
 CREATE OPERATOR CLASS hash_geometry_ops
 	DEFAULT FOR TYPE geometry USING hash AS

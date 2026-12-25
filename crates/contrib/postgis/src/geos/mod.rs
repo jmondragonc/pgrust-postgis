@@ -10,7 +10,7 @@ pub mod ffi;
 mod kmeans;
 pub mod ops;
 pub mod predicates;
-pub mod rest;
+pub(crate) mod rest;
 pub mod window;
 
 use std::cell::{Cell, RefCell};
@@ -253,11 +253,9 @@ pub fn lwgeom_to_geos(g: &Geom, autofix: bool) -> LwResult<Option<G>> {
         }
     }
     let h = handle();
-    if matches!(g.typ, CIRCSTRINGTYPE | COMPOUNDTYPE | CURVEPOLYTYPE | MULTICURVETYPE | MULTISURFACETYPE) {
-        return lwerr(format!(
-            "{}: curved geometries are not supported by this build (lwgeom_stroke not ported)",
-            lwtype_name(g.typ)
-        ));
+    if crate::curves::type_arc(g.typ) {
+        let stroked = crate::curves::stroke(g, 32)?;
+        return lwgeom_to_geos(&stroked, autofix);
     }
     let is_empty = g.is_empty();
     let out: Option<G> = match g.typ {

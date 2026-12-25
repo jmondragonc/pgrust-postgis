@@ -20,7 +20,7 @@ const SPHEROID_LEN: usize = 65;
 const NAME_AT: usize = 48;
 
 /// `%.15g` de C.
-fn g15(v: f64) -> String {
+pub(crate) fn g15(v: f64) -> String {
     const P: i32 = 15;
     // `snprintf` de PostgreSQL.
     if v.is_nan() {

@@ -425,7 +425,7 @@ pub(crate) fn segment_side(p1: (f64, f64), p2: (f64, f64), q: (f64, f64)) -> i32
     (side > 0.0) as i32 - (side < 0.0) as i32
 }
 
-fn arc_gbox_2d(a1: (f64, f64), a2: (f64, f64), a3: (f64, f64), g: &mut GBox) {
+pub(crate) fn arc_gbox_2d(a1: (f64, f64), a2: (f64, f64), a3: (f64, f64), g: &mut GBox) {
     let (r, c) = arc_center(a1, a2, a3);
     if r < 0.0 {
         g.xmin = fp_min(a1.0, a3.0);

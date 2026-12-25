@@ -634,10 +634,6 @@ fn isring_fc(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     if gser::is_empty(&b).map_err(lwe)? {
         return Ok(Datum::from_bool(false));
     }
-    // Tras el stroke de C, estos tipos dejan de ser LINESTRING (el stroke de arcos no está portado).
-    if matches!(crate::arg_geom(fcinfo, 0)?.typ, CURVEPOLYTYPE | MULTICURVETYPE | MULTISURFACETYPE) {
-        return pgerr("ST_IsRing() should only be called on a linear feature");
-    }
     let g1 = match postgis2geos(&b)? {
         Some(g) => g,
         None => return handle_geos_error("First argument geometry could not be converted to GEOS"),

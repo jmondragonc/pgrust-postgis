@@ -32,6 +32,7 @@ mod spheroid;
 mod trajectory;
 pub mod measures_fc;
 pub mod crossing;
+mod curves;
 pub mod crossing_fc;
 pub mod boxes;
 pub mod compact;
@@ -671,6 +672,9 @@ macro_rules! w {
 }
 
 fn lookup(name: &str) -> Option<PGFunction> {
+    if let Some(f) = curves::lookup(name) {
+        return Some(f);
+    }
     if let Some(f) = marc21::lookup(name) {
         return Some(f);
     }

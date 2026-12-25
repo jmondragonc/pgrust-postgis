@@ -217,7 +217,7 @@ pub fn lookup(name: &str) -> Option<PGFunction> {
         "gserialized_contains" => fc_contains_nd,
         "gserialized_within" => fc_within_nd,
         "gserialized_same" => fc_same_nd,
-        "gserialized_gidx_geom_overlaps" => fc_gidx_geom_overlaps,
+        "gserialized_gidx_geom_overlaps" | "gserialized_gidx_geog_overlaps" => fc_gidx_geom_overlaps,
         "gserialized_gidx_gidx_overlaps" => fc_gidx_gidx_overlaps,
         "gidx_in" => fc_gidx_in,
         "gidx_out" => fc_gidx_out,

@@ -207,24 +207,18 @@ fn locate_along(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
 }
 gfn!(fc_locate_along, locate_along);
 
-/// Desplazamiento de `lwgeom_clip_to_ordinate_range`: las líneas pasarían por
-/// `lwgeom_offsetcurve`, que no está portado.
+/// Desplazamiento de `lwgeom_clip_to_ordinate_range`.
 fn offset_clipped(clipped: Geom, offset: f64) -> PgResult<Geom> {
     if offset.abs() <= 1e-12 || clipped.is_empty() {
         return Ok(clipped);
     }
     let Body::Coll(subs) = &clipped.body else { return Ok(clipped) };
+    // GEOS pierde Z y M al desplazar: la colección de salida es 2D.
+    let mut out = Geom::empty(MULTILINETYPE, clipped.srid, false, false);
     for s in subs {
         match s.typ {
-            POINTTYPE => push_notice(
-                "lwgeom_clip_to_ordinate_range cannot offset a clipped point".to_string(),
-            ),
-            LINETYPE => {
-                return Err(Box::new(
-                    PgError::error("ST_LocateBetween: offsetting clipped lines is not supported")
-                        .with_sqlstate(types_error::ERRCODE_FEATURE_NOT_SUPPORTED),
-                ))
-            }
+            POINTTYPE => push_notice("lwgeom_clip_to_ordinate_range cannot offset a clipped point".to_string()),
+            LINETYPE => out.add_geom(offset_line(s, offset)?).map_err(lwe)?,
             t => {
                 return Err(pgerr(format!(
                     "lwgeom_clip_to_ordinate_range found an unexpected type ({}) in the offset routine",
@@ -233,7 +227,25 @@ fn offset_clipped(clipped: Geom, offset: f64) -> PgResult<Geom> {
             }
         }
     }
-    Ok(Geom::empty(MULTILINETYPE, clipped.srid, false, false))
+    Ok(out)
+}
+
+/// `lwgeom_offsetcurve(line, offset, 8, round, 5.0)`.
+#[cfg(feature = "geos")]
+fn offset_line(line: &Geom, offset: f64) -> PgResult<Geom> {
+    let p = crate::geos::rest::OffsetParams { quadsegs: 8, join: 1, mitre: 5.0 };
+    match crate::geos::rest::offsetcurve(line, offset, &p)? {
+        Some(g) => Ok(g),
+        None => Err(pgerr("lwgeom_offsetcurve returned null")),
+    }
+}
+
+#[cfg(not(feature = "geos"))]
+fn offset_line(_line: &Geom, _offset: f64) -> PgResult<Geom> {
+    Err(Box::new(
+        PgError::error("ST_LocateBetween: offsetting clipped lines requires GEOS")
+            .with_sqlstate(types_error::ERRCODE_FEATURE_NOT_SUPPORTED),
+    ))
 }
 
 fn locate_between(fcinfo: &mut Fcinfo) -> PgResult<Datum> {

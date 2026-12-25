@@ -84,31 +84,31 @@ gfn!(fc_longestline, |f: &mut Fcinfo| closest(f, crate::measures::DIST_MAX, fals
 
 fn area(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     let g = arg_geom(fcinfo, 0)?;
-    Ok(Datum::from_f64(crate::measures::area(&g)))
+    Ok(Datum::from_f64(crate::measures::area(&g).map_err(lwe)?))
 }
 gfn!(fc_area, area);
 
 fn length2d(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     let g = arg_geom(fcinfo, 0)?;
-    Ok(Datum::from_f64(crate::measures::length(&g, true)))
+    Ok(Datum::from_f64(crate::measures::length(&g, true).map_err(lwe)?))
 }
 gfn!(fc_length2d, length2d);
 
 fn length3d(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     let g = arg_geom(fcinfo, 0)?;
-    Ok(Datum::from_f64(crate::measures::length(&g, false)))
+    Ok(Datum::from_f64(crate::measures::length(&g, false).map_err(lwe)?))
 }
 gfn!(fc_length3d, length3d);
 
 fn perimeter2d(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     let g = arg_geom(fcinfo, 0)?;
-    Ok(Datum::from_f64(crate::measures::perimeter(&g, true)))
+    Ok(Datum::from_f64(crate::measures::perimeter(&g, true).map_err(lwe)?))
 }
 gfn!(fc_perimeter2d, perimeter2d);
 
 fn perimeter3d(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     let g = arg_geom(fcinfo, 0)?;
-    Ok(Datum::from_f64(crate::measures::perimeter(&g, false)))
+    Ok(Datum::from_f64(crate::measures::perimeter(&g, false).map_err(lwe)?))
 }
 gfn!(fc_perimeter3d, perimeter3d);
 

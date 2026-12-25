@@ -923,7 +923,7 @@ fn poly_to_points(poly: &Geom, bytes: Option<&[u8]>, npoints: u32, seed: i32) ->
         return Ok(None);
     }
     let bbox = mem_gbox(bytes, poly).unwrap_or_default();
-    let area = crate::measures::area(poly);
+    let area = crate::measures::area(poly).map_err(lwe)?;
     let bbox_width = bbox.xmax - bbox.xmin;
     let bbox_height = bbox.ymax - bbox.ymin;
     let bbox_area = bbox_width * bbox_height;
@@ -1044,10 +1044,10 @@ fn generatepoints_fc(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
             if npoints == 0 || g.is_empty() {
                 None
             } else {
-                let area = crate::measures::area(&g);
+                let area = crate::measures::area(&g).map_err(lwe)?;
                 let mut all: Option<Vec<(f64, f64)>> = None;
                 for sub in acc::coll_children(&g) {
-                    let sub_area = crate::measures::area(sub);
+                    let sub_area = crate::measures::area(sub).map_err(lwe)?;
                     let n = (npoints as f64 * sub_area / area).round() as i64 as i32;
                     if n > 0 {
                         if let Some(p) = poly_to_points(sub, None, n as u32, seed)? {

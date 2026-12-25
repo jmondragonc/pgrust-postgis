@@ -371,6 +371,54 @@ fn vertices(g: &Geom, out: &mut Vec<P2>) -> PgResult<()> {
     Ok(())
 }
 
+/// `lwpoly_construct_circle` con el anillo exterior al círculo.
+fn construct_circle(srid: i32, c: P2, mut radius: f64, segs_per_quarter: u32) -> PgResult<Geom> {
+    let segments = 4u32.wrapping_mul(segs_per_quarter);
+    if segs_per_quarter == 0 {
+        return Err(pgerr("Need at least one segment per quarter-circle."));
+    }
+    if radius < 0.0 {
+        return Err(pgerr("Radius must be positive."));
+    }
+    if (segments as u64 + 1) * 16 > 0x3fff_ffff {
+        return Err(pgerr("invalid memory alloc request size"));
+    }
+    let theta = 2.0 * PI / segments as f64;
+    let t = (theta / 2.0).tan();
+    radius *= (1.0 + t * t).sqrt();
+    let mut pa = PtArray::new(false, false);
+    for i in 0..=segments {
+        if i % 4096 == 0 {
+            crate::measures3d::check_interrupts()?;
+        }
+        let a = i as f64 * theta;
+        pa.pts.push(c.0 + radius * a.sin());
+        pa.pts.push(c.1 + radius * a.cos());
+    }
+    Ok(Geom { typ: POLYGONTYPE, srid, z: false, m: false, body: Body::Rings(vec![pa]) })
+}
+
+/// `ST_MinimumBoundingCircle(geom, segs_per_quarter)`.
+fn bounding_circle(fcinfo: &mut Fcinfo) -> PgResult<Datum> {
+    let g = arg_geom(fcinfo, 0)?;
+    let segs = fcinfo.arg_i32(1);
+    let out = if g.is_empty() {
+        Geom::empty(POINTTYPE, g.srid, false, false)
+    } else {
+        let mut pts = Vec::new();
+        vertices(&g, &mut pts)?;
+        let mut mbc = Circle::default();
+        calculate_mbc(&pts, &[], &mut mbc)?;
+        if mbc.radius == 0.0 {
+            Geom::point2d(g.srid, mbc.center.0, mbc.center.1)
+        } else {
+            construct_circle(g.srid, mbc.center, mbc.radius, segs as u32)?
+        }
+    };
+    ret_geom(fcinfo, &out)
+}
+gfn!(fc_bounding_circle, bounding_circle);
+
 fn bounding_radius(flinfo: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     let g = arg_geom(fcinfo, 0)?;
     let mut mbc = Circle::default();
@@ -600,6 +648,7 @@ pub fn lookup(name: &str) -> Option<PGFunction> {
     Some(match name {
         "LWGEOM_angle" => fc_angle,
         "LWGEOM_inside_circle_point" => fc_inside_circle,
+        "ST_MinimumBoundingCircle" => fc_bounding_circle,
         "geometry_project_direction" => fc_project_direction,
         "geometry_project_geometry" => fc_project_geometry,
         "geometry_line_extend" => fc_line_extend,
