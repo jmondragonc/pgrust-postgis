@@ -9,6 +9,9 @@ fn main() {
     // Único trozo en C: aritmética `long double` de ST_Centroid(geography).
     println!("cargo:rerun-if-changed=csrc/centroid_ld.c");
     cc::Build::new().file("csrc/centroid_ld.c").opt_level(2).compile("pgrust_postgis_ld");
+    // `std::sort` del índice de FlatGeobuf.
+    println!("cargo:rerun-if-changed=csrc/hilbert_sort.cpp");
+    cc::Build::new().cpp(true).file("csrc/hilbert_sort.cpp").opt_level(2).compile("pgrust_postgis_sort");
     let linux = std::env::var("CARGO_CFG_TARGET_OS").map(|o| o == "linux").unwrap_or(false);
     let geos = std::env::var("CARGO_FEATURE_GEOS").is_ok();
     let proj = std::env::var("CARGO_FEATURE_PROJ").is_ok();
@@ -37,24 +40,16 @@ fn main() {
     }
 }
 
-/// Compila el puente de wagyu (C++ de solo cabeceras, copiado de PostGIS 3.6.4) con g++ y ar.
+/// Compila el puente de wagyu (C++ de solo cabeceras, copiado de PostGIS 3.6.4).
 fn build_wagyu() {
     println!("cargo:rerun-if-changed=wagyu");
-    let out = std::env::var("OUT_DIR").expect("OUT_DIR");
-    let obj = format!("{out}/wagyu_shim.o");
-    let lib = format!("{out}/libpgrust_wagyu.a");
-    let cxx = std::env::var("CXX").unwrap_or_else(|_| "g++".into());
-    let ar = std::env::var("AR").unwrap_or_else(|_| "ar".into());
-    let ok = std::process::Command::new(cxx)
-        .args(["-std=gnu++17", "-O2", "-fPIC", "-ffp-contract=off", "-Iwagyu/include", "-c", "wagyu/shim.cpp", "-o", &obj])
-        .status()
-        .expect("no se pudo ejecutar el compilador de C++")
-        .success();
-    assert!(ok, "falló la compilación de wagyu");
-    let _ = std::fs::remove_file(&lib);
-    let ok = std::process::Command::new(ar).args(["crs", &lib, &obj]).status().expect("ar").success();
-    assert!(ok, "falló ar para wagyu");
-    println!("cargo:rustc-link-search=native={out}");
-    println!("cargo:rustc-link-lib=static=pgrust_wagyu");
-    println!("cargo:rustc-link-lib=dylib=stdc++");
+    cc::Build::new()
+        .cpp(true)
+        .std("gnu++17")
+        .opt_level(2)
+        .pic(true)
+        .flag("-ffp-contract=off")
+        .include("wagyu/include")
+        .file("wagyu/shim.cpp")
+        .compile("pgrust_wagyu");
 }

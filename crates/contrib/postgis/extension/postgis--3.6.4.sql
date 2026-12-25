@@ -1677,6 +1677,11 @@ CREATE OR REPLACE FUNCTION ST_MaximumInscribedCircle(geometry, OUT center geomet
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 5000;
 
+CREATE OR REPLACE FUNCTION ST_LargestEmptyCircle(geom geometry, tolerance float8 DEFAULT 0.0, boundary geometry DEFAULT 'POINT EMPTY'::geometry, OUT center geometry, OUT nearest geometry, OUT radius double precision)
+	AS '$libdir/postgis-3', 'ST_LargestEmptyCircle'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 5000;
+
 CREATE OR REPLACE FUNCTION ST_Difference(geom1 geometry, geom2 geometry, gridSize float8 DEFAULT -1.0)
 	RETURNS geometry
 	AS '$libdir/postgis-3','ST_Difference'
@@ -2269,6 +2274,42 @@ CREATE OR REPLACE FUNCTION Equals(geom1 geometry, geom2 geometry)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 250;
 
+CREATE OR REPLACE FUNCTION _ST_GeomFromGML(text, integer)
+	RETURNS geometry
+	AS '$libdir/postgis-3','geom_from_gml'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_GeomFromGML(text, integer)
+	RETURNS geometry
+	AS '$libdir/postgis-3','geom_from_gml'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_GMLToSQL(text, integer)
+	RETURNS geometry
+	AS '$libdir/postgis-3','geom_from_gml'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_GeomFromKML(text)
+	RETURNS geometry
+	AS '$libdir/postgis-3','geom_from_kml'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_GeomFromMARC21(marc21xml text)
+	RETURNS geometry
+	AS '$libdir/postgis-3','ST_GeomFromMARC21'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 500;
+
+CREATE OR REPLACE FUNCTION ST_AsMARC21(geom geometry, format text DEFAULT 'hdddmmss')
+	RETURNS TEXT
+	AS '$libdir/postgis-3','ST_AsMARC21'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
 CREATE OR REPLACE FUNCTION ST_GeomFromGeoJson(text)
 	RETURNS geometry
 	AS '$libdir/postgis-3','geom_from_geojson'
@@ -2426,6 +2467,42 @@ CREATE OR REPLACE FUNCTION pgis_asgeobuf_transfn(internal, anyelement, text)
 CREATE OR REPLACE FUNCTION pgis_asgeobuf_finalfn(internal)
 	RETURNS bytea
 	AS '$libdir/postgis-3', 'pgis_asgeobuf_finalfn'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION pgis_asflatgeobuf_transfn(internal, anyelement)
+	RETURNS internal
+	AS '$libdir/postgis-3', 'pgis_asflatgeobuf_transfn'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION pgis_asflatgeobuf_transfn(internal, anyelement, bool)
+	RETURNS internal
+	AS '$libdir/postgis-3', 'pgis_asflatgeobuf_transfn'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION pgis_asflatgeobuf_transfn(internal, anyelement, bool, text)
+	RETURNS internal
+	AS '$libdir/postgis-3', 'pgis_asflatgeobuf_transfn'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 50;
+
+CREATE OR REPLACE FUNCTION pgis_asflatgeobuf_finalfn(internal)
+	RETURNS bytea
+	AS '$libdir/postgis-3', 'pgis_asflatgeobuf_finalfn'
+	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_FromFlatGeobufToTable(text, text, bytea)
+	RETURNS void
+	AS '$libdir/postgis-3','pgis_tablefromflatgeobuf'
+	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_FromFlatGeobuf(anyelement, bytea)
+	RETURNS setof anyelement
+	AS '$libdir/postgis-3','pgis_fromflatgeobuf'
 	LANGUAGE 'c' IMMUTABLE PARALLEL SAFE
 	COST 250;
 
@@ -4500,6 +4577,18 @@ CREATE OR REPLACE FUNCTION _ST_Within(geom1 geometry, geom2 geometry)
 	AS 'SELECT @extschema@._ST_Contains($2,$1)'
 	LANGUAGE 'sql' IMMUTABLE PARALLEL SAFE;
 
+CREATE OR REPLACE FUNCTION ST_GeomFromGML(text)
+	RETURNS geometry
+	AS 'SELECT @extschema@._ST_GeomFromGML($1, 0)'
+	LANGUAGE 'sql' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
+CREATE OR REPLACE FUNCTION ST_GMLToSQL(text)
+	RETURNS geometry
+	AS 'SELECT @extschema@._ST_GeomFromGML($1, 0)'
+	LANGUAGE 'sql' IMMUTABLE STRICT PARALLEL SAFE
+	COST 250;
+
 CREATE OR REPLACE FUNCTION ST_GeomFromGeoJson(json)
 	RETURNS geometry
 	AS 'SELECT @extschema@.ST_GeomFromGeoJson($1::text)'
@@ -6154,6 +6243,32 @@ CREATE AGGREGATE ST_AsGeobuf(anyelement, text)
 	stype = internal,
 	parallel = safe,
 	finalfunc = pgis_asgeobuf_finalfn
+);
+
+CREATE AGGREGATE ST_AsFlatGeobuf(anyelement)
+(
+	sfunc = pgis_asflatgeobuf_transfn,
+	stype = internal,
+	parallel = safe,
+	finalfunc = pgis_asflatgeobuf_finalfn,
+	finalfunc_modify = read_write
+);
+
+CREATE AGGREGATE ST_AsFlatGeobuf(anyelement, bool)
+(
+	sfunc = pgis_asflatgeobuf_transfn,
+	stype = internal,
+	parallel = safe,
+	finalfunc = pgis_asflatgeobuf_finalfn,
+	finalfunc_modify = read_write
+);
+
+CREATE AGGREGATE ST_AsFlatGeobuf(anyelement, bool, text)
+(
+	sfunc = pgis_asflatgeobuf_transfn,
+	stype = internal,
+	parallel = safe,
+	finalfunc = pgis_asflatgeobuf_finalfn
 );
 
 CREATE TABLE spatial_ref_sys (

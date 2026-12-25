@@ -32,6 +32,11 @@ arrayfuncs = { path = "../../backend/utils/adt/arrayfuncs" }
 funcapi = { path = "../../backend/utils/fmgr/funcapi" }
 heaptuple = { path = "../../backend/access/common/heaptuple" }
 typcache_seams = { path = "../../backend/utils/cache/typcache_seams" }
+adt_datetime = { path = "../../backend/utils/adt/adt_datetime" }
+adt_timestamp = { path = "../../backend/utils/adt/adt_timestamp" }
+mbutils = { path = "../../backend/utils/mb/mbutils" }
+adt_xml = { path = "../../backend/utils/adt/xml" }
+libc = "0.2"
 adt_jsonb = { path = "../../backend/utils/adt/jsonb" }
 spi = { path = "../../backend/executor/spi" }
 types_trigger = { path = "../../_support/types/types_trigger" }

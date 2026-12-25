@@ -11,6 +11,8 @@ pub mod acc_fc;
 pub mod agg;
 pub mod dump;
 pub mod editing;
+pub mod flatgeobuf;
+pub mod marc21;
 pub mod fcutil;
 pub mod geojson;
 pub mod pgutil;
@@ -35,6 +37,7 @@ pub mod boxes;
 pub mod compact;
 pub mod geobuf;
 pub mod georow;
+pub mod xmlin;
 pub mod xmlout;
 pub mod gist;
 pub mod supportfn;
@@ -668,7 +671,16 @@ macro_rules! w {
 }
 
 fn lookup(name: &str) -> Option<PGFunction> {
+    if let Some(f) = marc21::lookup(name) {
+        return Some(f);
+    }
+    if let Some(f) = flatgeobuf::lookup(name) {
+        return Some(f);
+    }
     if let Some(f) = geobuf::lookup(name) {
+        return Some(f);
+    }
+    if let Some(f) = xmlin::lookup(name) {
         return Some(f);
     }
     if let Some(f) = xmlout::lookup(name) {

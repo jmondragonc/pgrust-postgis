@@ -5073,10 +5073,13 @@ dependencies = [
 name = "contrib_postgis"
 version = "0.0.0"
 dependencies = [
+ "adt_datetime",
  "adt_json",
  "adt_jsonb",
  "adt_numeric",
  "adt_regproc",
+ "adt_timestamp",
+ "adt_xml",
  "arrayfuncs",
  "bufmgr",
  "cc",
@@ -5093,7 +5096,9 @@ dependencies = [
  "guc_tables",
  "heaptuple",
  "init_small",
+ "libc",
  "lsyscache",
+ "mbutils",
  "mcx",
  "nbtree",
  "nodes_core",

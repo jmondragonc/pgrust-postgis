@@ -318,7 +318,7 @@ fn to_twkb(g: &Geom, idlist: Option<Vec<i64>>, variant: u8, prec: [i32; 3]) -> P
 }
 
 /// `srid_is_latlong`.
-fn srid_is_latlong(fcinfo: &Fcinfo, srid: i32) -> PgResult<bool> {
+pub(crate) fn srid_is_latlong(fcinfo: &Fcinfo, srid: i32) -> PgResult<bool> {
     #[cfg(feature = "proj")]
     {
         let lp = crate::transform::lwproj_lookup(fcinfo.result_mcx(), srid, srid)?;
