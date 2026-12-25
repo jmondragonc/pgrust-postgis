@@ -3,7 +3,7 @@ import os
 import shlex
 
 PGRUST = shlex.split(os.environ.get("PGRUST", "docker exec -i pgrust-f3-dml psql -U postgres -h 127.0.0.1 -d rep"))
-ORACLE = shlex.split(os.environ.get("ORACLE", "docker exec -i pg18-c psql -U cerquita -d dmlrep"))
+ORACLE = shlex.split(os.environ.get("ORACLE", 'docker exec -i pg18-c sh -c \'exec psql -U "$POSTGRES_USER" -d dmlrep "$@"\' sh'))
 FLAGS = ["-qAt", "-v", "ON_ERROR_STOP=0"]
 
 Q = {
