@@ -37,6 +37,8 @@ BUILTIN_ESTIMATORS = {
     "contsel", "contjoinsel", "positionsel", "positionjoinsel", "eqsel", "neqsel", "scalarltsel",
     "scalargtsel", "areasel", "areajoinsel", "matchingsel", "matchingjoinsel", "eqjoinsel",
 }
+# Funciones de soporte del núcleo que las clases de operadores de PostGIS reutilizan.
+BUILTIN_SUPPORT = {"brin_inclusion_opcinfo", "brin_inclusion_consistent", "brin_inclusion_union"}
 BOX_TYPES = ["box3d", "box2d", "box2df", "gidx"]
 MISSING_TYPES = {
     "raster", "topogeometry",
@@ -435,6 +437,9 @@ def main():
                 body = re.sub(r",\s*(RESTRICT|JOIN)\s*=\s*([\w\"]+)", drop_missing, body, flags=re.I)
                 out.append(body.rstrip(";") + ";\n")
                 nops += 1
+                # Incluye los conmutados escritos en SQL, que las clases BRIN listan.
+                mo = re.match(r"CREATE\s+OPERATOR\s+(\S+?)\s*\(", body, re.I)
+                emitted_opsigs.add((mo.group(1), tuple(optypes)))
         elif re.match(r"CREATE\s+OPERATOR\s+(CLASS|FAMILY)\b", body, re.I):
             opclasses.append(body)
 
@@ -446,7 +451,7 @@ def main():
             continue
         head, optype, am, items = m.group(1), m.group(2), m.group(3).lower(), split_args(m.group(4).rstrip(";"))
         # Funciones de soporte obligatorias por método de acceso (el resto es opcional).
-        nreq = {"gist": 7, "btree": 1, "hash": 1}.get(am, 1)
+        nreq = {"gist": 7, "btree": 1, "hash": 1, "spgist": 6, "brin": 4}.get(am, 1)
         if not types_ok([optype], EMITTED_TYPES):
             continue
         keep = []
@@ -459,7 +464,7 @@ def main():
                 if (mo.group(2), targs) in emitted_opsigs:
                     keep.append(re.sub(r"\s+", " ", it))
             elif mf:
-                if mf.group(2).lower() in emitted_names:
+                if mf.group(2).lower() in emitted_names or mf.group(2).lower() in BUILTIN_SUPPORT:
                     keep.append(re.sub(r"\s+", " ", it))
                 elif int(mf.group(1)) <= nreq:
                     required_ok = False

@@ -2860,10 +2860,25 @@ CREATE OR REPLACE FUNCTION geography_gist_distance(internal, geography, integer)
 	AS '$libdir/postgis-3' ,'gserialized_gist_geog_distance'
 	LANGUAGE 'c';
 
+CREATE OR REPLACE FUNCTION overlaps_geog(gidx, geography)
+RETURNS boolean
+AS '$libdir/postgis-3','gserialized_gidx_geog_overlaps'
+LANGUAGE 'c' IMMUTABLE STRICT;
+
 CREATE OR REPLACE FUNCTION overlaps_geog(gidx, gidx)
 RETURNS boolean
 AS '$libdir/postgis-3','gserialized_gidx_gidx_overlaps'
 LANGUAGE 'c' IMMUTABLE STRICT;
+
+CREATE OR REPLACE FUNCTION geog_brin_inclusion_add_value(internal, internal, internal, internal)
+RETURNS boolean
+        AS '$libdir/postgis-3','geog_brin_inclusion_add_value'
+        LANGUAGE 'c' PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geog_brin_inclusion_merge(internal, internal)
+RETURNS internal
+        AS '$libdir/postgis-3','geog_brin_inclusion_merge'
+        LANGUAGE 'c' PARALLEL SAFE;
 
 CREATE OR REPLACE FUNCTION geography_lt(geography, geography)
 	RETURNS bool
@@ -3338,6 +3353,36 @@ RETURNS boolean
 AS '$libdir/postgis-3','gserialized_gidx_gidx_overlaps'
 LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE COST 1;
 
+CREATE OR REPLACE FUNCTION geom2d_brin_inclusion_add_value(internal, internal, internal, internal)
+RETURNS boolean
+AS '$libdir/postgis-3','geom2d_brin_inclusion_add_value'
+LANGUAGE 'c' PARALLEL SAFE COST 1;
+
+CREATE OR REPLACE FUNCTION geom2d_brin_inclusion_merge(internal, internal)
+RETURNS internal
+AS '$libdir/postgis-3','geom2d_brin_inclusion_merge'
+LANGUAGE 'c' PARALLEL SAFE COST 1;
+
+CREATE OR REPLACE FUNCTION geom3d_brin_inclusion_add_value(internal, internal, internal, internal)
+RETURNS boolean
+AS '$libdir/postgis-3','geom3d_brin_inclusion_add_value'
+LANGUAGE 'c' PARALLEL SAFE COST 1;
+
+CREATE OR REPLACE FUNCTION geom3d_brin_inclusion_merge(internal, internal)
+RETURNS internal
+AS '$libdir/postgis-3','geom3d_brin_inclusion_merge'
+LANGUAGE 'c' PARALLEL SAFE COST 1;
+
+CREATE OR REPLACE FUNCTION geom4d_brin_inclusion_add_value(internal, internal, internal, internal)
+RETURNS boolean
+AS '$libdir/postgis-3','geom4d_brin_inclusion_add_value'
+LANGUAGE 'c' PARALLEL SAFE COST 1;
+
+CREATE OR REPLACE FUNCTION geom4d_brin_inclusion_merge(internal, internal)
+RETURNS internal
+AS '$libdir/postgis-3','geom4d_brin_inclusion_merge'
+LANGUAGE 'c' PARALLEL SAFE COST 1;
+
 CREATE OR REPLACE FUNCTION ST_SimplifyPolygonHull(geom geometry, vertex_fraction float8, is_outer boolean DEFAULT true)
 	RETURNS geometry
 	AS '$libdir/postgis-3', 'ST_SimplifyPolygonHull'
@@ -3364,6 +3409,36 @@ CREATE OR REPLACE FUNCTION ST_3DLineInterpolatePoint(geometry, float8)
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE
 	COST 50;
 
+CREATE OR REPLACE FUNCTION geometry_spgist_config_2d(internal, internal)
+	RETURNS void
+	AS '$libdir/postgis-3' ,'gserialized_spgist_config_2d'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_spgist_choose_2d(internal, internal)
+	RETURNS void
+	AS '$libdir/postgis-3' ,'gserialized_spgist_choose_2d'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_spgist_picksplit_2d(internal, internal)
+	RETURNS void
+	AS '$libdir/postgis-3' ,'gserialized_spgist_picksplit_2d'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_spgist_inner_consistent_2d(internal, internal)
+	RETURNS void
+	AS '$libdir/postgis-3' ,'gserialized_spgist_inner_consistent_2d'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_spgist_leaf_consistent_2d(internal, internal)
+	RETURNS bool
+	AS '$libdir/postgis-3' ,'gserialized_spgist_leaf_consistent_2d'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_spgist_compress_2d(internal)
+	RETURNS internal
+	AS '$libdir/postgis-3' ,'gserialized_spgist_compress_2d'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
 CREATE OR REPLACE FUNCTION geometry_overlaps_3d(geom1 geometry, geom2 geometry)
 	RETURNS boolean
 	AS '$libdir/postgis-3' ,'gserialized_overlaps_3d'
@@ -3383,6 +3458,96 @@ CREATE OR REPLACE FUNCTION geometry_same_3d(geom1 geometry, geom2 geometry)
 	RETURNS boolean
 	AS '$libdir/postgis-3' ,'gserialized_same_3d'
 	LANGUAGE 'c' IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_spgist_config_3d(internal, internal)
+	RETURNS void
+	AS '$libdir/postgis-3', 'gserialized_spgist_config_3d'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_spgist_choose_3d(internal, internal)
+	RETURNS void
+	AS '$libdir/postgis-3', 'gserialized_spgist_choose_3d'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_spgist_picksplit_3d(internal, internal)
+	RETURNS void
+	AS '$libdir/postgis-3', 'gserialized_spgist_picksplit_3d'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_spgist_inner_consistent_3d(internal, internal)
+	RETURNS void
+	AS '$libdir/postgis-3', 'gserialized_spgist_inner_consistent_3d'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_spgist_leaf_consistent_3d(internal, internal)
+	RETURNS bool
+	AS '$libdir/postgis-3', 'gserialized_spgist_leaf_consistent_3d'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_spgist_compress_3d(internal)
+	RETURNS internal
+	AS '$libdir/postgis-3', 'gserialized_spgist_compress_3d'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_spgist_config_nd(internal, internal)
+	RETURNS void
+	AS '$libdir/postgis-3' ,'gserialized_spgist_config_nd'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_spgist_choose_nd(internal, internal)
+	RETURNS void
+	AS '$libdir/postgis-3' ,'gserialized_spgist_choose_nd'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_spgist_picksplit_nd(internal, internal)
+	RETURNS void
+	AS '$libdir/postgis-3' ,'gserialized_spgist_picksplit_nd'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_spgist_inner_consistent_nd(internal, internal)
+	RETURNS void
+	AS '$libdir/postgis-3' ,'gserialized_spgist_inner_consistent_nd'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_spgist_leaf_consistent_nd(internal, internal)
+	RETURNS bool
+	AS '$libdir/postgis-3' ,'gserialized_spgist_leaf_consistent_nd'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geometry_spgist_compress_nd(internal)
+	RETURNS internal
+	AS '$libdir/postgis-3' ,'gserialized_spgist_compress_nd'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geography_spgist_config_nd(internal, internal)
+	RETURNS void
+	AS '$libdir/postgis-3' ,'gserialized_spgist_config_nd'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geography_spgist_choose_nd(internal, internal)
+	RETURNS void
+	AS '$libdir/postgis-3' ,'gserialized_spgist_choose_nd'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geography_spgist_picksplit_nd(internal, internal)
+	RETURNS void
+	AS '$libdir/postgis-3' ,'gserialized_spgist_picksplit_nd'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geography_spgist_inner_consistent_nd(internal, internal)
+	RETURNS void
+	AS '$libdir/postgis-3' ,'gserialized_spgist_inner_consistent_nd'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geography_spgist_leaf_consistent_nd(internal, internal)
+	RETURNS bool
+	AS '$libdir/postgis-3' ,'gserialized_spgist_leaf_consistent_nd'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION geography_spgist_compress_nd(internal)
+	RETURNS internal
+	AS '$libdir/postgis-3' ,'gserialized_spgist_compress_nd'
+	LANGUAGE C IMMUTABLE STRICT PARALLEL SAFE;
 
 CREATE OR REPLACE FUNCTION ST_RemoveIrrelevantPointsForView(geometry, box2d, boolean default false)
 RETURNS geometry
@@ -5841,6 +6006,13 @@ CREATE OPERATOR <-> (
 );
 
 CREATE OPERATOR && (
+  LEFTARG    = gidx,
+  RIGHTARG   = geography,
+  PROCEDURE  = overlaps_geog,
+  COMMUTATOR = &&
+);
+
+CREATE OPERATOR && (
   LEFTARG    = geography,
   RIGHTARG   = gidx,
   PROCEDURE  = overlaps_geog,
@@ -6069,6 +6241,20 @@ CREATE OPERATOR CLASS gist_geography_ops
 	FUNCTION 6 geography_gist_picksplit (internal, internal),
 	FUNCTION 7 geography_gist_same (box2d, box2d, internal);
 
+CREATE OPERATOR CLASS brin_geography_inclusion_ops
+  DEFAULT FOR TYPE geography
+  USING brin AS
+	FUNCTION 1 brin_inclusion_opcinfo(internal),
+	FUNCTION 2 geog_brin_inclusion_add_value(internal, internal, internal, internal),
+	FUNCTION 3 brin_inclusion_consistent(internal, internal, internal),
+	FUNCTION 4 brin_inclusion_union(internal, internal, internal),
+	FUNCTION 11 geog_brin_inclusion_merge(internal, internal),
+	OPERATOR 3 &&(geography, geography),
+	OPERATOR 3 &&(geography, gidx),
+	OPERATOR 3 &&(gidx, geography),
+	OPERATOR 3 &&(gidx, gidx),
+	STORAGE gidx;
+
 CREATE OPERATOR CLASS btree_geography_ops
 	DEFAULT FOR TYPE geography USING btree AS
 	OPERATOR 1 <,
@@ -6077,6 +6263,113 @@ CREATE OPERATOR CLASS btree_geography_ops
 	OPERATOR 4 >=,
 	OPERATOR 5 >,
 	FUNCTION 1 geography_cmp (geography, geography);
+
+CREATE OPERATOR CLASS brin_geometry_inclusion_ops_2d
+  DEFAULT FOR TYPE geometry
+  USING brin AS
+	FUNCTION 1 brin_inclusion_opcinfo(internal),
+	FUNCTION 2 geom2d_brin_inclusion_add_value(internal, internal, internal, internal),
+	FUNCTION 3 brin_inclusion_consistent(internal, internal, internal),
+	FUNCTION 4 brin_inclusion_union(internal, internal, internal),
+	FUNCTION 11 geom2d_brin_inclusion_merge(internal, internal),
+	OPERATOR 3 &&(box2df, box2df),
+	OPERATOR 3 &&(box2df, geometry),
+	OPERATOR 3 &&(geometry, box2df),
+	OPERATOR 3 &&(geometry, geometry),
+	OPERATOR 7 ~(box2df, box2df),
+	OPERATOR 7 ~(box2df, geometry),
+	OPERATOR 7 ~(geometry, box2df),
+	OPERATOR 7 ~(geometry, geometry),
+	OPERATOR 8 @(box2df, box2df),
+	OPERATOR 8 @(box2df, geometry),
+	OPERATOR 8 @(geometry, box2df),
+	OPERATOR 8 @(geometry, geometry),
+	STORAGE box2df;
+
+CREATE OPERATOR CLASS brin_geometry_inclusion_ops_3d
+  FOR TYPE geometry
+  USING brin AS
+	FUNCTION 1 brin_inclusion_opcinfo(internal),
+	FUNCTION 2 geom3d_brin_inclusion_add_value(internal, internal, internal, internal),
+	FUNCTION 3 brin_inclusion_consistent(internal, internal, internal),
+	FUNCTION 4 brin_inclusion_union(internal, internal, internal),
+	FUNCTION 11 geom3d_brin_inclusion_merge(internal, internal),
+	OPERATOR 3 &&&(geometry, geometry),
+	OPERATOR 3 &&&(geometry, gidx),
+	OPERATOR 3 &&&(gidx, geometry),
+	OPERATOR 3 &&&(gidx, gidx),
+	STORAGE gidx;
+
+CREATE OPERATOR CLASS brin_geometry_inclusion_ops_4d
+  FOR TYPE geometry
+  USING brin AS
+	FUNCTION 1 brin_inclusion_opcinfo(internal),
+	FUNCTION 2 geom4d_brin_inclusion_add_value(internal, internal, internal, internal),
+	FUNCTION 3 brin_inclusion_consistent(internal, internal, internal),
+	FUNCTION 4 brin_inclusion_union(internal, internal, internal),
+	FUNCTION 11 geom4d_brin_inclusion_merge(internal, internal),
+	OPERATOR 3 &&&(geometry, geometry),
+	OPERATOR 3 &&&(geometry, gidx),
+	OPERATOR 3 &&&(gidx, geometry),
+	OPERATOR 3 &&&(gidx, gidx),
+	STORAGE gidx;
+
+CREATE OPERATOR CLASS spgist_geometry_ops_2d
+	DEFAULT FOR TYPE geometry USING SPGIST AS
+	OPERATOR 1 <<,
+	OPERATOR 2 &<,
+	OPERATOR 3 &&,
+	OPERATOR 4 &>,
+	OPERATOR 5 >>,
+	OPERATOR 6 ~=,
+	OPERATOR 7 ~,
+	OPERATOR 8 @,
+	OPERATOR 9 &<|,
+	OPERATOR 10 <<|,
+	OPERATOR 11 |>>,
+	OPERATOR 12 |&>,
+	FUNCTION 1 geometry_spgist_config_2d(internal, internal),
+	FUNCTION 2 geometry_spgist_choose_2d(internal, internal),
+	FUNCTION 3 geometry_spgist_picksplit_2d(internal, internal),
+	FUNCTION 4 geometry_spgist_inner_consistent_2d(internal, internal),
+	FUNCTION 5 geometry_spgist_leaf_consistent_2d(internal, internal),
+	FUNCTION 6 geometry_spgist_compress_2d(internal);
+
+CREATE OPERATOR CLASS spgist_geometry_ops_3d
+	FOR TYPE geometry USING SPGIST AS
+	OPERATOR 3 &/&,
+	OPERATOR 6 ~==,
+	OPERATOR 7 @>>,
+	OPERATOR 8 <<@,
+	FUNCTION 1 geometry_spgist_config_3d(internal, internal),
+	FUNCTION 2 geometry_spgist_choose_3d(internal, internal),
+	FUNCTION 3 geometry_spgist_picksplit_3d(internal, internal),
+	FUNCTION 4 geometry_spgist_inner_consistent_3d(internal, internal),
+	FUNCTION 5 geometry_spgist_leaf_consistent_3d(internal, internal),
+	FUNCTION 6 geometry_spgist_compress_3d(internal);
+
+CREATE OPERATOR CLASS spgist_geometry_ops_nd
+	FOR TYPE geometry USING SPGIST AS
+	OPERATOR 3 &&&,
+	OPERATOR 6 ~~=,
+	OPERATOR 7 ~~,
+	OPERATOR 8 @@,
+	FUNCTION 1 geometry_spgist_config_nd(internal, internal),
+	FUNCTION 2 geometry_spgist_choose_nd(internal, internal),
+	FUNCTION 3 geometry_spgist_picksplit_nd(internal, internal),
+	FUNCTION 4 geometry_spgist_inner_consistent_nd(internal, internal),
+	FUNCTION 5 geometry_spgist_leaf_consistent_nd(internal, internal),
+	FUNCTION 6 geometry_spgist_compress_nd(internal);
+
+CREATE OPERATOR CLASS spgist_geography_ops_nd
+	DEFAULT FOR TYPE geography USING SPGIST AS
+	OPERATOR 3 &&,
+	FUNCTION 1 geography_spgist_config_nd(internal, internal),
+	FUNCTION 2 geography_spgist_choose_nd(internal, internal),
+	FUNCTION 3 geography_spgist_picksplit_nd(internal, internal),
+	FUNCTION 4 geography_spgist_inner_consistent_nd(internal, internal),
+	FUNCTION 5 geography_spgist_leaf_consistent_nd(internal, internal),
+	FUNCTION 6 geography_spgist_compress_nd(internal);
 
 CREATE AGGREGATE ST_Extent(geometry) (
 	sfunc = ST_CombineBBox,
