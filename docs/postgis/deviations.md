@@ -243,3 +243,27 @@ con `tests/postgis/fgb_corrupt.py`.
 - Un literal con decimales más corto que su formato (`E07.5`) hace que C lea
   memoria sin inicializar; aquí esas posiciones están vacías. No se compara.
 
+
+## BRIN y SP-GiST (rama `f4-indices`)
+
+Los dos índices dan los mismos resultados que PostGIS C, incluido donde C no
+coincide con el recorrido secuencial. Eso se copia, no se corrige:
+
+- SP-GiST 2D: una geometría `EMPTY` se comprime a una caja que cubre todo el
+  plano, así que `&&`, `~` y otros la devuelven por índice y no sin él.
+- SP-GiST 3D y ND: indexar una `EMPTY` es un error (`function ... returned
+  NULL`). El OID del mensaje ND cambia de una base a otra.
+- BRIN 2D: `@` y `~` sobre rangos con `EMPTY` difieren del recorrido secuencial.
+- BRIN geography: el primer valor del rango se trunca a dos dimensiones.
+
+Diferencias, solo donde C lee memoria sin inicializar, falla o no es
+determinista:
+
+- SP-GiST 2D con muchos duplicados (nodos *all the same*), `&>` y `|&>`: C
+  reparte las filas al azar entre nodos y su poda es errónea en el borde; el
+  resultado cambia de una ejecución a otra. No se compara.
+- SP-GiST ND con 2 y 4 dimensiones mezcladas y `&&&`: C desborda la copia de la
+  caja en `nextCubeBox` (`pfree called with invalid pointer`). Aquí responde.
+- SP-GiST ND con consulta sin caja en una hoja, `picksplit` de una dimensión sin
+  valores y BRIN ND al mezclar resúmenes de distinta dimensión: C lee memoria
+  fuera del valor; aquí se devuelve falso o se recorren las dimensiones comunes.
