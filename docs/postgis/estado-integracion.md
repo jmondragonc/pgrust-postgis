@@ -1,5 +1,29 @@
 # Estado de la integración (rama `integra`)
 
+
+## Tanda F3 (2026-12-24)
+
+Cobertura: 737 de 774 firmas de `postgis--3.6.4.sql`. Fusionadas: GEOS restante y
+clustering, funciones de ventana (`ST_ClusterDBSCAN`, `ST_ClusterKMeans`,
+`ST_Coverage*`), medidas 3D y LRS, edición y transformaciones afines, formatos (MVT,
+TWKB, GeoHash, SVG, KML, GML, X3D, GeoJSON, Geobuf, FlatGeobuf, MARC21) y UPDATE/DELETE
+sobre joins (`docs/design/dml-sobre-joins.md`).
+
+- Faltan: BRIN, SP-GiST, `ST_CurveToLine`, `ST_LineToCurve`, `ST_MinimumBoundingCircle`,
+  `overlaps_geog` y `geometry_sortsupport`. `ST_Letters` se emite pero no se ha
+  comparado con el oráculo.
+- Comparador completo: 215918 de 219563 antes de `f3-xml`. De las 3645 diferencias, 3287
+  son geometrías curvas; 196 eran los casos de `ST_CoverageClean`, que el oráculo no trae
+  (ahora en `cases_geos/`, 196/196 contra GEOS); 84 de `ST_ChaikinSmoothing` en XYM,
+  corregidas; el resto, lecturas de memoria sin inicializar en C (`deviations.md`).
+- Tras corregir y fusionar `f3-xml` se repitieron 14 archivos (los nuevos y los
+  afectados): 20091 de 20129; las 38 restantes son 37 de curvas y una columna `cstring`
+  en `ST_AsMVT`.
+- `cargo test -p contrib_postgis`: 22/22.
+- `tests/dml-joins` contra PostgreSQL 18: `mx.py` y `extra.py` sin fallos; `epq.py` (dos
+  sesiones) 448 de 448, todas con espera real del candado.
+- `tests/postgis/cancel_test.sh`: sin fallos.
+
 ## Hecho y verificado (2026-12-20)
 
 - Las cuatro ramas (`f1-geos`, `f1-proj`, `f1-gist`, `f1-geography`) están fusionadas en `integra`.

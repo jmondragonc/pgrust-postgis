@@ -1,4 +1,4 @@
-"""RETURNING, triggers de fila, tablas particionadas, sentencias preparadas y PL/pgSQL (la forma de reclassify_by_name):
+"""RETURNING, triggers de fila, tablas particionadas, sentencias preparadas y PL/pgSQL:
 lo mismo que PostgreSQL 18, o un rechazo claro (RECHAZO, que no cuenta como fallo)."""
 import subprocess
 import sys
@@ -62,7 +62,7 @@ for name, q in Q.items():
         print(name, label, res, flush=True)
 
 FUNC = """
-create function reclasificar() returns integer language plpgsql as $$
+create function recalcular() returns integer language plpgsql as $$
 declare changed integer;
 begin
   update bc set p=false where bc.p and bc.b in (select b from m)
@@ -75,8 +75,8 @@ begin
 end $$;
 """
 for label, ddl in (("funcion plpgsql", PLAIN), ("funcion plpgsql particionada", PART)):
-    res = case(label, ddl, "drop function if exists reclasificar();" + FUNC,
-               "".join("begin; select reclasificar(); rollback;\n" for _ in range(6)) + "select reclasificar();\n")
+    res = case(label, ddl, "drop function if exists recalcular();" + FUNC,
+               "".join("begin; select recalcular(); rollback;\n" for _ in range(6)) + "select recalcular();\n")
     bad += res == "FALLO"
     print(label, res, flush=True)
 print("fallos:", bad)
