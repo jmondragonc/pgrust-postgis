@@ -12,7 +12,7 @@ pub fn plan_served(pstmt: &PlannedStmt<'_>, params: ParamListHandle) -> PgResult
     // it is filed under no key (`unfiled`, no plan key)
     let pstmt = crate::runner::lent_stmt(pstmt);
     let answer = crate::admit::reentry::enter(Some(crate::admit::reentry::built), None, false, |b, _| {
-        match crate::admit::unfiled(|| crate::runner::admit_unkeyed(b, pstmt, params, false, true)) {
+        match gravity_lowerv4::quietly(|| crate::admit::unfiled(|| crate::runner::admit_unkeyed(b, pstmt, params, false, true))) {
             Ok(admitted) => Ok(admitted.is_some()),
             Err(e) if crate::runner::refusal_of(&e).is_some() => Ok(false),
             Err(e) => Err(e),
